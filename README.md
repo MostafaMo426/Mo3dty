@@ -1,0 +1,40 @@
+# Mo3dty
+
+Equipment rental marketplace. Owners list their machines, clients book the free
+dates and pay online; the site takes a commission on every booking.
+
+## Stack
+
+Next.js (App Router) · TypeScript (strict) · Prisma on Postgres · Vitest.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint
+npm test           # vitest run
+npm run build      # production build
+```
+
+Requires Node.js 22+. There are no environment variables yet; the backend phase
+will add them together with `.env.example`.
+
+## Folder map
+
+- `src/app/` — routes and screens (App Router).
+- `src/components/` — UI shared by two or more features.
+- `src/features/` — one folder per feature: its screens, server actions, own components.
+- `src/domain/` — types and business rules (money, commission, cancellation, dates); imports nothing outward.
+- `src/data/` — the only layer that talks to Prisma, storage, Paymob or mail.
+- `src/lib/` — small framework-free helpers (formatting, dates, ids, constants).
+- `src/messages/` — typed translation files, Arabic and English.
+
+## Notes
+
+- The working name «مُعدتي» is temporary and lives in one constant:
+  `src/lib/app-name.ts`. Every visible appearance reads that constant.
+- Bilingual from the first commit: Arabic at `/` (RTL), English at `/en`.
+- No mock data and no seed script: the app starts empty and every screen has a
+  real empty state.
