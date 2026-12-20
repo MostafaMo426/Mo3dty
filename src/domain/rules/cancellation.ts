@@ -21,6 +21,11 @@ export function computeCancellationSplit(
   total: Money,
   terms: CancellationTerms,
 ): CancellationSplit {
+  const percentSum =
+    terms.clientRefundPercent + terms.ownerPercent + terms.sitePercent;
+  if (percentSum !== 100) {
+    throw new Error(`Cancellation percents must sum to 100, got ${percentSum}`);
+  }
   const totalMinor = total.amountMinor;
   const clientRefundMinor = Math.round((totalMinor * terms.clientRefundPercent) / 100);
   const ownerMinor = Math.round((totalMinor * terms.ownerPercent) / 100);

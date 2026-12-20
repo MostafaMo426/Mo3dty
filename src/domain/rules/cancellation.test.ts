@@ -27,8 +27,13 @@ describe('computeCancellationSplit', () => {
     expect(sum).toBe(99999);
   });
 
-  it('throws when the terms exceed the total', () => {
-    const bad: CancellationTerms = { clientRefundPercent: 90, ownerPercent: 20, sitePercent: 5 };
-    expect(() => computeCancellationSplit(egp(1000), bad)).toThrow();
+  it('throws when rounding would push the split past the total', () => {
+    const bad: CancellationTerms = { clientRefundPercent: 50, ownerPercent: 50, sitePercent: 0 };
+    expect(() => computeCancellationSplit(egp(1), bad)).toThrow();
+  });
+
+  it('throws when the three percents do not sum to 100', () => {
+    const bad: CancellationTerms = { clientRefundPercent: 90, ownerPercent: 5, sitePercent: 4 };
+    expect(() => computeCancellationSplit(egp(1000), bad)).toThrow(/sum to 100/);
   });
 });

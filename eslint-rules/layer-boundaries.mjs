@@ -6,21 +6,25 @@ import path from 'node:path';
 
 const SRC_DIR = 'src';
 
-// External packages each layer may never import, by prefix match.
-const FORBIDDEN_EXTERNALS = {
-  domain: ['react', 'react-dom', 'next', 'server-only', '@prisma', 'prisma', 'axios', 'node-fetch', 'undici', 'got', 'graphql-request'],
-  data: ['react', 'react-dom', 'next', 'server-only'],
-  lib: ['react', 'react-dom', 'next', '@prisma', 'prisma'],
-};
+// Layers that may only use node: builtins as external imports — no package,
+// framework or client library may enter them. Test files are exempt so they
+// can import the test runner.
+const NODE_BUILTINS_ONLY = new Set(['domain', 'lib']);
+
+// data/ is the only layer allowed to touch the outside world, but it still
+// may not import UI or framework code. server-only and next/cache are the
+// Next.js server primitives it will need in phase 2.
+const DATA_ALLOWED_EXTERNALS = ['server-only', 'next/cache'];
+const DATA_BANNED_EXTERNALS = ['react', 'react-dom', 'next'];
 
 // Which src/ layers each layer may import. 'self' means the importer's own
 // folder; 'feature-self' means the same feature folder under src/features.
 const ALLOWED_TARGETS = {
-  app: ['app', 'features', 'components', 'lib', 'domain', 'messages'],
-  feature: ['feature-self', 'domain', 'data', 'lib', 'components', 'messages'],
+  app: ['app', 'feature', 'components', 'lib', 'domain'],
+  feature: ['feature-self', 'domain', 'data', 'lib', 'components'],
   domain: ['domain'],
   data: ['data', 'domain', 'lib'],
-  components: ['components', 'lib', 'domain', 'messages'],
+  components: ['components', 'lib', 'domain'],
   lib: ['lib', 'domain'],
 };
 
@@ -47,20 +51,37 @@ function resolveSpecifier(source, importerFile, srcDir) {
   return { kind: 'external', name: source };
 }
 
-function isForbiddenExternal(layer, name) {
-  const banned = FORBIDDEN_EXTERNALS[layer];
-  if (!banned) return false;
-  return banned.some((prefix) => name === prefix || name.startsWith(`${prefix}/`));
+function isTestFile(filename) {
+  return /\.(test|spec)\.[tj]sx?$/.test(filename);
+}
+
+function externalViolation(layer, name) {
+  if (NODE_BUILTINS_ONLY.has(layer) && !name.startsWith('node:')) {
+    return `Layer rule "${layer}-imports-node-builtins-only": ${layer} may not import the package "${name}"; only node: builtins are allowed.`;
+  }
+  if (layer === 'data') {
+    const allowed = DATA_ALLOWED_EXTERNALS.some(
+      (prefix) => name === prefix || name.startsWith(`${prefix}/`),
+    );
+    if (allowed) return null;
+    const banned = DATA_BANNED_EXTERNALS.some(
+      (prefix) => name === prefix || name.startsWith(`${prefix}/`),
+    );
+    if (banned) {
+      return `Layer rule "data-imports-nothing-framework": data may not import "${name}".`;
+    }
+  }
+  return null;
 }
 
 function targetAllowed(importerLayer, importerRel, targetLayer, targetRel) {
   const allowed = ALLOWED_TARGETS[importerLayer];
   if (!allowed) return true;
-  if (importerLayer === 'feature') {
-    if (targetLayer === 'features' || targetLayer === 'feature') return false;
-    if (targetRel && featureName(targetRel) === featureName(importerRel)) {
-      return allowed.includes('feature-self');
-    }
+  if (importerLayer === 'feature' && targetLayer === 'feature') {
+    return (
+      featureName(targetRel) === featureName(importerRel) &&
+      allowed.includes('feature-self')
+    );
   }
   return allowed.includes(targetLayer);
 }
@@ -87,11 +108,12 @@ const boundariesRule = {
       const resolved = resolveSpecifier(source, filename, srcDir);
 
       if (resolved.kind === 'external') {
-        if (isForbiddenExternal(importerLayer === 'feature' ? 'feature' : importerLayer, resolved.name)) {
-          context.report({
-            node,
-            message: `Layer rule "${importerLayer}-imports-nothing-framework": ${importerLayer} may not import "${resolved.name}".`,
-          });
+        const testExempt = isTestFile(filename) && NODE_BUILTINS_ONLY.has(importerLayer);
+        if (!testExempt) {
+          const violation = externalViolation(importerLayer, resolved.name);
+          if (violation) {
+            context.report({ node, message: violation });
+          }
         }
         return;
       }

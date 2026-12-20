@@ -22,7 +22,9 @@ import fails `npm run lint` and the message names the rule it broke.
   with no framework and no database.
 - **`src/data/`** — the only layer that talks to Prisma, file storage,
   Paymob or mail. It exposes functions with plain arguments and plain
-  results, never a Prisma object. It may import `domain` and `lib` only.
+  results, never a Prisma object. It may import `domain` and `lib`, plus
+  the Next.js server primitives `server-only` and `next/cache` (the seam
+  phase-2 server actions will use); UI and framework code stays out.
 - **`src/lib/`** — small framework-free helpers: formatting, dates, ids,
   constants such as the app name. It may import `domain` only.
 - **`src/components/`** — UI shared by two or more features. It may import
@@ -33,14 +35,14 @@ import fails `npm run lint` and the message names the rule it broke.
 
 ## Allowed imports, in one table
 
-| Importer ↓ / may import → | app | features | domain | data | lib | components |
-|---|---|---|---|---|---|---|
-| `app`        | ✓ | ✓ | ✓ | — | ✓ | ✓ |
-| `features/*` | — | self only | ✓ | ✓ | ✓ | ✓ |
-| `domain`     | — | — | ✓ | — | — | — |
-| `data`       | — | — | ✓ | ✓ | ✓ | — |
-| `lib`        | — | — | ✓ | — | ✓ | — |
-| `components` | — | — | ✓ | — | ✓ | ✓ |
+| Importer ↓ / may import → | app | features | domain | data | lib | components | messages |
+|---|---|---|---|---|---|---|---|
+| `app`        | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| `features/*` | — | self only | ✓ | ✓ | ✓ | ✓ | — |
+| `domain`     | — | — | ✓ | — | — | — | — |
+| `data`       | — | — | ✓ | ✓ | ✓ | — | — |
+| `lib`        | — | — | ✓ | — | ✓ | — | — |
+| `components` | — | — | ✓ | — | ✓ | ✓ | — |
 
 ## Where a new thing goes
 
