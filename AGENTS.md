@@ -52,11 +52,11 @@ Features may call `data`; `app` never imports `data` directly.
 - `src/components/` — UI that two or more features share.
 - `src/messages/` — typed translation files, Arabic and English.
 
-The direction is enforced by lint, not just documented: an import-boundary
-rule fails the build when `domain/` imports outward, when a feature imports
-another feature's internals, or when `app/` imports `data/` directly. That
-lint rule arrives in task 1.3; until then the direction is a rule reviewers
-and authors hold by hand.
+The direction is enforced by lint, not just documented: the
+`layer-boundaries/boundaries` ESLint rule fails the build when `domain/`
+imports outward, when a feature imports another feature's internals, or
+when `app/` imports `data/` directly. See ARCHITECTURE.md for the allowed
+imports of each layer.
 
 ## Product rules every task inherits
 
