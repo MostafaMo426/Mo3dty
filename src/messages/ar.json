@@ -1,4 +1,8 @@
 {
   "siteName": "مُعدتي",
-  "tagline": "أجر معداتك أو استأجرها"
+  "tagline": "أجر معداتك أو استأجرها",
+  "theme.group": "المظهر",
+  "theme.light": "فاتح",
+  "theme.dark": "داكن",
+  "theme.system": "تلقائي"
 }

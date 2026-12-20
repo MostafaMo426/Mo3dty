@@ -1,0 +1,61 @@
+/* Design tokens: the single source of every colour, shadow, radius and
+   border. Light values live on :root; dark overrides live under
+   [data-theme="dark"], which the boot script sets before first paint.
+   One yellow (#FFC53D) in both themes, always with dark text on it. */
+
+:root {
+  /* Surfaces */
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f6f5f1;
+  --color-skeleton: #eceae4;
+
+  /* Text */
+  --color-text: #191914;
+  --color-text-muted: #66665e;
+
+  /* Lines and borders */
+  --color-hairline: #e3e1d9;
+  --border-hairline: 1px solid var(--color-hairline);
+
+  /* The one yellow, with its hover and pressed steps */
+  --color-yellow: #ffc53d;
+  --color-yellow-hover: #f2b52c;
+  --color-yellow-pressed: #e2a41d;
+  --color-on-yellow: #191914;
+
+  /* Focus ring: near-black on light, the yellow on dark */
+  --color-focus-ring: #191914;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(25 25 20 / 0.06), 0 4px 16px rgb(25 25 20 / 0.08);
+  --shadow-overlay: 0 8px 32px rgb(25 25 20 / 0.18);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+}
+
+[data-theme="dark"] {
+  --color-page: #000000;
+  --color-surface: #101010;
+  --color-surface-raised: #1a1a18;
+  --color-skeleton: #232320;
+
+  --color-text: #f4f4ee;
+  --color-text-muted: #a3a39a;
+
+  --color-hairline: #2b2b27;
+
+  --color-yellow: #ffc53d;
+  --color-yellow-hover: #ffd05e;
+  --color-yellow-pressed: #e8b52e;
+  --color-on-yellow: #191914;
+
+  --color-focus-ring: #ffc53d;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.6);
+}
