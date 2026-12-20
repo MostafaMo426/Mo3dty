@@ -12,7 +12,7 @@ Next.js (App Router) · TypeScript (strict) · Prisma on Postgres · Vitest.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run typecheck  # tsc --noEmit
+npm run typecheck  # next typegen && tsc --noEmit
 npm run lint       # eslint
 npm test           # vitest run
 npm run build      # production build
@@ -30,6 +30,16 @@ will add them together with `.env.example`.
 - `src/data/` — the only layer that talks to Prisma, storage, Paymob or mail.
 - `src/lib/` — small framework-free helpers (formatting, dates, ids, constants).
 - `src/messages/` — typed translation files, Arabic and English.
+
+The layer rules and the allowed imports live in `ARCHITECTURE.md`; the
+contract every task obeys is `AGENTS.md`.
+
+## Phase status
+
+| Phase | Name | State | Pull request |
+|---|---|---|---|
+| 1 | The front end | in progress | #1, #2, #3 |
+| 2–15 | — | not started | — |
 
 ## Notes
 
