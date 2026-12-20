@@ -29,10 +29,13 @@ disagrees with it on the points listed under "Precedence" below, this file wins.
 - No mock data and no seed script anywhere. The app starts empty and every
   screen has a real empty state; the only records are the ones a real user
   creates.
+- The file-size and file-naming rules do not apply to vendored code under
+  `.agents/skills/`, which must stay unchanged.
 
 ## The four layers — one direction only
 
-`app → features → domain`, with `data` underneath everything.
+One direction only: `app → features → domain`, with `data` underneath.
+Features may call `data`; `app` never imports `data` directly.
 
 - `src/app/` — routes and screens.
 - `src/features/<name>/` — one feature's screens, its server actions and its
@@ -51,7 +54,9 @@ disagrees with it on the points listed under "Precedence" below, this file wins.
 
 The direction is enforced by lint, not just documented: an import-boundary
 rule fails the build when `domain/` imports outward, when a feature imports
-another feature's internals, or when `app/` imports `data/` directly.
+another feature's internals, or when `app/` imports `data/` directly. That
+lint rule arrives in task 1.3; until then the direction is a rule reviewers
+and authors hold by hand.
 
 ## Product rules every task inherits
 
@@ -73,6 +78,9 @@ another feature's internals, or when `app/` imports `data/` directly.
   renaming is one edit plus a redraw of one SVG — never a search and replace.
 - Every screen works from 320px to 3840px, in Arabic and English: no
   sideways scroll, nothing clipped, nothing that only fits on a laptop.
+- The README is part of done: every phase updates its own row in the phase
+  table and its own section, and any task that changes how the project runs
+  updates the run steps in the same pull request.
 - Keyboard focus stays visible and comes from the tokens;
   `prefers-reduced-motion` drops movement and keeps the layout.
 - No new dependency without a line in the pull request saying why it is
