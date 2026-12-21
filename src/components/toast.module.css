@@ -1,0 +1,44 @@
+/* Toast: floating stack above content, token surface and shadow. */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+}
+
+.info {
+  border-inline-start: 3px solid var(--color-info);
+}
+
+.success {
+  border-inline-start: 3px solid var(--color-success);
+}
+
+.danger {
+  border-inline-start: 3px solid var(--color-danger);
+}
+
+.message {
+  flex: 1;
+  font-size: 0.95rem;
+}
+
+.viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 24rem;
+}

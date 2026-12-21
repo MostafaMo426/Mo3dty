@@ -29,6 +29,14 @@
   /* Focus ring: near-black on light, the yellow on dark */
   --color-focus-ring: #191914;
 
+  /* Semantic status colours (badges, toasts) — distinct from the brand yellow */
+  --color-success: #17794b;
+  --color-danger: #b3261e;
+  --color-info: #2b5fc7;
+
+  /* Modal backdrop: its own layer so panels stay fully opaque */
+  --color-backdrop: rgb(25 25 20 / 0.45);
+
   /* Elevation */
   --shadow-card: 0 1px 2px rgb(25 25 20 / 0.06), 0 4px 16px rgb(25 25 20 / 0.08);
   --shadow-overlay: 0 8px 32px rgb(25 25 20 / 0.18);
@@ -59,6 +67,12 @@
   --color-on-yellow: #191914;
 
   --color-focus-ring: #ffc53d;
+
+  --color-success: #4cc38a;
+  --color-danger: #ff8a80;
+  --color-info: #8fb3ff;
+
+  --color-backdrop: rgb(0 0 0 / 0.6);
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.5);
   --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.6);

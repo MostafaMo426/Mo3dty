@@ -9,7 +9,8 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.ts', 'eslint-rules/**/*.test.mjs'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'eslint-rules/**/*.test.mjs'],
     environment: 'node',
+    setupFiles: ['src/test-setup.ts'],
   },
 });

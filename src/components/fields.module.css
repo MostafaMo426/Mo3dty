@@ -1,0 +1,129 @@
+/* Shared field styles: label, control, hint, error — tokens only. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.control {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.control:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+  border-color: var(--color-focus-ring);
+}
+
+.control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--color-text);
+}
+
+.textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ChoiceRow and Checkbox share the row treatment. */
+.choice,
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.choice:hover,
+.checkbox:hover {
+  background: var(--color-surface-raised);
+}
+
+.choice:has(.radio:checked),
+.choice:has(.checkInput:checked) {
+  border-color: var(--color-yellow);
+  background: var(--color-surface-raised);
+}
+
+.choice:has(.radio:focus-visible),
+.checkbox:has(.checkInput:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.radio,
+.checkInput {
+  margin-top: 0.2rem;
+  accent-color: var(--color-yellow);
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.choiceLabel {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.choiceDesc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

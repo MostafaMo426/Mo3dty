@@ -1,0 +1,20 @@
+/* Skeleton lines: token skeleton colour via the shared .skeleton class in
+   globals.css; only geometry lives here. */
+.skeleton {
+  display: block;
+}
+
+.line {
+  height: 0.9rem;
+  margin-block-end: 0.6rem;
+  border-radius: var(--radius-sm);
+}
+
+.line:last-child,
+.lastLine {
+  margin-block-end: 0;
+}
+
+.lastLine {
+  width: 60%;
+}
