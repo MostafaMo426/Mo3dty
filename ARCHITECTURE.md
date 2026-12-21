@@ -48,9 +48,9 @@ import fails `npm run lint` and the message names the rule it broke.
 
 ```
 src/
-├── app/(ar)/...                ← Arabic routes at /
-├── app/en/...                  ← English routes at /en
-├── app/design-system/          ← the component gallery route
+├── app/[locale]/...            ← every route; locale is ar|en (proxy.ts
+│   └── design-system/          ← the component gallery route
+│                                rewrites unprefixed paths to /ar, /en is English)
 ├── features/
 │   ├── market/                 ← landing, browse, listing screens
 │   │   ├── screens/            ← the feature's pages/sections

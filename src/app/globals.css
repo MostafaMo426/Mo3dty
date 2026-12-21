@@ -51,15 +51,48 @@ body {
   }
 }
 
-/* Header shell (full navigation lands in task 1.8). */
+/* Header shell: brand lockup on the start side, controls on the end.
+   Controls wrap as one cluster, then internally, so 320px never scrolls. */
 .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--radius-md);
   padding: var(--radius-md) var(--radius-lg);
   border-bottom: var(--border-hairline);
   background: var(--color-surface);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--radius-md);
+}
+
+/* Brand lockup: the mark plus the path-drawn wordmark. The only yellow in
+   the header is the 2px accent under the wordmark — controls borrow no
+   other yellow. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--color-yellow);
+}
+
+/* Page container: centres content at the shared --page-max cap. */
+.page-shell {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
 }
 
 /* Splash: the mark and wordmark centred in the space they are given. */
@@ -83,6 +116,10 @@ body {
   border-top: var(--border-hairline);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.site-footer__rights {
+  opacity: 0.75;
 }
 
 /* Theme switch: segmented three-state control. */
@@ -110,4 +147,96 @@ body {
   background: var(--color-yellow);
   color: var(--color-on-yellow);
   font-weight: 600;
+}
+
+/* Language switch: the same segmented pattern as the theme switch. */
+.language-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+}
+
+.language-switch__option {
+  border: 0;
+  border-radius: var(--radius-full);
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.language-switch__option[data-active="true"] {
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+  font-weight: 600;
+}
+
+/* Account menu trigger and sheet contents. */
+.account-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 12rem;
+  padding: 0.3rem 0.8rem;
+  border: var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.account-menu__trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu__name {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+
+.account-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-menu__list a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.account-menu__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.account-menu__action {
+  display: block;
+  padding: 0.6rem 1rem;
+  border: var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.account-menu__action--primary {
+  border-color: transparent;
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
 }

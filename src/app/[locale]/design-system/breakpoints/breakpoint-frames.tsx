@@ -54,11 +54,17 @@ function Frame({
   );
 }
 
-export function BreakpointFrames() {
-  const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
+export function BreakpointFrames({
+  initialDirection = 'rtl',
+}: {
+  initialDirection?: 'rtl' | 'ltr';
+}) {
+  const [direction, setDirection] = useState<'rtl' | 'ltr'>(initialDirection);
   const locale = direction === 'rtl' ? 'ar' : 'en';
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
-  const src = `/design-system/sample?dir=${direction}&locale=${locale}`;
+  // Frames load the sample under the matching locale prefix so the shell
+  // chrome (header, footer) speaks the same language as the demo.
+  const src = `${locale === 'en' ? '/en' : ''}/design-system/sample?dir=${direction}&locale=${locale}`;
 
   return (
     <main className={styles.page}>
