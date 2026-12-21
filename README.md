@@ -30,6 +30,7 @@ will add them together with `.env.example`.
 - `src/data/` — the only layer that talks to Prisma, storage, Paymob or mail.
 - `src/lib/` — small framework-free helpers (formatting, dates, ids, constants).
 - `src/messages/` — typed translation files, Arabic and English.
+- `src/proxy.ts` — locale routing: unprefixed paths render Arabic, `/en` renders English.
 - `src/brand/` — brand components (mark, lockup, wordmark, scroll piece).
 - `src/styles/` — the one token file (`tokens.css`).
 - `public/brand/` — standalone brand SVG assets.
@@ -42,7 +43,7 @@ contract every task obeys is `AGENTS.md`.
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end | in progress | #1–#7 |
+| 1 | The front end | in progress | #1–#8 |
 | 2–15 | — | not started | — |
 
 ## Notes

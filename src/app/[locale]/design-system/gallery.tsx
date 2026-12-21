@@ -16,8 +16,12 @@ import { OverlaySection } from './sections-overlay';
 import { FeedbackSection } from './sections-feedback';
 import { BrandSection } from './sections-brand';
 
-export function Gallery() {
-  const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
+export function Gallery({
+  initialDirection = 'rtl',
+}: {
+  initialDirection?: 'rtl' | 'ltr';
+}) {
+  const [direction, setDirection] = useState<'rtl' | 'ltr'>(initialDirection);
   // One toggle drives direction and locale together: rtl is Arabic, ltr is English.
   const locale = direction === 'rtl' ? 'ar' : 'en';
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);

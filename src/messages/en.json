@@ -102,5 +102,12 @@
   "ds.bp320": "320px",
   "ds.bp768": "768px",
   "ds.bp1280": "1280px",
-  "ds.bp3840": "3840px"
+  "ds.bp3840": "3840px",
+  "lang.group": "Language",
+  "lang.arabic": "العربية",
+  "lang.english": "English",
+  "account.menu": "Account",
+  "account.signIn": "Sign in",
+  "account.signUp": "Create account",
+  "footer.rights": "All rights reserved"
 }
