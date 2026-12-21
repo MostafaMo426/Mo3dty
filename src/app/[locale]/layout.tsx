@@ -17,6 +17,7 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import { BrandMark } from "@/brand/brand-mark";
 import { BrandWordmark } from "@/brand/brand-lockup";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { ThemeSync } from "@/components/theme-sync";
 import { LanguageSwitch } from "@/components/language-switch";
 import { SiteNav } from "@/components/site-nav";
 import { AccountMenu } from "@/components/account-menu";
@@ -64,6 +65,7 @@ export default async function RootLayout({
       <body>
         {/* Raw inline script: runs during HTML parsing, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <ThemeSync />
         <header className="site-header">
           <Link href={homeHref} className="brand-lockup" aria-label={APP_NAME}>
             <BrandMark size={26} label={APP_NAME} />
