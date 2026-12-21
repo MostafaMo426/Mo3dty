@@ -24,22 +24,23 @@ legible at 24px: bold strokes, no detail finer than ~2px, no text.
 ## The wordmark
 
 `src/brand/wordmark-paths.ts` is **generated** — do not edit by hand.
-It converts the name to SVG paths (Dubai Bold via `opentype.js`,
-Arabic reshaped to presentation forms via `arabic-reshaper`), so the
-wordmark renders identically with webfonts blocked. Both `ar` and
-`latin` variants exist (`BrandWordmark`, `BrandLockup` in
-`src/brand/brand-lockup.tsx`).
+It converts the name to SVG paths (IBM Plex Sans Arabic Bold and IBM
+Plex Sans Bold — the vendored OFL files in `assets/fonts/` — via
+`opentype.js`, Arabic reshaped to presentation forms via
+`arabic-reshaper`), so the wordmark renders identically with webfonts
+blocked. Both `ar` and `latin` variants exist (`BrandWordmark`,
+`BrandLockup` in `src/brand/brand-lockup.tsx`).
 
-Regenerate with Dubai Bold installed, pointing the script at the font:
+Regenerate with:
 
 ```
-BRAND_FONT_PATH=/path/to/Dubai-Bold.ttf node scripts/brand/generate-brand-assets.mjs
-# or: node scripts/brand/generate-brand-assets.mjs /path/to/Dubai-Bold.ttf
+node scripts/brand/generate-brand-assets.mjs
 ```
 
-`BRAND_FONT_PATH` (or the first argument) is required on machines
-without the font at the Windows fallback path; the script exits with a
-clear error naming the file it looked for.
+The script reads `assets/fonts/IBMPlexSansArabic-Bold.ttf` and
+`assets/fonts/IBMPlexSans-Bold.ttf` by default — no font install
+needed. `BRAND_FONT_PATH`/`BRAND_FONT_LATIN_PATH` (or argv[2]/argv[3])
+override them; a missing file exits with a clear error.
 
 ## Files
 
@@ -48,6 +49,8 @@ clear error naming the file it looked for.
 - `public/brand/` — standalone SVG assets: `mark.svg`, `wordmark.svg`,
   `wordmark-latin.svg`, `lockup-light.svg` (for light backgrounds),
   `lockup-dark.svg` (for dark backgrounds), `favicon.svg`.
+- `assets/fonts/` — the vendored OFL fonts the wordmark is generated
+  from (`IBMPlexSansArabic-Bold.ttf`, `IBMPlexSans-Bold.ttf`, `OFL.txt`).
 - `src/app/icon.svg` — the favicon Next serves.
 
 The public SVGs carry the canonical token hexes (`#FFC53D`, `#191914`,

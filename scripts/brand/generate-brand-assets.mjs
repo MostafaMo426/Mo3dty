@@ -4,10 +4,11 @@
 // reverse to visual order and hand-place the damma diacritic.
 //
 // The name comes from src/lib/app-name.json — the same file the app reads.
-// The font comes from BRAND_FONT_PATH or argv[2]; the Windows fallback
-// below only works on a machine with Dubai Bold installed.
+// Fonts come from the vendored assets/fonts/ files; BRAND_FONT_PATH /
+// BRAND_FONT_LATIN_PATH or argv[2]/argv[3] override them. No system font
+// needed — regeneration works on any machine.
 //
-// Run: BRAND_FONT_PATH=/path/to/Dubai-Bold.ttf node scripts/brand/generate-brand-assets.mjs [font-path]
+// Run: node scripts/brand/generate-brand-assets.mjs [arabic-font] [latin-font]
 // Outputs: src/brand/wordmark-paths.ts and public/brand/*.svg
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,23 +27,32 @@ const nameData = JSON.parse(
 const APP_NAME = nameData.name;
 const APP_NAME_LATIN = nameData.nameLatin;
 
-// Documented fallback only — brand regeneration needs Dubai Bold installed.
-const FALLBACK_FONT = 'C:/Windows/Fonts/DUBAI-BOLD.TTF';
-const FONT_PATH = process.env.BRAND_FONT_PATH ?? process.argv[2] ?? FALLBACK_FONT;
+// Vendored OFL fonts are the default; env vars or argv override them.
+const FONT_AR =
+  process.env.BRAND_FONT_PATH ??
+  process.argv[2] ??
+  join(root, 'assets', 'fonts', 'IBMPlexSansArabic-Bold.ttf');
+const FONT_LATIN =
+  process.env.BRAND_FONT_LATIN_PATH ??
+  process.argv[3] ??
+  join(root, 'assets', 'fonts', 'IBMPlexSans-Bold.ttf');
 
-if (!existsSync(FONT_PATH)) {
-  console.error(
-    `Brand font not found: ${FONT_PATH}\n` +
-      'Install Dubai Bold or point BRAND_FONT_PATH (or pass the path as the first ' +
-      'argument) at a Dubai Bold .ttf/.otf file.',
-  );
-  process.exit(1);
+for (const fontPath of [FONT_AR, FONT_LATIN]) {
+  if (!existsSync(fontPath)) {
+    console.error(
+      `Brand font not found: ${fontPath}\n` +
+        'The vendored fonts live in assets/fonts/ — restore them, or point ' +
+        'BRAND_FONT_PATH / BRAND_FONT_LATIN_PATH (or argv) at IBM Plex Bold TTFs.',
+    );
+    process.exit(1);
+  }
 }
 
 const FONT_SIZE = 100;
 const PAD = 8;
 
-const font = opentype.parse(readFileSync(FONT_PATH).buffer);
+const fontAr = opentype.parse(readFileSync(FONT_AR).buffer);
+const fontLatin = opentype.parse(readFileSync(FONT_LATIN).buffer);
 
 function bboxOf(path) {
   const b = path.getBoundingBox();
@@ -68,12 +78,12 @@ const letters = reshaped.filter((c) => c.codePointAt(0) !== 0x064f).reverse();
 const parts = [];
 const boxes = [];
 let pen = 0;
-const scale = FONT_SIZE / font.unitsPerEm;
+const scale = FONT_SIZE / fontAr.unitsPerEm;
 let meemBox = null;
 let meemCx = 0;
 
 for (const ch of letters) {
-  const glyph = font.charToGlyph(ch);
+  const glyph = fontAr.charToGlyph(ch);
   const path = glyph.getPath(pen, 0, FONT_SIZE);
   parts.push(path.toPathData(2));
   const box = bboxOf(path);
@@ -87,7 +97,7 @@ for (const ch of letters) {
 }
 
 if (diacritic && meemBox) {
-  const dGlyph = font.charToGlyph(diacritic);
+  const dGlyph = fontAr.charToGlyph(diacritic);
   const dBox = bboxOf(dGlyph.getPath(0, 0, FONT_SIZE));
   const gap = FONT_SIZE * 0.06;
   // Place the damma bbox: centred on the meem, bottom just above its top.
@@ -108,9 +118,9 @@ const arViewBox = [
 const arD = parts.join(' ');
 
 // --- Latin wordmark --------------------------------------------------------
-const latinProbe = font.getPath(APP_NAME_LATIN, 0, 0, FONT_SIZE);
+const latinProbe = fontLatin.getPath(APP_NAME_LATIN, 0, 0, FONT_SIZE);
 const latinBox = bboxOf(latinProbe);
-const latinPath = font.getPath(
+const latinPath = fontLatin.getPath(
   APP_NAME_LATIN,
   PAD - latinBox.x1,
   PAD - latinBox.y1,
