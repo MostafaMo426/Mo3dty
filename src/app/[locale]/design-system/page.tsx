@@ -13,5 +13,10 @@ export default async function DesignSystemPage({
   params,
 }: PageProps<'/[locale]/design-system'>) {
   const { locale } = await params;
-  return <Gallery initialDirection={locale === 'en' ? 'ltr' : 'rtl'} />;
+  return (
+    <Gallery
+      routeLocale={locale === 'en' ? 'en' : 'ar'}
+      initialDirection={locale === 'en' ? 'ltr' : 'rtl'}
+    />
+  );
 }

@@ -1,50 +1,43 @@
 // Locale proxy: Arabic is the unprefixed default, English lives under /en.
 // Requests without a locale prefix are rewritten to /ar internally so the
-// address bar keeps "/" while app/[locale] renders dir="rtl" Arabic; /en/*
-// passes through as English. Redundant /ar/* URLs redirect to the
-// canonical unprefixed form.
+// address bar keeps "/" while app/[locale] renders dir="rtl" Arabic.
 //
-// Locale precedence: an explicit locale prefix in the URL always wins.
-// '/ar/*' redirects to the canonical unprefixed path and stamps the
-// locale cookie 'ar' on that redirect so the follow-up request resolves
-// Arabic; '/en/*' passes through untouched. Only a URL with NO locale
-// prefix consults the remembered choice: cookie 'en' redirects to /en,
-// 'ar' or no cookie rewrites to /ar. Accept-Language and IP are never
-// read — Arabic stays the default for a first-time visitor.
-// Static assets (anything with a file extension) are skipped by the
-// matcher. The cookie name mirrors LOCALE_COOKIE in src/lib/locale.ts —
-// the proxy must stay self-contained.
+// Locale precedence: an explicit locale prefix in the URL always wins and
+// is remembered — '/ar/*' redirects to the canonical unprefixed path and
+// stamps the locale cookie 'ar' on that redirect so the follow-up request
+// resolves Arabic; '/en/*' passes through and stamps 'en' the same way.
+// Only a URL with NO locale prefix consults the remembered choice: cookie
+// 'en' redirects to /en, 'ar' or no cookie rewrites to /ar. Accept-Language
+// and IP are never read — Arabic stays the default for a first-time
+// visitor. Static assets (anything with a file extension) are skipped by
+// the matcher. Cookie name and attributes come from src/lib/locale.ts.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-
-const LOCALES = ['ar', 'en'] as const;
-const LOCALE_COOKIE = 'mo3dty-locale';
+import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from './lib/locale';
+import type { Locale } from './lib/i18n';
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Explicit locale in the URL always wins over the cookie. /ar/* redirects
-  // to the canonical unprefixed path AND rewrites the cookie to 'ar' on the
-  // redirect itself, so the follow-up request resolves Arabic instead of
-  // being re-routed by a stale 'en' cookie. /en/* already passes through.
+  // Explicit /ar/* → canonical unprefixed path + cookie 'ar' on the
+  // redirect, so the follow-up request resolves Arabic even when a stale
+  // 'en' cookie is present.
   if (pathname === '/ar' || pathname.startsWith('/ar/')) {
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/ar' ? '/' : pathname.slice(3);
     const response = NextResponse.redirect(url);
-    response.cookies.set(LOCALE_COOKIE, 'ar', {
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365,
-      sameSite: 'lax',
-      secure: true,
-    });
+    response.cookies.set(LOCALE_COOKIE, 'ar' satisfies Locale, LOCALE_COOKIE_OPTIONS);
     return response;
   }
 
-  const hasLocale = LOCALES.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return NextResponse.next();
+  // Explicit /en/* → English, and remember the choice the same way.
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
+    const response = NextResponse.next();
+    response.cookies.set(LOCALE_COOKIE, 'en' satisfies Locale, LOCALE_COOKIE_OPTIONS);
+    return response;
+  }
 
+  // No locale prefix: the remembered cookie decides, Arabic by default.
   if (request.cookies.get(LOCALE_COOKIE)?.value === 'en') {
     const url = request.nextUrl.clone();
     url.pathname = `/en${pathname === '/' ? '' : pathname}`;

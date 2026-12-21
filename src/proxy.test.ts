@@ -26,10 +26,23 @@ describe('explicit locale prefix wins over the cookie', () => {
     expect(res.headers.get('set-cookie')).toContain('mo3dty-locale=ar');
   });
 
-  it('/en/* passes through as English even with cookie=ar', () => {
+  it('/en/* passes through as English and stamps cookie=en', () => {
     const res = proxy(req('/en/design-system', 'mo3dty-locale=ar'));
     expect(res.headers.get('x-middleware-next')).toBe('1');
     expect(location(res)).toBe('');
+    expect(res.headers.get('set-cookie')).toContain('mo3dty-locale=en');
+  });
+
+  it('replaying the /ar redirect with its own cookie resolves Arabic', () => {
+    // Follow the redirect the way a browser would: request the Location
+    // with the Set-Cookie value the redirect just returned.
+    const first = proxy(req('/ar/design-system', 'mo3dty-locale=en'));
+    const target = new URL(location(first)).pathname;
+    const setCookie = first.headers.get('set-cookie') ?? '';
+    const pair = setCookie.split(';')[0];
+    const replay = proxy(req(target, pair));
+    expect(replay.headers.get('x-middleware-rewrite')).toContain('/ar/design-system');
+    expect(location(replay)).toBe('');
   });
 });
 
