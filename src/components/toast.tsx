@@ -37,10 +37,12 @@ export interface ToastItem {
 export interface ToastViewportProps {
   showLabel: string;
   dismissLabel: string;
+  /** Message shown on each toast; arrives via props, never hardcoded. */
+  message: string;
 }
 
 /** Demo viewport: pushes one toast, auto-dismisses, allows manual dismiss. */
-export function ToastViewport({ showLabel, dismissLabel }: ToastViewportProps) {
+export function ToastViewport({ showLabel, dismissLabel, message }: ToastViewportProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [nextId, setNextId] = useState(1);
 
@@ -51,7 +53,7 @@ export function ToastViewport({ showLabel, dismissLabel }: ToastViewportProps) {
   function push() {
     const id = nextId;
     setNextId(id + 1);
-    setItems((current) => [...current, { id, message: `Toast ${id}` }]);
+    setItems((current) => [...current, { id, message }]);
   }
 
   return (

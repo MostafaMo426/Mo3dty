@@ -23,7 +23,11 @@ export function OverlaySection({ locale }: { locale: 'ar' | 'en' }) {
         <Button variant="secondary" onClick={() => setSheetOpen(true)}>
           {t('ds.openSheet')}
         </Button>
-        <ToastViewport showLabel={t('ds.toastShow')} dismissLabel={t('ds.dismiss')} />
+        <ToastViewport
+          showLabel={t('ds.toastShow')}
+          dismissLabel={t('ds.dismiss')}
+          message={t('ds.toastMessage')}
+        />
       </div>
       <Dialog
         open={dialogOpen}

@@ -12,8 +12,7 @@
 }
 
 .dialog::backdrop {
-  background: var(--color-text);
-  opacity: 0.4;
+  background: var(--color-backdrop);
 }
 
 .panel {

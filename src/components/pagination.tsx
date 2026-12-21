@@ -1,8 +1,10 @@
-// Pagination: previous/next plus numbered pages. Controlled component —
-// the screen owns the page state; labels arrive via props.
+// Pagination: previous/next plus a windowed set of page numbers — first,
+// last and ellipses keep a 50-page result to a handful of buttons.
+// Controlled component — the screen owns the page state; labels arrive via props.
 'use client';
 
 import { Button } from './button';
+import { pageWindow } from '@/lib/pagination';
 import styles from './pagination.module.css';
 
 export interface PaginationProps {
@@ -24,7 +26,6 @@ export function Pagination({
   label,
 }: PaginationProps) {
   if (totalPages <= 1) return null;
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
   return (
     <nav className={styles.pagination} aria-label={label}>
       <Button
@@ -36,19 +37,25 @@ export function Pagination({
         {previousLabel}
       </Button>
       <ol className={styles.pages}>
-        {pages.map((number) => (
-          <li key={number}>
-            <button
-              type="button"
-              className={styles.page}
-              aria-current={number === page ? 'page' : undefined}
-              data-active={number === page}
-              onClick={() => onPageChange(number)}
-            >
-              {number}
-            </button>
-          </li>
-        ))}
+        {pageWindow(page, totalPages).map((item, index) =>
+          item === 'ellipsis' ? (
+            <li key={`gap-${index}`} className={styles.ellipsis} aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li key={item}>
+              <button
+                type="button"
+                className={styles.page}
+                aria-current={item === page ? 'page' : undefined}
+                data-active={item === page}
+                onClick={() => onPageChange(item)}
+              >
+                {item}
+              </button>
+            </li>
+          ),
+        )}
       </ol>
       <Button
         variant="secondary"

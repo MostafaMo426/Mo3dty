@@ -49,3 +49,13 @@
   text-align: center;
   color: var(--color-text-muted);
 }
+
+.errorCell {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.errorMessage {
+  margin: 0 0 0.75rem;
+  color: var(--color-danger);
+}

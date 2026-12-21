@@ -1,26 +1,29 @@
-/* Sheet: slides from the bottom; capped height, scrollable body. */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: var(--color-text);
-  opacity: 0.4;
-}
-
-.sheet {
+/* Sheet: native <dialog> pinned to the bottom on phones, centred on
+   larger screens. The backdrop is the ::backdrop pseudo-element — its own
+   layer — so the panel stays fully opaque in both themes. */
+.dialog {
+  margin: auto auto 0;
+  padding: 0;
+  border: var(--border-hairline);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
   width: 100%;
   max-width: 40rem;
   max-height: 85dvh;
+  animation: sheet-up 180ms ease-out;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.panel {
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--shadow-overlay);
-  animation: sheet-up 180ms ease-out;
+  max-height: 85dvh;
 }
 
 @keyframes sheet-up {
@@ -52,17 +55,16 @@
 }
 
 @media (min-width: 768px) {
-  .overlay {
-    align-items: center;
-  }
-  .sheet {
+  .dialog {
+    margin: auto;
+    border-bottom: var(--border-hairline);
     border-radius: var(--radius-lg);
     max-height: 70dvh;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet {
+  .dialog {
     animation: none;
   }
 }

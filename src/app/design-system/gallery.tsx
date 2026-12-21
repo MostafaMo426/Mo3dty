@@ -15,8 +15,10 @@ import { OverlaySection } from './sections-overlay';
 import { FeedbackSection } from './sections-feedback';
 
 export function Gallery() {
-  const t = (key: Parameters<typeof translate>[1]) => translate('ar', key);
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
+  // One toggle drives direction and locale together: rtl is Arabic, ltr is English.
+  const locale = direction === 'rtl' ? 'ar' : 'en';
+  const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   return (
     <main className={styles.gallery}>
       <div className={styles.row} style={{ justifyContent: 'space-between' }}>
@@ -41,12 +43,12 @@ export function Gallery() {
           </Button>
         </div>
       </div>
-      <div dir={direction} lang={direction === 'rtl' ? 'ar' : 'en'}>
-        <ButtonsSection locale={direction === 'rtl' ? 'ar' : 'en'} />
-        <FieldsSection locale={direction === 'rtl' ? 'ar' : 'en'} />
-        <DataSection locale={direction === 'rtl' ? 'ar' : 'en'} />
-        <OverlaySection locale={direction === 'rtl' ? 'ar' : 'en'} />
-        <FeedbackSection locale={direction === 'rtl' ? 'ar' : 'en'} />
+      <div dir={direction} lang={locale}>
+        <ButtonsSection locale={locale} />
+        <FieldsSection locale={locale} />
+        <DataSection locale={locale} />
+        <OverlaySection locale={locale} />
+        <FeedbackSection locale={locale} />
       </div>
     </main>
   );

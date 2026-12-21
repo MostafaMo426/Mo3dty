@@ -49,9 +49,20 @@ export function DataSection({ locale }: { locale: 'ar' | 'en' }) {
         caption={t('ds.tableEmptyCaption')}
         emptyLabel={t('ds.tableEmpty')}
       />
+      <Table
+        columns={columns}
+        rows={[]}
+        caption={t('ds.tableErrorCaption')}
+        emptyLabel={t('ds.tableEmpty')}
+        error={{
+          message: t('ds.errorMsg'),
+          retryLabel: t('ds.retry'),
+          onRetry: () => setPage(1),
+        }}
+      />
       <Pagination
         page={page}
-        totalPages={5}
+        totalPages={20}
         onPageChange={setPage}
         previousLabel={t('ds.prev')}
         nextLabel={t('ds.next')}

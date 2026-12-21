@@ -12,15 +12,15 @@
 }
 
 .info {
-  border-inline-start: 3px solid var(--color-yellow);
+  border-inline-start: 3px solid var(--color-info);
 }
 
 .success {
-  border-inline-start: 3px solid var(--color-yellow);
+  border-inline-start: 3px solid var(--color-success);
 }
 
 .danger {
-  border-inline-start: 3px solid var(--color-text);
+  border-inline-start: 3px solid var(--color-danger);
 }
 
 .message {
