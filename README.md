@@ -43,7 +43,7 @@ contract every task obeys is `AGENTS.md`.
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end | in progress | #1–#8 |
+| 1 | The front end | in progress | #1–#9 |
 | 2–15 | — | not started | — |
 
 ## Notes
@@ -51,5 +51,10 @@ contract every task obeys is `AGENTS.md`.
 - The working name «مُعدتي» is temporary and lives in one constant:
   `src/lib/app-name.ts`. Every visible appearance reads that constant.
 - Bilingual from the first commit: Arabic at `/` (RTL), English at `/en`.
+  The `mo3dty-locale` cookie remembers the choice: `en` redirects unprefixed
+  paths to `/en`, anything else keeps the Arabic default. Dates, times and
+  prices format through `src/lib/locale-format.ts` with the currency fixed
+  to EGP. Catalog parity is enforced at compile time in `src/lib/i18n.ts`
+  and at runtime by `i18n.test.ts`.
 - No mock data and no seed script: the app starts empty and every screen has a
   real empty state.

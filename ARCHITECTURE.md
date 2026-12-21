@@ -50,7 +50,8 @@ import fails `npm run lint` and the message names the rule it broke.
 src/
 ├── app/[locale]/...            ← every route; locale is ar|en (proxy.ts
 │   └── design-system/          ← the component gallery route
-│                                rewrites unprefixed paths to /ar, /en is English)
+│                                rewrites unprefixed paths to /ar, redirects
+│                                them to /en when the locale cookie says en)
 ├── features/
 │   ├── market/                 ← landing, browse, listing screens
 │   │   ├── screens/            ← the feature's pages/sections
