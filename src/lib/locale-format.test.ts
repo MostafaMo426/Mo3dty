@@ -49,6 +49,32 @@ describe('formatDateTime', () => {
   });
 });
 
+describe('Cairo time zone', () => {
+  // 22:30 UTC is 00:30 the NEXT day in Cairo (UTC+2, no DST since 2023) —
+  // an instant that exposes any formatter not pinned to Africa/Cairo.
+  const instant = new Date('2025-03-12T22:30:00Z');
+
+  it('formatTime renders the Cairo wall clock in English', () => {
+    expect(formatTime('en', instant)).toBe('12:30 AM');
+  });
+
+  it('formatTime renders the Cairo wall clock in Arabic', () => {
+    expect(formatTime('ar', instant)).toContain('١٢:٣٠');
+  });
+
+  it('formatDate uses the Cairo calendar day in both locales', () => {
+    expect(formatDate('en', instant)).toContain('Mar 13');
+    expect(formatDate('ar', instant)).toContain('١٣');
+    expect(formatDate('en', instant)).not.toContain('Mar 12');
+  });
+
+  it('formatDateTime stays on the Cairo day', () => {
+    const out = formatDateTime('en', instant);
+    expect(out).toContain('Mar 13');
+    expect(out).toContain('12:30');
+  });
+});
+
 describe('formatPrice', () => {
   it('fixes the currency to EGP in English', () => {
     expect(formatPrice('en', 1234.5)).toContain('EGP');
