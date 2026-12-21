@@ -1,0 +1,28 @@
+/* BrandLockup: yellow tile (the only large yellow fill outside the
+   primary button) holding the nut mark, beside the path-drawn wordmark. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+
+.lockup.stacked {
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 22%;
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+}
+
+.wordmark {
+  display: block;
+  color: var(--color-text);
+}

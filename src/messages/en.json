@@ -1,5 +1,4 @@
 {
-  "siteName": "Mo3dty",
   "tagline": "Rent out your equipment or rent equipment",
   "theme.group": "Theme",
   "theme.light": "Light",
@@ -74,5 +73,23 @@
   "ds.errorTitle": "Something went wrong",
   "ds.errorMsg": "The data could not be loaded. Try again.",
   "ds.retry": "Retry",
-  "ds.retryCount": "Retry attempts"
+  "ds.retryCount": "Retry attempts",
+  "ds.brand": "Brand",
+  "ds.brandLogos": "Logos",
+  "ds.brandMark": "Mark at 24px",
+  "ds.brandWordmarkAr": "Arabic wordmark",
+  "ds.brandWordmarkLatin": "Latin wordmark",
+  "ds.brandLockup": "Lockup",
+  "ds.brandColors": "Colours",
+  "ds.brandType": "Type scale",
+  "ds.brandSpacing": "Spacing scale",
+  "ds.brandScroll": "Scroll identity",
+  "ds.brandSampleAr": "أجر معداتك أو استأجرها",
+  "ds.brandSampleLatin": "The quick brown fox jumps over the lazy dog",
+  "ds.brandPage": "Page",
+  "ds.brandSurface": "Surface",
+  "ds.brandText": "Text",
+  "ds.brandMuted": "Muted",
+  "ds.brandYellow": "Yellow",
+  "ds.brandOnYellow": "On yellow"
 }
