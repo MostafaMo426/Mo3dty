@@ -31,5 +31,5 @@ export function readThemeChoice(cookieString: string): ThemePreference {
 
 /** Serialize the Set-Cookie style string used by document.cookie. */
 export function themeCookieValue(choice: ThemePreference): string {
-  return `${THEME_COOKIE}=${choice};path=/;max-age=${THEME_COOKIE_MAX_AGE};samesite=lax`;
+  return `${THEME_COOKIE}=${choice};path=/;max-age=${THEME_COOKIE_MAX_AGE};samesite=lax;secure`;
 }

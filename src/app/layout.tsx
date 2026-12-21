@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { APP_NAME } from "@/lib/app-name";
 import { translate } from "@/lib/i18n";
@@ -15,9 +14,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body>
-        <Script id="theme-boot" strategy="beforeInteractive">
-          {THEME_BOOT_SCRIPT}
-        </Script>
+        {/* Raw inline script: runs during HTML parsing, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <header className="site-header">
           <span className="wordmark">{APP_NAME}</span>
           <ThemeSwitch

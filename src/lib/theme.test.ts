@@ -25,5 +25,6 @@ describe('themeCookieValue', () => {
     expect(themeCookieValue('dark')).toContain(`${THEME_COOKIE}=dark`);
     expect(themeCookieValue('dark')).toContain('path=/');
     expect(themeCookieValue('dark')).toContain('samesite=lax');
+    expect(themeCookieValue('dark')).toContain('secure');
   });
 });
