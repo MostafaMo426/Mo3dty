@@ -1,0 +1,34 @@
+/* Shared styles for EmptyState and ErrorState. */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.mark {
+  color: var(--color-text-muted);
+  margin-block-end: 0.5rem;
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stateDesc {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-text-muted);
+}
+
+.stateAction {
+  margin-block-start: 0.75rem;
+}

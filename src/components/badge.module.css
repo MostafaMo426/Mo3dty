@@ -1,0 +1,40 @@
+/* Badge tones: neutral uses surfaces, the rest tint from tokens only. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-full);
+  border: var(--border-hairline);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.neutral {
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+.success {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border-color: var(--color-yellow);
+}
+
+.warning {
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+  border-color: var(--color-yellow);
+}
+
+.danger {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.info {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}

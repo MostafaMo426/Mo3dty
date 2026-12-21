@@ -1,0 +1,51 @@
+/* Table: scrolls horizontally inside its wrap on narrow screens instead of
+   pushing the page; header and cells read from tokens. */
+.wrap {
+  overflow-x: auto;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.caption {
+  padding: 0.75rem 1rem 0;
+  text-align: start;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.th {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  border-bottom: var(--border-hairline);
+  white-space: nowrap;
+}
+
+.td {
+  padding: 0.75rem 1rem;
+  border-bottom: var(--border-hairline);
+  color: var(--color-text);
+  vertical-align: middle;
+}
+
+.row:last-child .td {
+  border-bottom: 0;
+}
+
+.row:hover .td {
+  background: var(--color-surface-raised);
+}
+
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
