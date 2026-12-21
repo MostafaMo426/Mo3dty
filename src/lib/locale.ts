@@ -7,6 +7,15 @@ import type { Locale } from './i18n';
 export const LOCALE_COOKIE = 'mo3dty-locale';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+/** Cookie attributes shared by the client writer and the proxy's
+ *  Set-Cookie, so the two can never drift apart. */
+export const LOCALE_COOKIE_OPTIONS = {
+  path: '/',
+  maxAge: LOCALE_COOKIE_MAX_AGE,
+  sameSite: 'lax',
+  secure: true,
+} as const;
+
 export const LOCALES: readonly Locale[] = ['ar', 'en'];
 
 export function isLocale(value: string): value is Locale {
@@ -15,7 +24,8 @@ export function isLocale(value: string): value is Locale {
 
 /** Serialize the Set-Cookie style string used by document.cookie. */
 export function localeCookieValue(locale: Locale): string {
-  return `${LOCALE_COOKIE}=${locale};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};samesite=lax;secure`;
+  const o = LOCALE_COOKIE_OPTIONS;
+  return `${LOCALE_COOKIE}=${locale};path=${o.path};max-age=${o.maxAge};samesite=${o.sameSite}${o.secure ? ';secure' : ''}`;
 }
 
 /**

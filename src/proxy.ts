@@ -1,27 +1,48 @@
 // Locale proxy: Arabic is the unprefixed default, English lives under /en.
 // Requests without a locale prefix are rewritten to /ar internally so the
-// address bar keeps "/" while app/[locale] renders dir="rtl" Arabic; /en/*
-// passes through as English. Redundant /ar/* URLs redirect to the
-// canonical unprefixed form. Static assets (anything with a file
-// extension) are skipped by the matcher.
+// address bar keeps "/" while app/[locale] renders dir="rtl" Arabic.
+//
+// Locale precedence: an explicit locale prefix in the URL always wins and
+// is remembered — '/ar/*' redirects to the canonical unprefixed path and
+// stamps the locale cookie 'ar' on that redirect so the follow-up request
+// resolves Arabic; '/en/*' passes through and stamps 'en' the same way.
+// Only a URL with NO locale prefix consults the remembered choice: cookie
+// 'en' redirects to /en, 'ar' or no cookie rewrites to /ar. Accept-Language
+// and IP are never read — Arabic stays the default for a first-time
+// visitor. Static assets (anything with a file extension) are skipped by
+// the matcher. Cookie name and attributes come from src/lib/locale.ts.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-
-const LOCALES = ['ar', 'en'] as const;
+import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from './lib/locale';
+import type { Locale } from './lib/i18n';
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Explicit /ar/* → canonical unprefixed path + cookie 'ar' on the
+  // redirect, so the follow-up request resolves Arabic even when a stale
+  // 'en' cookie is present.
   if (pathname === '/ar' || pathname.startsWith('/ar/')) {
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/ar' ? '/' : pathname.slice(3);
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    response.cookies.set(LOCALE_COOKIE, 'ar' satisfies Locale, LOCALE_COOKIE_OPTIONS);
+    return response;
   }
 
-  const hasLocale = LOCALES.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return NextResponse.next();
+  // Explicit /en/* → English, and remember the choice the same way.
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
+    const response = NextResponse.next();
+    response.cookies.set(LOCALE_COOKIE, 'en' satisfies Locale, LOCALE_COOKIE_OPTIONS);
+    return response;
+  }
+
+  // No locale prefix: the remembered cookie decides, Arabic by default.
+  if (request.cookies.get(LOCALE_COOKIE)?.value === 'en') {
+    const url = request.nextUrl.clone();
+    url.pathname = `/en${pathname === '/' ? '' : pathname}`;
+    return NextResponse.redirect(url);
+  }
 
   const url = request.nextUrl.clone();
   url.pathname = `/ar${pathname === '/' ? '' : pathname}`;

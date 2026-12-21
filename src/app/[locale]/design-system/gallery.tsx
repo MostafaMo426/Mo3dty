@@ -17,14 +17,18 @@ import { FeedbackSection } from './sections-feedback';
 import { BrandSection } from './sections-brand';
 
 export function Gallery({
+  routeLocale,
   initialDirection = 'rtl',
 }: {
+  routeLocale: 'ar' | 'en';
   initialDirection?: 'rtl' | 'ltr';
 }) {
   const [direction, setDirection] = useState<'rtl' | 'ltr'>(initialDirection);
   // One toggle drives direction and locale together: rtl is Arabic, ltr is English.
   const locale = direction === 'rtl' ? 'ar' : 'en';
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
+  // Internal links keep the ROUTE locale, not the demo toggle's locale.
+  const routePrefix = routeLocale === 'en' ? '/en' : '';
   return (
     <main className={styles.gallery}>
       <div className={styles.row} style={{ justifyContent: 'space-between' }} dir={direction}>
@@ -60,7 +64,7 @@ export function Gallery({
           <h2>{t('ds.breakpoints')}</h2>
           <p className={styles.subtitle}>{t('ds.breakpointsDesc')}</p>
           <div>
-            <Link href="/design-system/breakpoints">
+            <Link href={`${routePrefix}/design-system/breakpoints`}>
               <Button variant="secondary">{t('ds.breakpoints')}</Button>
             </Link>
           </div>
