@@ -54,6 +54,16 @@ export default async function RootLayout({
   const t = (key: MessageKey) => translate(locale, key);
   const prefix = locale === "en" ? "/en" : "";
   const homeHref = prefix === "" ? "/" : prefix;
+  const langLabels = {
+    group: t("lang.group"),
+    names: { ar: t("lang.arabic"), en: t("lang.english") },
+  };
+  const themeLabels = {
+    group: t("theme.group"),
+    light: t("theme.light"),
+    dark: t("theme.dark"),
+    system: t("theme.system"),
+  };
 
   return (
     <html
@@ -85,22 +95,21 @@ export default async function RootLayout({
                 { href: homeHref, label: t("nav.home") },
                 { href: `${prefix}/design-system`, label: t("nav.designSystem") },
               ]}
+              sheetExtra={
+                <div className="sheet-preferences">
+                  <div className="sheet-pref">
+                    <span className="sheet-pref__label">{t("lang.group")}</span>
+                    <LanguageSwitch locale={locale} labels={langLabels} />
+                  </div>
+                  <div className="sheet-pref">
+                    <span className="sheet-pref__label">{t("theme.group")}</span>
+                    <ThemeSwitch labels={themeLabels} />
+                  </div>
+                </div>
+              }
             />
-            <LanguageSwitch
-              locale={locale}
-              labels={{
-                group: t("lang.group"),
-                names: { ar: t("lang.arabic"), en: t("lang.english") },
-              }}
-            />
-            <ThemeSwitch
-              labels={{
-                group: t("theme.group"),
-                light: t("theme.light"),
-                dark: t("theme.dark"),
-                system: t("theme.system"),
-              }}
-            />
+            <LanguageSwitch locale={locale} labels={langLabels} />
+            <ThemeSwitch labels={themeLabels} />
             <AccountMenu
               user={null}
               labels={{

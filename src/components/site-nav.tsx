@@ -4,7 +4,9 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from './button';
 import { Sheet } from './sheet';
 import styles from './site-nav.module.css';
@@ -20,10 +22,21 @@ export interface SiteNavProps {
   label: string;
   menuLabel: string;
   closeLabel: string;
+  /** Extra content inside the Sheet, below the navigation links. */
+  sheetExtra?: ReactNode;
 }
 
-export function SiteNav({ links, label, menuLabel, closeLabel }: SiteNavProps) {
+export function SiteNav({ links, label, menuLabel, closeLabel, sheetExtra }: SiteNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
+
+  // Any navigation — a link, the language switch — closes the sheet.
+  // Adjusted during render (React's pattern for prop-change resets).
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+  }
   return (
     <>
       <nav className={styles.nav} aria-label={label}>
@@ -61,6 +74,7 @@ export function SiteNav({ links, label, menuLabel, closeLabel }: SiteNavProps) {
             </li>
           ))}
         </ul>
+        {sheetExtra}
       </Sheet>
     </>
   );

@@ -176,6 +176,39 @@ body {
   font-weight: 600;
 }
 
+/* Below the 1024px band the header keeps one row — logo, menu button,
+   account — and the language/theme switches live inside the nav Sheet.
+   The header copies stay mounted (same controls, labels and aria) but
+   are display:none here; at 64em and up the Sheet is unreachable. */
+@media not (min-width: 64em) {
+  .header-controls > .language-switch,
+  .header-controls > .theme-switch {
+    display: none;
+  }
+}
+
+/* Preference groups inside the nav Sheet: each switch in its own
+   labelled group below the navigation links. */
+.sheet-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.sheet-pref {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.sheet-pref__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
 /* Account menu trigger and sheet contents. */
 .account-menu__trigger {
   display: inline-flex;

@@ -31,6 +31,11 @@ export function LanguageSwitch({
     const target = pathForLocale(pathname, next);
     // Keep the query string when the current page uses one.
     const search = typeof window !== 'undefined' ? window.location.search : '';
+    // Close any open modal <dialog> before navigating so the sheet does
+    // not linger across the locale change.
+    document
+      .querySelectorAll('dialog[open]')
+      .forEach((dialog) => (dialog as HTMLDialogElement).close());
     router.push(`${target}${search}`);
   }
 
