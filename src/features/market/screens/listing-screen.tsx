@@ -2,14 +2,17 @@
 // table, owner card, availability calendar and the booking CTA. Server
 // component; the gallery and calendar are client islands. Reached only
 // for approved listings — anything else is a real not-found.
-import Link from 'next/link';
 import type { ListingDetail } from '@/domain/types/listing';
 import { translate } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
-import { intlLocale, cairoToday, formatPriceMinor } from '@/lib/locale-format';
-import { APP_TIME_ZONE } from '@/lib/locale-format';
-import { pathForLocale } from '@/lib/locale';
+import {
+  APP_TIME_ZONE,
+  cairoToday,
+  formatPriceMinor,
+  intlLocale,
+} from '@/lib/locale-format';
 import { Badge } from '@/components/badge';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Table } from '@/components/table';
 import { ListingGallery } from '../listing-gallery';
@@ -73,7 +76,6 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
                 ]}
                 rows={specRows}
                 emptyLabel={t('listing.specsEmpty')}
-                caption={t('listing.specs')}
               />
             </Card>
           ) : null}
@@ -115,7 +117,9 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
               initialMonth={today.month}
               locale={locale}
               labels={{
-                title: t('listing.availability'),
+                // The Card heading already names the section — the
+                // calendar's own title stays empty so it appears once.
+                title: '',
                 prevMonth: t('listing.prevMonth'),
                 nextMonth: t('listing.nextMonth'),
                 blocked: t('listing.blocked'),
@@ -126,12 +130,10 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
           </Card>
 
           <div className={styles.bookCta}>
-            <Link
-              className={styles.ctaLink}
-              href={pathForLocale(`/listings/${listing.id}/book`, locale)}
-            >
-              {t('listing.bookCta')}
-            </Link>
+            {/* Booking is a later phase — disabled "coming soon", never a 404. */}
+            <Button variant="primary" disabled>
+              {t('listing.bookCta')} ({t('common.comingSoon')})
+            </Button>
           </div>
         </div>
       </div>

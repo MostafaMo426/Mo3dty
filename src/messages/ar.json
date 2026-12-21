@@ -115,7 +115,7 @@
   "landing.browseCta": "تصفح المعدات",
   "landing.ownerCta": "أضف معدتك",
   "ownerStrip.title": "تملك معدات؟ حوّلها إلى دخل",
-  "ownerStrip.body": "انشر معدتك على مُعدتي واستقبل حجوزات عملاء موثّقين. أنت تحدد السعر وتتحكم في التوفر.",
+  "ownerStrip.body": "انشر معدتك واستقبل حجوزات عملاء موثّقين. أنت تحدد السعر وتتحكم في التوفر.",
   "ownerStrip.cta": "ابدأ الآن",
   "categories.title": "الفئات",
   "categories.emptyTitle": "لا توجد فئات بعد",
@@ -162,5 +162,7 @@
   "error.retry": "إعادة المحاولة",
   "notFound.title": "الصفحة غير موجودة",
   "notFound.desc": "قد يكون الرابط قديماً أو المعدة لم تعد متاحة.",
-  "notFound.action": "العودة للرئيسية"
+  "notFound.action": "العودة للرئيسية",
+  "common.comingSoon": "قريباً",
+  "landing.heroSubtitle": "منصة تأجير المعدات الثقيلة — تصفح المتاح واحجز باليوم أو بالساعة."
 }

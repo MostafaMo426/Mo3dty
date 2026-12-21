@@ -6,6 +6,7 @@
 // menu; children render inside the shared page container.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, IBM_Plex_Sans } from "next/font/google";
 import "../globals.css";
@@ -75,7 +76,11 @@ export default async function RootLayout({
       <body>
         {/* Raw inline script: runs during HTML parsing, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <ThemeSync />
+        {/* URL-data hooks (usePathname/useParams) must sit inside Suspense
+            so dynamic routes can prerender under cacheComponents. */}
+        <Suspense fallback={null}>
+          <ThemeSync />
+        </Suspense>
         <header className="site-header">
           <Link href={homeHref} className="brand-lockup" aria-label={APP_NAME}>
             <BrandMark size={26} label={APP_NAME} />
@@ -87,29 +92,35 @@ export default async function RootLayout({
             </span>
           </Link>
           <div className="header-controls">
-            <SiteNav
-              label={t("nav.main")}
-              menuLabel={t("nav.menu")}
-              closeLabel={t("nav.close")}
-              links={[
-                { href: homeHref, label: t("nav.home") },
-                { href: `${prefix}/listings`, label: t("nav.browse") },
-                { href: `${prefix}/design-system`, label: t("nav.designSystem") },
-              ]}
-              sheetExtra={
-                <div className="sheet-preferences">
-                  <div className="sheet-pref">
-                    <span className="sheet-pref__label">{t("lang.group")}</span>
-                    <LanguageSwitch locale={locale} labels={langLabels} />
+            <Suspense fallback={null}>
+              <SiteNav
+                label={t("nav.main")}
+                menuLabel={t("nav.menu")}
+                closeLabel={t("nav.close")}
+                links={[
+                  { href: homeHref, label: t("nav.home") },
+                  { href: `${prefix}/listings`, label: t("nav.browse") },
+                  { href: `${prefix}/design-system`, label: t("nav.designSystem") },
+                ]}
+                sheetExtra={
+                  <div className="sheet-preferences">
+                    <div className="sheet-pref">
+                      <span className="sheet-pref__label">{t("lang.group")}</span>
+                      <Suspense fallback={null}>
+                        <LanguageSwitch locale={locale} labels={langLabels} />
+                      </Suspense>
+                    </div>
+                    <div className="sheet-pref">
+                      <span className="sheet-pref__label">{t("theme.group")}</span>
+                      <ThemeSwitch labels={themeLabels} />
+                    </div>
                   </div>
-                  <div className="sheet-pref">
-                    <span className="sheet-pref__label">{t("theme.group")}</span>
-                    <ThemeSwitch labels={themeLabels} />
-                  </div>
-                </div>
-              }
-            />
-            <LanguageSwitch locale={locale} labels={langLabels} />
+                }
+              />
+            </Suspense>
+            <Suspense fallback={null}>
+              <LanguageSwitch locale={locale} labels={langLabels} />
+            </Suspense>
             <ThemeSwitch labels={themeLabels} />
             <AccountMenu
               user={null}

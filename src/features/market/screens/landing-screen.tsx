@@ -8,6 +8,7 @@ import type { Listing } from '@/domain/types/listing';
 import { translate } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
+import { Button } from '@/components/button';
 import { EmptyState } from '@/components/feedback';
 import { ListingCard } from '../listing-card';
 import styles from '../market.module.css';
@@ -22,20 +23,22 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const prefix = locale === 'en' ? '/en' : '';
   const browseHref = `${prefix}/listings`;
-  const listHref = `${prefix}/listings/new`;
+  // The owner listing flow is a later phase — the CTA is a disabled
+  // "coming soon" button, never a link into a 404.
+  const comingSoon = (label: string) => `${label} (${t('common.comingSoon')})`;
 
   return (
     <>
       <section className={styles.hero}>
         <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
-        <p className={styles.heroSubtitle}>{t('tagline')}</p>
+        <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
         <div className={styles.heroActions}>
           <Link className={styles.ctaLink} href={browseHref}>
             {t('landing.browseCta')}
           </Link>
-          <Link className={styles.ctaLinkSecondary} href={listHref}>
-            {t('landing.ownerCta')}
-          </Link>
+          <Button variant="secondary" disabled>
+            {comingSoon(t('landing.ownerCta'))}
+          </Button>
         </div>
       </section>
 
@@ -44,9 +47,9 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
           <h2 className={styles.ownerStripTitle}>{t('ownerStrip.title')}</h2>
           <p className={styles.ownerStripBody}>{t('ownerStrip.body')}</p>
         </div>
-        <Link className={styles.ctaLink} href={listHref}>
-          {t('ownerStrip.cta')}
-        </Link>
+        <Button variant="secondary" disabled>
+          {comingSoon(t('ownerStrip.cta'))}
+        </Button>
       </section>
 
       <section className={styles.section} aria-labelledby="categories-title">

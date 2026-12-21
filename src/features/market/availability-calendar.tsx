@@ -66,7 +66,11 @@ export function AvailabilityCalendar({
   return (
     <div className={styles.calendar}>
       <div className={styles.calendarHead}>
-        <h3 className={styles.calendarTitle}>{labels.title}</h3>
+        {labels.title ? (
+          <h3 className={styles.calendarTitle}>{labels.title}</h3>
+        ) : (
+          <span />
+        )}
         <div className={styles.calendarNav}>
           <Button variant="ghost" onClick={() => shift(-1)} aria-label={labels.prevMonth}>
             ‹

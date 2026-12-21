@@ -115,7 +115,7 @@
   "landing.browseCta": "Browse equipment",
   "landing.ownerCta": "List your equipment",
   "ownerStrip.title": "Own equipment? Turn it into income",
-  "ownerStrip.body": "List your machine on Mu3dty and receive bookings from verified clients. You set the price and control availability.",
+  "ownerStrip.body": "List your machine and receive bookings from verified clients. You set the price and control availability.",
   "ownerStrip.cta": "Get started",
   "categories.title": "Categories",
   "categories.emptyTitle": "No categories yet",
@@ -162,5 +162,7 @@
   "error.retry": "Try again",
   "notFound.title": "Page not found",
   "notFound.desc": "The link may be old, or the listing is no longer available.",
-  "notFound.action": "Back to home"
+  "notFound.action": "Back to home",
+  "common.comingSoon": "Coming soon",
+  "landing.heroSubtitle": "The heavy-equipment rental marketplace — browse what is available and book by the day or hour."
 }
