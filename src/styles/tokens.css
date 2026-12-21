@@ -69,6 +69,50 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
+
+  /* Breakpoints: the canonical pixel values. CSS media queries cannot
+     read custom properties, so stylesheets express them in em
+     (px / 16 at the default root size): 768px = 48em, 1280px = 80em,
+     1920px = 120em, 3840px = 240em. The bands:
+     <768 one column, 768–1279 two/three, >=1280 full grid + capped
+     content, >=1920/3840 wider cap and larger type. */
+  --bp-320: 320px;
+  --bp-360: 360px;
+  --bp-390: 390px;
+  --bp-430: 430px;
+  --bp-768: 768px;
+  --bp-834: 834px;
+  --bp-1024: 1024px;
+  --bp-1280: 1280px;
+  --bp-1440: 1440px;
+  --bp-1920: 1920px;
+  --bp-2560: 2560px;
+  --bp-3840: 3840px;
+
+  /* Content cap: fluid below 1280, capped on laptop/desktop, wider on
+     1920+ and widest on 3840 so a TV does not show a narrow strip. */
+  --page-max: 100%;
+}
+
+@media (min-width: 80em) {
+  :root {
+    --page-max: 72rem;
+  }
+}
+
+@media (min-width: 120em) {
+  :root {
+    --page-max: 96rem;
+    /* Larger type scale for 1920 and up: the root size drives every rem. */
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 240em) {
+  :root {
+    --page-max: 110rem;
+    font-size: 125%;
+  }
 }
 
 [data-theme="dark"] {

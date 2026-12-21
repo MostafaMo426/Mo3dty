@@ -4,6 +4,11 @@
   "theme.light": "Light",
   "theme.dark": "Dark",
   "theme.system": "System",
+  "nav.main": "Main navigation",
+  "nav.menu": "Menu",
+  "nav.close": "Close",
+  "nav.home": "Home",
+  "nav.designSystem": "Design system",
   "ds.title": "Design system",
   "ds.subtitle": "Every shared component in one place — review it in both themes and both directions.",
   "ds.direction": "Direction",
@@ -91,5 +96,11 @@
   "ds.brandText": "Text",
   "ds.brandMuted": "Muted",
   "ds.brandYellow": "Yellow",
-  "ds.brandOnYellow": "On yellow"
+  "ds.brandOnYellow": "On yellow",
+  "ds.breakpoints": "Breakpoints",
+  "ds.breakpointsDesc": "The same component set rendered at four widths, side by side.",
+  "ds.bp320": "320px",
+  "ds.bp768": "768px",
+  "ds.bp1280": "1280px",
+  "ds.bp3840": "3840px"
 }
