@@ -21,7 +21,7 @@ export function Gallery() {
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   return (
     <main className={styles.gallery}>
-      <div className={styles.row} style={{ justifyContent: 'space-between' }}>
+      <div className={styles.row} style={{ justifyContent: 'space-between' }} dir={direction}>
         <div>
           <h1>{t('ds.title')}</h1>
           <p className={styles.subtitle}>{t('ds.subtitle')}</p>
