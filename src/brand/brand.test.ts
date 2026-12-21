@@ -35,6 +35,7 @@ describe('brand assets', () => {
     const offenders: string[] = [];
     for (const file of walk(dirname(fileURLToPath(import.meta.url)))) {
       if (file.endsWith('app-name.ts') || file.endsWith('app-name.test.ts')) continue;
+      if (file.endsWith('app-name.json')) continue; // the constant's data file
       if (file.includes('wordmark-paths')) continue; // generated outlines, not text
       if (readFileSync(file, 'utf8').includes(APP_NAME)) offenders.push(file);
     }

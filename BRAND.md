@@ -1,10 +1,12 @@
 # BRAND.md — the «مُعدتي» identity
 
 The working name is temporary. It lives in exactly one place:
-`src/lib/app-name.ts` (`APP_NAME`, `APP_NAME_LATIN`). Every visible use —
+`src/lib/app-name.json` (`name`, `nameLatin`), re-exported as
+`APP_NAME`/`APP_NAME_LATIN` by `src/lib/app-name.ts`. Every visible use —
 page title, metadata, header mark label, footer, emails — reads that
-constant. The wordmark is SVG path data generated from the name, so a
-rename means: edit the constant, re-run the generator, done.
+constant, and the brand generator reads the same JSON. The wordmark is
+SVG path data generated from the name, so a rename means: edit the JSON,
+re-run the generator, done.
 
 ## The mark
 
@@ -22,17 +24,22 @@ legible at 24px: bold strokes, no detail finer than ~2px, no text.
 ## The wordmark
 
 `src/brand/wordmark-paths.ts` is **generated** — do not edit by hand.
-Regenerate with:
-
-```
-node scripts/brand/generate-brand-assets.mjs
-```
-
 It converts the name to SVG paths (Dubai Bold via `opentype.js`,
 Arabic reshaped to presentation forms via `arabic-reshaper`), so the
 wordmark renders identically with webfonts blocked. Both `ar` and
 `latin` variants exist (`BrandWordmark`, `BrandLockup` in
 `src/brand/brand-lockup.tsx`).
+
+Regenerate with Dubai Bold installed, pointing the script at the font:
+
+```
+BRAND_FONT_PATH=/path/to/Dubai-Bold.ttf node scripts/brand/generate-brand-assets.mjs
+# or: node scripts/brand/generate-brand-assets.mjs /path/to/Dubai-Bold.ttf
+```
+
+`BRAND_FONT_PATH` (or the first argument) is required on machines
+without the font at the Windows fallback path; the script exits with a
+clear error naming the file it looked for.
 
 ## Files
 

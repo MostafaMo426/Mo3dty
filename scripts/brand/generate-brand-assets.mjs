@@ -2,9 +2,14 @@
 // opentype.js, so the logo renders identically with no webfont loaded.
 // Arabic needs presentation forms — arabic-reshaper produces them, we
 // reverse to visual order and hand-place the damma diacritic.
-// Run: node scripts/brand/generate-brand-assets.mjs
+//
+// The name comes from src/lib/app-name.json — the same file the app reads.
+// The font comes from BRAND_FONT_PATH or argv[2]; the Windows fallback
+// below only works on a machine with Dubai Bold installed.
+//
+// Run: BRAND_FONT_PATH=/path/to/Dubai-Bold.ttf node scripts/brand/generate-brand-assets.mjs [font-path]
 // Outputs: src/brand/wordmark-paths.ts and public/brand/*.svg
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import opentype from 'opentype.js';
@@ -13,7 +18,27 @@ import arabicReshaper from 'arabic-reshaper';
 const { convertArabic } = arabicReshaper;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FONT_PATH = 'C:/Windows/Fonts/DUBAI-BOLD.TTF';
+
+// --- Inputs ----------------------------------------------------------------
+const nameData = JSON.parse(
+  readFileSync(join(root, 'src', 'lib', 'app-name.json'), 'utf8'),
+);
+const APP_NAME = nameData.name;
+const APP_NAME_LATIN = nameData.nameLatin;
+
+// Documented fallback only — brand regeneration needs Dubai Bold installed.
+const FALLBACK_FONT = 'C:/Windows/Fonts/DUBAI-BOLD.TTF';
+const FONT_PATH = process.env.BRAND_FONT_PATH ?? process.argv[2] ?? FALLBACK_FONT;
+
+if (!existsSync(FONT_PATH)) {
+  console.error(
+    `Brand font not found: ${FONT_PATH}\n` +
+      'Install Dubai Bold or point BRAND_FONT_PATH (or pass the path as the first ' +
+      'argument) at a Dubai Bold .ttf/.otf file.',
+  );
+  process.exit(1);
+}
+
 const FONT_SIZE = 100;
 const PAD = 8;
 
@@ -36,7 +61,7 @@ function unionBBox(boxes) {
 // --- Arabic wordmark -------------------------------------------------------
 // convertArabic gives logical-order presentation forms; strip the damma,
 // reverse the letters to visual (LTR) order for pen layout.
-const reshaped = [...convertArabic('مُعدتي')];
+const reshaped = [...convertArabic(APP_NAME)];
 const diacritic = reshaped.find((c) => c.codePointAt(0) === 0x064f);
 const letters = reshaped.filter((c) => c.codePointAt(0) !== 0x064f).reverse();
 
@@ -83,10 +108,10 @@ const arViewBox = [
 const arD = parts.join(' ');
 
 // --- Latin wordmark --------------------------------------------------------
-const latinProbe = font.getPath('mo3dty', 0, 0, FONT_SIZE);
+const latinProbe = font.getPath(APP_NAME_LATIN, 0, 0, FONT_SIZE);
 const latinBox = bboxOf(latinProbe);
 const latinPath = font.getPath(
-  'mo3dty',
+  APP_NAME_LATIN,
   PAD - latinBox.x1,
   PAD - latinBox.y1,
   FONT_SIZE,
