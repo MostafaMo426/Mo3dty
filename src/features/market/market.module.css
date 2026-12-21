@@ -1,0 +1,441 @@
+/* Market screens: landing, browse and listing detail. All colours, spacing,
+   radii and type sizes come from tokens.css; breakpoints use em like the
+   rest of the codebase. Grids collapse to one column on narrow screens. */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-7) var(--space-6);
+  max-width: 46rem;
+}
+
+.heroTitle {
+  font-size: var(--text-3xl);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.heroSubtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  margin: 0;
+  max-width: 40rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ownerStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.ownerStripTitle {
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-2);
+}
+
+.ownerStripBody {
+  color: var(--color-text-muted);
+  margin: 0;
+  max-width: 44rem;
+}
+
+.section {
+  margin-block-start: var(--space-7);
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  margin: 0 0 var(--space-4);
+}
+
+.catGrid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.catTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.catTile:hover {
+  border-color: var(--color-text-muted);
+}
+
+.catTilePhoto {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton);
+}
+
+.catTileName {
+  font-weight: 600;
+}
+
+.catTileDesc {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--color-text-muted);
+}
+
+.cardPhoto {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-skeleton);
+}
+
+.cardPhotoEmpty {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  background: var(--color-skeleton);
+  color: var(--color-text-muted);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  flex: 1;
+}
+
+.cardTitle {
+  font-weight: 600;
+  margin: 0;
+}
+
+.cardMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.cardPrice {
+  margin-block-start: auto;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  margin-block-end: var(--space-5);
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 10rem;
+}
+
+.controlLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.controlInput {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.controlInput:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.resultsMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-block-end: var(--space-4);
+}
+
+.detailGrid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64em) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+.mainCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.sideCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 64em) {
+  .sideCol {
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+  }
+}
+
+.galleryMain {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-skeleton);
+}
+
+.galleryEmpty {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-skeleton);
+  color: var(--color-text-muted);
+}
+
+.thumbs {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  overflow-x: auto;
+}
+
+.thumbBtn {
+  width: 4.5rem;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  padding: 0;
+  background: var(--color-skeleton);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.thumbBtn[data-active='true'] {
+  border-color: var(--color-text);
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.priceRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.priceLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.priceValue {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.ownerName {
+  font-weight: 600;
+  margin: 0;
+}
+
+.ownerMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.calendarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendarTitle {
+  font-weight: 600;
+  margin: 0;
+}
+
+.calendarNav {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+}
+
+.weekday {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+  padding-block: var(--space-1);
+}
+
+.day {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.dayBlocked {
+  background: var(--color-skeleton);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.dayToday {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.dayEmpty {
+  visibility: hidden;
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legendSwatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-skeleton);
+}
+
+.bookCta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.ctaLink,
+.ctaLinkSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ctaLink {
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+}
+
+.ctaLink:hover {
+  background: var(--color-yellow-hover);
+}
+
+.ctaLinkSecondary {
+  border: var(--border-hairline);
+  color: var(--color-text);
+}
+
+.ctaLinkSecondary:hover {
+  border-color: var(--color-text-muted);
+}

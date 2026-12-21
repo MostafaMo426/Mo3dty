@@ -46,6 +46,21 @@ export interface BlockedDates {
   reason: string | null;
 }
 
+/** The owner as shown on a listing card and detail page. */
+export interface ListingOwner {
+  id: string;
+  name: string;
+  /** True once the owner's verification documents are approved. */
+  isVerified: boolean;
+  /** Account creation date; the card shows "member since". */
+  memberSince: Date;
+}
+
+/** A listing plus the owner summary a detail screen needs. */
+export interface ListingDetail extends Listing {
+  owner: ListingOwner;
+}
+
 export interface Listing {
   id: string;
   ownerId: string;

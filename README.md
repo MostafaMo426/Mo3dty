@@ -43,7 +43,7 @@ contract every task obeys is `AGENTS.md`.
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end | in progress | #1–#9 |
+| 1 | The front end | in progress | #1–#10 |
 | 2–15 | — | not started | — |
 
 ## Notes

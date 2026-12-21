@@ -93,6 +93,7 @@ export default async function RootLayout({
               closeLabel={t("nav.close")}
               links={[
                 { href: homeHref, label: t("nav.home") },
+                { href: `${prefix}/listings`, label: t("nav.browse") },
                 { href: `${prefix}/design-system`, label: t("nav.designSystem") },
               ]}
               sheetExtra={
