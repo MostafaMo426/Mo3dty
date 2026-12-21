@@ -1,5 +1,4 @@
 {
-  "siteName": "مُعدتي",
   "tagline": "أجر معداتك أو استأجرها",
   "theme.group": "المظهر",
   "theme.light": "فاتح",
@@ -74,5 +73,23 @@
   "ds.errorTitle": "حدث خطأ",
   "ds.errorMsg": "تعذّر تحميل البيانات. حاول مرة أخرى.",
   "ds.retry": "إعادة المحاولة",
-  "ds.retryCount": "محاولات إعادة المحاولة"
+  "ds.retryCount": "محاولات إعادة المحاولة",
+  "ds.brand": "الهوية",
+  "ds.brandLogos": "الشعارات",
+  "ds.brandMark": "الشعار عند 24px",
+  "ds.brandWordmarkAr": "الشعار النصي بالعربية",
+  "ds.brandWordmarkLatin": "الشعار النصي باللاتينية",
+  "ds.brandLockup": "التركيبة",
+  "ds.brandColors": "الألوان",
+  "ds.brandType": "مقياس الخط",
+  "ds.brandSpacing": "مقياس التباعد",
+  "ds.brandScroll": "هوية التمرير",
+  "ds.brandSampleAr": "أجر معداتك أو استأجرها",
+  "ds.brandSampleLatin": "The quick brown fox jumps over the lazy dog",
+  "ds.brandPage": "الصفحة",
+  "ds.brandSurface": "السطح",
+  "ds.brandText": "النص",
+  "ds.brandMuted": "النص الخافت",
+  "ds.brandYellow": "الأصفر",
+  "ds.brandOnYellow": "على الأصفر"
 }

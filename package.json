@@ -1,5 +1,5 @@
 {
-  "name": "mo3dty-app",
+  "name": "mo3dty",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -21,9 +21,11 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "arabic-reshaper": "^1.1.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "happy-dom": "^21.0.4",
+    "opentype.js": "^2.0.2",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

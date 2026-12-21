@@ -13,6 +13,7 @@ import { FieldsSection } from './sections-fields';
 import { DataSection } from './sections-data';
 import { OverlaySection } from './sections-overlay';
 import { FeedbackSection } from './sections-feedback';
+import { BrandSection } from './sections-brand';
 
 export function Gallery() {
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
@@ -49,6 +50,7 @@ export function Gallery() {
         <DataSection locale={locale} />
         <OverlaySection locale={locale} />
         <FeedbackSection locale={locale} />
+        <BrandSection locale={locale} />
       </div>
     </main>
   );

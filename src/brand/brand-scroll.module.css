@@ -1,0 +1,44 @@
+/* BrandScroll: full-width band; marks drift on scroll via a CSS var the
+   component writes, the hero mark draws itself with stroke-dashoffset.
+   All motion is scroll-linked; reduced-motion users get the static band. */
+.band {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-7) 0;
+  overflow: hidden;
+  border-block: var(--border-hairline);
+  color: var(--color-text-muted);
+}
+
+.hero {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.hero path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc((1 - var(--scroll-progress, 0)) * 100);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-6);
+  will-change: transform;
+}
+
+.row:nth-child(odd) {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero path {
+    stroke-dashoffset: 0;
+  }
+
+  .row {
+    transform: none !important;
+  }
+}
