@@ -1,0 +1,50 @@
+/* SiteNav: inline link list from the 1024px band (64em) up; below it the
+   list hides and the menu button opens the Sheet. */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+.list {
+  display: none;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64em) {
+  .list {
+    display: flex;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+.link {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: var(--text-md);
+}
+
+.link:hover {
+  color: var(--color-text-muted);
+}
+
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheetList .link {
+  font-size: var(--text-lg);
+}

@@ -4,6 +4,11 @@
   "theme.light": "فاتح",
   "theme.dark": "داكن",
   "theme.system": "تلقائي",
+  "nav.main": "التنقل الرئيسي",
+  "nav.menu": "القائمة",
+  "nav.close": "إغلاق",
+  "nav.home": "الرئيسية",
+  "nav.designSystem": "نظام التصميم",
   "ds.title": "نظام التصميم",
   "ds.subtitle": "كل مكوّن مشترك في مكان واحد — راجعه في الوضعين الفاتح والداكن وفي الاتجاهين.",
   "ds.direction": "الاتجاه",
@@ -91,5 +96,11 @@
   "ds.brandText": "النص",
   "ds.brandMuted": "النص الخافت",
   "ds.brandYellow": "الأصفر",
-  "ds.brandOnYellow": "على الأصفر"
+  "ds.brandOnYellow": "على الأصفر",
+  "ds.breakpoints": "نقاط التوقف",
+  "ds.breakpointsDesc": "نفس مجموعة المكوّنات معروضة بأربع عرضات، جنباً إلى جنب.",
+  "ds.bp320": "320px",
+  "ds.bp768": "768px",
+  "ds.bp1280": "1280px",
+  "ds.bp3840": "3840px"
 }

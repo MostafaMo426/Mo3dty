@@ -62,7 +62,17 @@ export function Table({ columns, rows, emptyLabel, error, caption }: TableProps)
             rows.map((cells, rowIndex) => (
               <tr key={rowIndex} className={styles.row}>
                 {cells.map((cell, cellIndex) => (
-                  <td key={cellIndex} className={styles.td}>
+                  <td
+                    key={cellIndex}
+                    className={styles.td}
+                    // data-label feeds the card layout's ::before under 768px;
+                    // only string labels can be echoed into generated content.
+                    data-label={
+                      typeof columns[cellIndex]?.label === 'string'
+                        ? (columns[cellIndex].label as string)
+                        : undefined
+                    }
+                  >
                     {cell}
                   </td>
                 ))}

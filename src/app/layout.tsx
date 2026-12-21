@@ -5,6 +5,7 @@ import { APP_NAME } from "@/lib/app-name";
 import { translate } from "@/lib/i18n";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { SiteNav } from "@/components/site-nav";
 import { BrandMark } from "@/brand/brand-mark";
 
 // The brand type pair: Plex Arabic for Arabic, Plex Sans for Latin.
@@ -38,6 +39,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <header className="site-header">
           <BrandMark size={28} label={APP_NAME} />
+          <SiteNav
+            label={translate("ar", "nav.main")}
+            menuLabel={translate("ar", "nav.menu")}
+            closeLabel={translate("ar", "nav.close")}
+            links={[
+              { href: "/", label: translate("ar", "nav.home") },
+              { href: "/design-system", label: translate("ar", "nav.designSystem") },
+            ]}
+          />
           <ThemeSwitch
             labels={{
               group: translate("ar", "theme.group"),

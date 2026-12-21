@@ -54,7 +54,8 @@
   overflow-y: auto;
 }
 
-@media (min-width: 768px) {
+/* From the 768px band (48em) up the sheet centres instead of docking. */
+@media (min-width: 48em) {
   .dialog {
     margin: auto;
     border-bottom: var(--border-hairline);

@@ -4,6 +4,7 @@
 // catalogs via translate().
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { translate } from '@/lib/i18n';
 import { Button } from '@/components/button';
@@ -51,6 +52,15 @@ export function Gallery() {
         <OverlaySection locale={locale} />
         <FeedbackSection locale={locale} />
         <BrandSection locale={locale} />
+        <section className={styles.section}>
+          <h2>{t('ds.breakpoints')}</h2>
+          <p className={styles.subtitle}>{t('ds.breakpointsDesc')}</p>
+          <div>
+            <Link href="/design-system/breakpoints">
+              <Button variant="secondary">{t('ds.breakpoints')}</Button>
+            </Link>
+          </div>
+        </section>
       </div>
     </main>
   );
