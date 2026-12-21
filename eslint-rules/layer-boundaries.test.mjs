@@ -35,6 +35,8 @@ describe('layer-boundaries rule', () => {
         { code: 'import { q } from "next/cache";', filename: abs('src/data/listings.ts') },
         // components may import lib, domain and themselves
         { code: 'import { q } from "@/lib/format-date";', filename: abs('src/components/button.tsx') },
+        // only lib (the i18n helper) may read the message catalogs
+        { code: 'import ar from "@/messages/ar.json";', filename: abs('src/lib/i18n.ts') },
       ],
       invalid: [
         // the acceptance case: domain importing data fails and names the rule

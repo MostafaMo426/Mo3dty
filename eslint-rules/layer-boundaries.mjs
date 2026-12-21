@@ -25,7 +25,7 @@ const ALLOWED_TARGETS = {
   domain: ['domain'],
   data: ['data', 'domain', 'lib'],
   components: ['components', 'lib', 'domain'],
-  lib: ['lib', 'domain'],
+  lib: ['lib', 'domain', 'messages'],
 };
 
 function layerOf(relativePath) {

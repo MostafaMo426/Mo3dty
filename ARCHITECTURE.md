@@ -30,8 +30,8 @@ import fails `npm run lint` and the message names the rule it broke.
 - **`src/components/`** — UI shared by two or more features. It may import
   `lib`, `domain` and itself; it never imports `app`, `features` or `data`.
 - **`src/messages/`** — typed translation files, Arabic and English. No
-  code imports them directly; screens read strings through the i18n helper
-  in `lib`.
+  screen or feature imports them directly; the i18n helper in `lib` is the
+  only reader, and every string reaches a component through it.
 
 ## Allowed imports, in one table
 
@@ -41,7 +41,7 @@ import fails `npm run lint` and the message names the rule it broke.
 | `features/*` | — | self only | ✓ | ✓ | ✓ | ✓ | — |
 | `domain`     | — | — | ✓ | — | — | — | — |
 | `data`       | — | — | ✓ | ✓ | ✓ | — | — |
-| `lib`        | — | — | ✓ | — | ✓ | — | — |
+| `lib`        | — | — | ✓ | — | ✓ | — | ✓ |
 | `components` | — | — | ✓ | — | ✓ | ✓ | — |
 
 ## Where a new thing goes
