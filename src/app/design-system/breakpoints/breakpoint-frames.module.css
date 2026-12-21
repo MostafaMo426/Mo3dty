@@ -64,9 +64,12 @@
   background: var(--color-page);
 }
 
+/* Physical left, not inset-inline-start: in RTL the logical property
+   anchors the iframe by its right edge while transform-origin stays
+   physical top-left, pushing the scaled frame outside the shell. */
 .iframe {
   position: absolute;
-  inset-inline-start: 0;
+  left: 0;
   top: 0;
   border: 0;
   transform-origin: top left;
