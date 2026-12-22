@@ -7,6 +7,11 @@ import type { Locale } from './i18n';
 export const LOCALE_COOKIE = 'mo3dty-locale';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+/** Request header the proxy sets with the resolved locale so
+ *  global-not-found — which renders outside every layout and receives no
+ *  params — can pick the right language for an unmatched URL. */
+export const LOCALE_HEADER = 'x-mo3dty-locale';
+
 /** Cookie attributes shared by the client writer and the proxy's
  *  Set-Cookie, so the two can never drift apart. */
 export const LOCALE_COOKIE_OPTIONS = {

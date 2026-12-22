@@ -13,7 +13,7 @@
 // the matcher. Cookie name and attributes come from src/lib/locale.ts.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from './lib/locale';
+import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS, LOCALE_HEADER } from './lib/locale';
 import type { Locale } from './lib/i18n';
 import { listingIsPublic } from './features/market/market-data';
 
@@ -21,9 +21,18 @@ import { listingIsPublic } from './features/market/market-data';
 // unprefixed form first, so it is covered on the follow-up request.
 const LISTING_DETAIL_PATH = /^\/(?:en\/)?listings\/([^/]+)\/?$/;
 
-// Path that matches no route under [locale], so the router renders the
-// localized not-found boundary with a real 404 status.
+// Path that matches no route, so the router serves global-not-found with
+// a real 404 status and the full localized document.
 const NOT_FOUND_PATH = '/__not-found__';
+
+// Pass the resolved locale to the render as a request header so
+// global-not-found — which receives no params — renders the right
+// language for unmatched URLs.
+function localeHeaders(request: NextRequest, locale: Locale): Headers {
+  const headers = new Headers(request.headers);
+  headers.set(LOCALE_HEADER, locale);
+  return headers;
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -55,7 +64,9 @@ export async function proxy(request: NextRequest) {
           : 'ar';
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}${NOT_FOUND_PATH}`;
-      return NextResponse.rewrite(url);
+      return NextResponse.rewrite(url, {
+        request: { headers: localeHeaders(request, locale) },
+      });
     }
   }
 
@@ -72,7 +83,9 @@ export async function proxy(request: NextRequest) {
 
   // Explicit /en/* → English, and remember the choice the same way.
   if (pathname === '/en' || pathname.startsWith('/en/')) {
-    const response = NextResponse.next();
+    const response = NextResponse.next({
+      request: { headers: localeHeaders(request, 'en') },
+    });
     response.cookies.set(LOCALE_COOKIE, 'en' satisfies Locale, LOCALE_COOKIE_OPTIONS);
     return response;
   }
@@ -86,7 +99,9 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/ar${pathname === '/' ? '' : pathname}`;
-  return NextResponse.rewrite(url);
+  return NextResponse.rewrite(url, {
+    request: { headers: localeHeaders(request, 'ar') },
+  });
 }
 
 export const config = {
