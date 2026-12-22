@@ -2,6 +2,8 @@
 // Pure types only — this file imports nothing from React, Next.js, Prisma or the network.
 
 import type { PriceUnit } from './listing';
+import type { Contract } from './contract';
+import type { Payment } from './payment';
 
 /** Booking lifecycle; booking is instant, so 'confirmed' is set at creation. */
 export type BookingStatus =
@@ -71,4 +73,12 @@ export interface Booking {
   paymentId: string | null;
   cancellation: CancellationRecord | null;
   createdAt: Date;
+}
+
+/** A booking as the client sees it on their detail and confirmation screens. */
+export interface ClientBookingDetail {
+  booking: Booking;
+  listingTitle: string;
+  contract: Contract | null;
+  payment: Payment | null;
 }
