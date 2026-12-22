@@ -3,6 +3,7 @@
 // Every function returns the real current state (empty until the Prisma
 // schema lands in the backend phase).
 import type { Listing, ListingDetail } from '@/domain/types/listing';
+import { isListingPublic } from '@/domain/rules/listing-visibility';
 import type { EquipmentType } from '@/domain/types/equipment-type';
 import {
   getListingDetail,
@@ -41,4 +42,12 @@ export async function loadListingDetail(
   id: string,
 ): Promise<ListingDetail | null> {
   return getListingDetail(id);
+}
+
+/** Whether a listing id resolves to something the public may see. The
+ *  proxy calls this before rendering so a missing listing can answer a
+ *  real 404 instead of a streamed 200. */
+export async function listingIsPublic(id: string): Promise<boolean> {
+  const listing = await loadListingDetail(id);
+  return listing !== null && isListingPublic(listing);
 }

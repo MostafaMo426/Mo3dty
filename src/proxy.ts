@@ -15,9 +15,38 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from './lib/locale';
 import type { Locale } from './lib/i18n';
+import { listingIsPublic } from './features/market/market-data';
 
-export function proxy(request: NextRequest) {
+// Matches /listings/<id> and /en/listings/<id>; /ar/* redirects to the
+// unprefixed form first, so it is covered on the follow-up request.
+const LISTING_DETAIL_PATH = /^\/(?:en\/)?listings\/([^/]+)\/?$/;
+
+// Path that matches no route under [locale], so the router renders the
+// localized not-found boundary with a real 404 status.
+const NOT_FOUND_PATH = '/__not-found__';
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // A listing's existence is decided here, before any rendering: under
+  // cacheComponents a notFound() inside the page can only stream inside an
+  // already-committed 200 shell, so the proxy is the only place that can
+  // answer a real 404. A missing or non-public listing rewrites to an
+  // unmatched in-locale path, which renders the same localized not-found
+  // UI with a true 404 status.
+  const listingMatch = LISTING_DETAIL_PATH.exec(pathname);
+  if (listingMatch && !(await listingIsPublic(decodeURIComponent(listingMatch[1])))) {
+    // Same locale the request would have rendered in: /en/* is English,
+    // a prefix-less path follows the remembered cookie, Arabic by default.
+    const locale: Locale =
+      pathname.startsWith('/en/') ||
+      request.cookies.get(LOCALE_COOKIE)?.value === 'en'
+        ? 'en'
+        : 'ar';
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}${NOT_FOUND_PATH}`;
+    return NextResponse.rewrite(url);
+  }
 
   // Explicit /ar/* → canonical unprefixed path + cookie 'ar' on the
   // redirect, so the follow-up request resolves Arabic even when a stale

@@ -2,6 +2,7 @@
 // Only approved listings are ever visible — drafts, pending, rejected,
 // suspended and hidden never reach a client. Pure functions only.
 import type { Listing } from '../types/listing';
+import { isListingPublic } from './listing-visibility';
 
 export type ListingSort = 'newest' | 'price_asc' | 'price_desc' | 'title';
 
@@ -31,7 +32,7 @@ export function searchListings(
 ): Listing[] {
   const cityNeedle = query.city?.trim().toLowerCase();
   const filtered = listings.filter((listing) => {
-    if (listing.status !== 'approved') return false;
+    if (!isListingPublic(listing)) return false;
     if (query.typeSlug && listing.type.slug !== query.typeSlug) return false;
     if (cityNeedle && !listing.city.toLowerCase().includes(cityNeedle)) {
       return false;
