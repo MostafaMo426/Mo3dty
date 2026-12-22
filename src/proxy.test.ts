@@ -121,4 +121,13 @@ describe('listing detail existence is decided before rendering', () => {
     expect(rewrite(res)).toContain('/ar/listings');
     expect(rewrite(res)).not.toContain('__not-found__');
   });
+
+  it.each([
+    ['/listings/%zz', '/ar/__not-found__'],
+    ['/en/listings/%', '/en/__not-found__'],
+    ['/listings/%E0%A4%A', '/ar/__not-found__'],
+  ])('a malformed id %s rewrites to not-found without throwing', async (path, target) => {
+    const res = await proxy(req(path));
+    expect(rewrite(res)).toContain(target);
+  });
 });

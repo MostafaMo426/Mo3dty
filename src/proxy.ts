@@ -35,17 +35,28 @@ export async function proxy(request: NextRequest) {
   // unmatched in-locale path, which renders the same localized not-found
   // UI with a true 404 status.
   const listingMatch = LISTING_DETAIL_PATH.exec(pathname);
-  if (listingMatch && !(await listingIsPublic(decodeURIComponent(listingMatch[1])))) {
-    // Same locale the request would have rendered in: /en/* is English,
-    // a prefix-less path follows the remembered cookie, Arabic by default.
-    const locale: Locale =
-      pathname.startsWith('/en/') ||
-      request.cookies.get(LOCALE_COOKIE)?.value === 'en'
-        ? 'en'
-        : 'ar';
-    const url = request.nextUrl.clone();
-    url.pathname = `/${locale}${NOT_FOUND_PATH}`;
-    return NextResponse.rewrite(url);
+  if (listingMatch) {
+    // A malformed percent-encoding makes decodeURIComponent throw; an id
+    // that cannot be decoded cannot name a listing, so it takes the same
+    // not-found path as a missing one — never a 500.
+    let id: string | null = null;
+    try {
+      id = decodeURIComponent(listingMatch[1]);
+    } catch {
+      id = null;
+    }
+    if (id === null || !(await listingIsPublic(id))) {
+      // Same locale the request would have rendered in: /en/* is English,
+      // a prefix-less path follows the remembered cookie, Arabic by default.
+      const locale: Locale =
+        pathname.startsWith('/en/') ||
+        request.cookies.get(LOCALE_COOKIE)?.value === 'en'
+          ? 'en'
+          : 'ar';
+      const url = request.nextUrl.clone();
+      url.pathname = `/${locale}${NOT_FOUND_PATH}`;
+      return NextResponse.rewrite(url);
+    }
   }
 
   // Explicit /ar/* → canonical unprefixed path + cookie 'ar' on the
