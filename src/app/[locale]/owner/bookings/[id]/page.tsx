@@ -2,6 +2,7 @@
 // dates, client, money split, contract and payout records. A missing
 // booking is a not-found inside the localized shell.
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { notFound } from 'next/navigation';
 import { APP_NAME } from '@/lib/app-name';
 import { isLocale } from '@/lib/locale';
@@ -16,6 +17,8 @@ export default async function OwnerBookingPage({
   params,
 }: PageProps<'/[locale]/owner/bookings/[id]'>) {
   const { locale, id } = await params;
+  // Booking data is per-user and per-request — never a static shell.
+  await connection();
   const detail = await loadOwnerBookingDetail(id);
   if (!detail) notFound();
   return (
