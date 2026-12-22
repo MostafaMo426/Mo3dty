@@ -35,6 +35,7 @@ export function BookFlowScreen({
     quoteUnavailable: t('book.quoteUnavailable'),
     rejectedWindow: t('book.rejectedWindow'),
     rejectedHours: t('book.rejectedHours'),
+    rejectedHoursWindow: t('book.rejectedHoursWindow'),
     rejectedConflict: t('book.rejectedConflict'),
     rejectedListing: t('book.rejectedListing'),
     rejectedOther: t('book.rejectedOther'),

@@ -20,7 +20,10 @@ export interface BookingQuoteInput {
 
 export type BookingQuoteResult =
   | { ok: true; totals: BookingTotals; unitCount: number }
-  | { ok: false; reason: 'invalid_window' | 'invalid_hours' | 'date_conflict' };
+  | {
+      ok: false;
+      reason: 'invalid_window' | 'invalid_hours' | 'hours_exceed_window' | 'date_conflict';
+    };
 
 /** Unit price in minor units for the chosen billing unit. */
 export function unitPriceMinor(price: ListingPrice, unit: PriceUnit): number {
@@ -54,6 +57,14 @@ export function quoteBooking(input: BookingQuoteInput): BookingQuoteResult {
     (!input.hours || input.hours <= 0 || !Number.isInteger(input.hours))
   ) {
     return { ok: false, reason: 'invalid_hours' };
+  }
+  // Billable hours can never exceed the rental window: 24 per day.
+  if (
+    input.unit === 'hour' &&
+    input.hours !== undefined &&
+    input.hours > 24 * rentalDays(input.startDate, input.endDate)
+  ) {
+    return { ok: false, reason: 'hours_exceed_window' };
   }
   if (findDateConflict(input.startDate, input.endDate, input.blockedDates)) {
     return { ok: false, reason: 'date_conflict' };

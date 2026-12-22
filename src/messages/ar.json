@@ -188,6 +188,7 @@
   "book.quoteUnavailable": "لا يمكن حساب السعر بعد — الحجز غير متصل بالخادم، لذا لم يُنشأ شيء.",
   "book.rejectedWindow": "هذه التواريخ لا تشكل فترة إيجار صالحة.",
   "book.rejectedHours": "الحجز بالساعة يحتاج عدداً صحيحاً من الساعات.",
+  "book.rejectedHoursWindow": "لا يمكن أن يتجاوز الحجز بالساعة مدة فترة الإيجار.",
   "book.rejectedConflict": "هذه التواريخ تتداخل مع تواريخ حظر المعدة.",
   "book.rejectedListing": "هذا الإعلان لم يعد متاحاً.",
   "book.rejectedOther": "تم رفض الحجز.",

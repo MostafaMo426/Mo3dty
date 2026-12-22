@@ -132,6 +132,15 @@ describe('BookingDetailScreen', () => {
     expect(screen.queryByRole('button', { name: 'Cancel booking' })).toBeNull();
   });
 
+  it('shows terms-unavailable instead of crashing on mis-set terms', () => {
+    const badTerms = { clientRefundPercent: 50, ownerPercent: 50, sitePercent: 50 };
+    render(<BookingDetailScreen locale="en" detail={detail()} terms={badTerms} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));
+    expect(
+      screen.getByText('Cancellation terms are not available yet.'),
+    ).toBeTruthy();
+  });
+
   it('says terms are unavailable when settings do not exist yet', () => {
     render(<BookingDetailScreen locale="en" detail={detail()} terms={null} />);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));

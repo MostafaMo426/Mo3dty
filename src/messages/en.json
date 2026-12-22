@@ -188,6 +188,7 @@
   "book.quoteUnavailable": "The price cannot be calculated yet — booking is not connected to the backend, so nothing was created.",
   "book.rejectedWindow": "Those dates do not form a valid rental window.",
   "book.rejectedHours": "Hourly bookings need a whole number of hours.",
+  "book.rejectedHoursWindow": "Hourly bookings cannot exceed the length of the rental window.",
   "book.rejectedConflict": "Those dates overlap dates the machine is blocked.",
   "book.rejectedListing": "This listing is no longer available.",
   "book.rejectedOther": "The booking was rejected.",

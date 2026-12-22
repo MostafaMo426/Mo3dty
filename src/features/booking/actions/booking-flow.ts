@@ -1,50 +1,25 @@
-// Server actions behind the booking flow. The quote path mirrors what the
-// API will do: load the listing, read the commission setting, run the
-// domain quote rule — and today the setting read returns null, so the
-// honest answer is 'unavailable' and the flow stops with a real message
-// instead of a fake price. Writes go to the data seam, which reports the
-// same until the backend exists.
+// Server actions behind the booking flow. The quote goes through the one
+// data-seam function that will call the booking API — there is no second
+// quote path here that could drift from it. Today the seam answers
+// 'unavailable', so the flow stops on an honest message instead of a fake
+// price; writes go to the same seam.
 'use server';
 
-import { quoteBooking } from '@/domain/rules/booking';
-import type { PriceUnit } from '@/domain/types/listing';
 import {
   cancelClientBooking,
   createClientBooking,
-  getCommissionPercent,
-  loadBookableListing,
+  getBookingQuote,
   type BookingQuoteReply,
+  type BookingQuoteRequest,
   type CancelBookingReply,
   type CreateBookingReply,
   type CreateBookingRequest,
 } from '../booking-data';
 
-export interface QuoteRequestInput {
-  listingId: string;
-  unit: PriceUnit;
-  startDate: string;
-  endDate: string;
-  hours?: number;
-}
-
 export async function requestBookingQuote(
-  input: QuoteRequestInput,
+  input: BookingQuoteRequest,
 ): Promise<BookingQuoteReply> {
-  const listing = await loadBookableListing(input.listingId);
-  if (!listing) return { status: 'rejected', reason: 'listing_unavailable' };
-  const commissionPercent = await getCommissionPercent();
-  if (commissionPercent === null) return { status: 'unavailable' };
-  const result = quoteBooking({
-    price: listing.price,
-    unit: input.unit,
-    startDate: input.startDate,
-    endDate: input.endDate,
-    hours: input.hours,
-    commissionPercent,
-    blockedDates: listing.blockedDates,
-  });
-  if (!result.ok) return { status: 'rejected', reason: result.reason };
-  return { status: 'ok', totals: result.totals, unitCount: result.unitCount };
+  return getBookingQuote(input);
 }
 
 export async function submitClientBooking(

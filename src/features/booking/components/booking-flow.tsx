@@ -42,6 +42,7 @@ export interface BookingFlowLabels
   quoteUnavailable: string;
   rejectedWindow: string;
   rejectedHours: string;
+  rejectedHoursWindow: string;
   rejectedConflict: string;
   rejectedListing: string;
   rejectedOther: string;
@@ -95,6 +96,8 @@ export function BookingFlow({
         return labels.rejectedWindow;
       case 'invalid_hours':
         return labels.rejectedHours;
+      case 'hours_exceed_window':
+        return labels.rejectedHoursWindow;
       case 'date_conflict':
         return labels.rejectedConflict;
       case 'listing_unavailable':

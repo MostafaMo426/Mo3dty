@@ -38,6 +38,45 @@ describe('quoteBooking', () => {
     if (quote.ok) expect(quote.totals.subtotal.amountMinor).toBe(40000);
   });
 
+  it('accepts hours up to the window maximum and rejects one hour over', () => {
+    // A one-day window bills at most 24 hours.
+    const atMax = quoteBooking({
+      price: PRICE,
+      unit: 'hour',
+      startDate: '2026-01-01',
+      endDate: '2026-01-01',
+      hours: 24,
+      commissionPercent: 10,
+      blockedDates: NO_BLOCKS,
+    });
+    expect(atMax).toMatchObject({ ok: true, unitCount: 24 });
+    expect(
+      quoteBooking({
+        price: PRICE,
+        unit: 'hour',
+        startDate: '2026-01-01',
+        endDate: '2026-01-01',
+        hours: 25,
+        commissionPercent: 10,
+        blockedDates: NO_BLOCKS,
+      }),
+    ).toEqual({ ok: false, reason: 'hours_exceed_window' });
+  });
+
+  it('still prices a multi-day hourly window by the hours asked', () => {
+    const quote = quoteBooking({
+      price: PRICE,
+      unit: 'hour',
+      startDate: '2026-01-01',
+      endDate: '2026-01-03',
+      hours: 5,
+      commissionPercent: 10,
+      blockedDates: NO_BLOCKS,
+    });
+    expect(quote).toMatchObject({ ok: true, unitCount: 5 });
+    if (quote.ok) expect(quote.totals.subtotal.amountMinor).toBe(40000);
+  });
+
   it('refuses conflicts and bad input instead of quoting', () => {
     const blocked = [{ startDate: '2026-01-02', endDate: '2026-01-04', reason: null }];
     expect(

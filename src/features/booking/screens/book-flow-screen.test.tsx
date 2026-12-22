@@ -115,6 +115,21 @@ describe('BookFlowScreen', () => {
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
   });
 
+  it('shows a real message when hours exceed the rental window', async () => {
+    actions.requestBookingQuote.mockResolvedValue({
+      status: 'rejected',
+      reason: 'hours_exceed_window',
+    });
+    renderFlow();
+    fillDates();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'cannot exceed the length of the rental window',
+      ),
+    );
+  });
+
   it('shows the server quote, requires a signature, then stops honestly at payment', async () => {
     actions.requestBookingQuote.mockResolvedValue(QUOTE);
     actions.submitClientBooking.mockResolvedValue({ status: 'unavailable' });

@@ -40,8 +40,17 @@ export function BookingDetailScreen({
     String(unitCount),
   );
   const canCancel = CANCELLABLE.has(booking.status) && !booking.cancellation;
-  const split =
-    canCancel && terms ? computeCancellationSplit(booking.totals.total, terms) : null;
+  // A mis-set cancellation setting must never take the page down: the
+  // domain rule still throws for the write path, here it degrades to the
+  // terms-unavailable notice.
+  let split: ReturnType<typeof computeCancellationSplit> | null = null;
+  if (canCancel && terms) {
+    try {
+      split = computeCancellationSplit(booking.totals.total, terms);
+    } catch {
+      split = null;
+    }
+  }
 
   const cancelLabels: CancelBookingLabels = {
     cancelCta: t('book.cancelCta'),
