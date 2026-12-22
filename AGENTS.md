@@ -90,9 +90,10 @@ imports of each layer.
 
 - Work only on the task's own branch, named `devin/phase-<n>-task-<x>-<y>`,
   cut from `main`. Never push to `main`.
-- When a task is done: run typecheck, lint and tests; commit with a message
-  that says what changed and why; push the branch; open a pull request into
-  `main`.
+- When a task is done: run typecheck, lint, tests and `npm run build`;
+  commit with a message that says what changed and why; push the branch;
+  open a pull request into `main`. The build is part of done — a route
+  that fails prerendering must never reach a pull request.
 
 ## Tokens
 

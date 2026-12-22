@@ -93,6 +93,13 @@ body {
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 64em) {
+  .page-shell {
+    padding-inline: var(--space-6);
+  }
 }
 
 /* Splash: the mark and wordmark centred in the space they are given. */

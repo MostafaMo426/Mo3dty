@@ -1,17 +1,25 @@
-// Splash: the brand mark large with the path-drawn wordmark beneath it.
-// The wordmark follows the route locale — Arabic paths at /, Latin at /en.
-import { APP_NAME } from "@/lib/app-name";
-import { BrandMark } from "@/brand/brand-mark";
-import { BrandWordmark } from "@/brand/brand-lockup";
+// Landing: the market home — explainer, owner strip, categories and the
+// featured grid. Replaces the branding splash now that real screens exist.
+import type { Metadata } from 'next';
+import { APP_NAME } from '@/lib/app-name';
+import { isLocale } from '@/lib/locale';
+import { getLandingData } from '@/features/market/market-data';
+import { LandingScreen } from '@/features/market/screens/landing-screen';
+
+export const metadata: Metadata = {
+  title: APP_NAME,
+};
 
 export default async function HomePage({
   params,
-}: PageProps<"/[locale]">) {
+}: PageProps<'/[locale]'>) {
   const { locale } = await params;
+  const { featured, types } = await getLandingData();
   return (
-    <main className="splash">
-      <BrandMark size={96} label={APP_NAME} />
-      <BrandWordmark variant={locale === "en" ? "latin" : "ar"} height={44} />
-    </main>
+    <LandingScreen
+      locale={isLocale(locale) ? locale : 'ar'}
+      featured={featured}
+      types={types}
+    />
   );
 }

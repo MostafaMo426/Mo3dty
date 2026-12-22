@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateTime,
   formatPrice,
+  formatPriceMinor,
   formatTime,
   intlLocale,
 } from './locale-format';
@@ -97,5 +98,17 @@ describe('formatPrice', () => {
 
   it('groups thousands in both locales', () => {
     expect(formatPrice('en', 1234567)).toContain('1,234,567');
+  });
+});
+
+describe('formatPriceMinor', () => {
+  it('converts piasters to EGP', () => {
+    // 50,000 piasters = 500 EGP.
+    expect(formatPriceMinor('en', 50_000)).toContain('500');
+    expect(formatPriceMinor('en', 50_000)).toContain('EGP');
+  });
+
+  it('keeps piaster precision', () => {
+    expect(formatPriceMinor('en', 123_456)).toContain('1,234.56');
   });
 });

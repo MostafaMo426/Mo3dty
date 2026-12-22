@@ -3,6 +3,7 @@
 // follow the active language. The currency is fixed to EGP — callers pass
 // the amount in Egyptian pounds and never a currency code.
 import type { Locale } from './i18n';
+import { EGP_MINOR_PER_MAJOR } from '@/domain/rules/money';
 
 /** BCP-47 tag per locale: Egypt region keeps EGP formatting in both. */
 const INTL_TAG: Record<Locale, string> = {
@@ -49,6 +50,31 @@ export function formatDateTime(locale: Locale, date: Date | number): string {
     hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(date));
+}
+
+/** Today's date in Cairo, split for calendars and "member since" labels. */
+export function cairoToday(now = new Date()): {
+  iso: string;
+  year: number;
+  month: number;
+} {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: APP_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return {
+    iso: `${get('year')}-${get('month')}-${get('day')}`,
+    year: Number(get('year')),
+    month: Number(get('month')),
+  };
+}
+
+/** Money stored as integer piasters (ListingPrice, Money.amountMinor). */
+export function formatPriceMinor(locale: Locale, amountMinor: number): string {
+  return formatPrice(locale, amountMinor / EGP_MINOR_PER_MAJOR);
 }
 
 /** Money in Egyptian pounds: "١٬٢٣٤٫٥٠ ج.م.‏" / "EGP 1,234.50". */

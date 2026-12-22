@@ -5,7 +5,7 @@
 // accent, the nav, the language and theme switches and the account
 // menu; children render inside the shared page container.
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, IBM_Plex_Sans } from "next/font/google";
 import "../globals.css";
@@ -15,12 +15,8 @@ import type { MessageKey } from "@/lib/i18n";
 import { isLocale, LOCALES } from "@/lib/locale";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import { BrandMark } from "@/brand/brand-mark";
-import { BrandWordmark } from "@/brand/brand-lockup";
-import { ThemeSwitch } from "@/components/theme-switch";
 import { ThemeSync } from "@/components/theme-sync";
-import { LanguageSwitch } from "@/components/language-switch";
-import { SiteNav } from "@/components/site-nav";
-import { AccountMenu } from "@/components/account-menu";
+import { SiteHeader } from "@/components/site-header";
 
 // The brand type pair: Plex Arabic for Arabic, Plex Sans for Latin.
 // Self-hosted by next/font at build time — no runtime font request.
@@ -52,18 +48,6 @@ export default async function RootLayout({
   if (!isLocale(locale)) notFound();
 
   const t = (key: MessageKey) => translate(locale, key);
-  const prefix = locale === "en" ? "/en" : "";
-  const homeHref = prefix === "" ? "/" : prefix;
-  const langLabels = {
-    group: t("lang.group"),
-    names: { ar: t("lang.arabic"), en: t("lang.english") },
-  };
-  const themeLabels = {
-    group: t("theme.group"),
-    light: t("theme.light"),
-    dark: t("theme.dark"),
-    system: t("theme.system"),
-  };
 
   return (
     <html
@@ -75,55 +59,12 @@ export default async function RootLayout({
       <body>
         {/* Raw inline script: runs during HTML parsing, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <ThemeSync />
-        <header className="site-header">
-          <Link href={homeHref} className="brand-lockup" aria-label={APP_NAME}>
-            <BrandMark size={26} label={APP_NAME} />
-            <span className="brand-wordmark" aria-hidden="true">
-              <BrandWordmark
-                variant={locale === "ar" ? "ar" : "latin"}
-                height={20}
-              />
-            </span>
-          </Link>
-          <div className="header-controls">
-            <SiteNav
-              label={t("nav.main")}
-              menuLabel={t("nav.menu")}
-              closeLabel={t("nav.close")}
-              links={[
-                { href: homeHref, label: t("nav.home") },
-                { href: `${prefix}/design-system`, label: t("nav.designSystem") },
-              ]}
-              sheetExtra={
-                <div className="sheet-preferences">
-                  <div className="sheet-pref">
-                    <span className="sheet-pref__label">{t("lang.group")}</span>
-                    <LanguageSwitch locale={locale} labels={langLabels} />
-                  </div>
-                  <div className="sheet-pref">
-                    <span className="sheet-pref__label">{t("theme.group")}</span>
-                    <ThemeSwitch labels={themeLabels} />
-                  </div>
-                </div>
-              }
-            />
-            <LanguageSwitch locale={locale} labels={langLabels} />
-            <ThemeSwitch labels={themeLabels} />
-            <AccountMenu
-              user={null}
-              labels={{
-                title: t("account.menu"),
-                trigger: t("account.menu"),
-                signIn: t("account.signIn"),
-                signUp: t("account.signUp"),
-                signInHref: `${prefix}/login`,
-                signUpHref: `${prefix}/signup`,
-                close: t("nav.close"),
-              }}
-            />
-          </div>
-        </header>
+        {/* URL-data hooks (usePathname/useParams) must sit inside Suspense
+            so dynamic routes can prerender under cacheComponents. */}
+        <Suspense fallback={null}>
+          <ThemeSync />
+        </Suspense>
+        <SiteHeader locale={locale} />
         <div className="page-shell">{children}</div>
         <footer className="site-footer">
           <BrandMark size={18} />
