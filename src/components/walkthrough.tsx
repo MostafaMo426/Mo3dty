@@ -65,6 +65,8 @@ export function Walkthrough({
 
   const dismiss = useCallback(() => setOpen(false), []);
 
+  const firstTarget = steps[0]?.target ?? null;
+
   // Open decisions run after mount inside requestAnimationFrame so the
   // first paint is never blocked and the lint rule against synchronous
   // setState in effects stays happy.
@@ -76,6 +78,16 @@ export function Walkthrough({
         return;
       }
       if (!auto) return;
+      // Auto-open only where the first step's target exists — on an
+      // empty marketplace the grid is not rendered and the card would
+      // float over a blank page with nothing highlighted. Replay links
+      // (defaultOpen) still open it either way.
+      if (
+        firstTarget &&
+        !document.querySelector(`[data-tour="${firstTarget}"]`)
+      ) {
+        return;
+      }
       try {
         if (!window.localStorage.getItem(storageKey)) setOpen(true);
       } catch {
@@ -83,7 +95,7 @@ export function Walkthrough({
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, [auto, defaultOpen, storageKey]);
+  }, [auto, defaultOpen, storageKey, firstTarget]);
 
   useEffect(() => {
     if (!replayEvent) return;
@@ -97,17 +109,27 @@ export function Walkthrough({
 
   const target = open ? steps[index]?.target : undefined;
   useEffect(() => {
+    const docEl = document.documentElement;
     const el = target
       ? document.querySelector<HTMLElement>(`[data-tour="${target}"]`)
       : null;
     spotlightRef.current?.classList.remove('tour-spotlight');
     spotlightRef.current = el;
-    if (!el) return;
+    if (!el) {
+      // No target on this step — no scroll room needed either.
+      docEl.style.setProperty('--tour-scroll-room', '0px');
+      return;
+    }
     el.classList.add('tour-spotlight');
+    // The tour-open class may not be applied yet on the first step (its
+    // effect runs after this one) — add it now so the scroll-room
+    // padding below is live for the measurement and the scrollTo.
+    docEl.classList.add('tour-open');
 
-    // Centre the target in the free area between the header and the tour
-    // card — scrollIntoView cannot know the card is covering the bottom,
-    // and the last sections need the extra scroll room tour-open adds.
+    // Reserve bottom scroll room only when the document is too short to
+    // scroll this target clear of the card — exactly the shortfall, so
+    // a page that already has room (or a target already visible) gets
+    // no blank band under the footer.
     const headerH =
       document.querySelector('.site-header')?.getBoundingClientRect().height ??
       64;
@@ -115,11 +137,37 @@ export function Walkthrough({
     const freeTop = headerH + 16;
     const freeBottom = window.innerHeight - cardH - 16;
     const rect = el.getBoundingClientRect();
+    // Measure with any previous step's room removed first, so padding
+    // never feeds back into its own measurement. B is the natural bottom
+    // of the page content; when it sits above the viewport the document
+    // still reports innerHeight, and that hidden slack counts too.
+    docEl.style.setProperty('--tour-scroll-room', '0px');
+    // scrollHeight is clamped to the viewport, so the body's own bottom
+    // edge is the honest content bottom — it is what the padding extends.
+    const contentBottom =
+      document.body.getBoundingClientRect().bottom + window.scrollY;
+    if (rect.top >= freeTop && rect.bottom <= freeBottom) {
+      // The target already sits clear of the header and the card.
+      return () => {
+        el.classList.remove('tour-spotlight');
+        if (spotlightRef.current === el) spotlightRef.current = null;
+      };
+    }
     const elCenter = rect.top + window.scrollY + rect.height / 2;
     const desiredCenter = (freeTop + freeBottom) / 2;
+    const scrollTop = elCenter - desiredCenter;
+    const room =
+      scrollTop > 0
+        ? Math.max(0, Math.ceil(scrollTop + window.innerHeight - contentBottom))
+        : 0;
+    docEl.style.setProperty('--tour-scroll-room', `${room}px`);
+    // Flush layout so scrollTo sees the new scroll range — without this
+    // the scroll clamps to the old maximum and stops short of the room
+    // the padding just added.
+    void docEl.scrollHeight;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
-      top: Math.max(0, elCenter - desiredCenter),
+      top: Math.max(0, scrollTop),
       behavior: reduce ? 'auto' : 'smooth',
     });
     return () => {

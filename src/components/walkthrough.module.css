@@ -20,10 +20,12 @@
   scroll-padding-bottom: 21rem;
 }
 
-/* While a tour is open the document grows by the card's height, so the
-   last sections can always scroll clear of it. */
+/* While a tour is open the document may need extra scroll room so the
+   last sections can rise above the card. The component measures the
+   shortfall per step and sets --tour-scroll-room to exactly that —
+   pages that already have room get no blank band under the footer. */
 :global(html.tour-open body) {
-  padding-bottom: 24rem;
+  padding-bottom: var(--tour-scroll-room, 0px);
 }
 
 .tour:focus {
