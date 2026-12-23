@@ -5,7 +5,7 @@
 // (in front of payment) and any future money route — strings arrive via
 // props so it stays free of i18n and feature internals.
 import Link from 'next/link';
-import { Button } from './button';
+import buttonStyles from './button.module.css';
 import styles from './verification-wall.module.css';
 
 export interface VerificationWallLabels {
@@ -34,9 +34,14 @@ export function VerificationWall({ labels }: { labels: VerificationWallLabels })
           {labels.rejectionDetail}
         </p>
       ) : null}
+      {/* One element that is both the link and the primary button —
+          no button nested inside an anchor. */}
       <div className={styles.actions}>
-        <Link className={styles.cta} href={labels.href}>
-          <Button>{labels.cta}</Button>
+        <Link
+          className={`${buttonStyles.button} ${buttonStyles.primary} ${styles.cta}`}
+          href={labels.href}
+        >
+          {labels.cta}
         </Link>
       </div>
     </section>

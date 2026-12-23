@@ -24,10 +24,20 @@ export type DocumentDisplayState =
 
 const DAY_MS = 86_400_000;
 
-/** Whole days from `today` until the ISO expiry date; negative when past. */
+/** The product's wall-clock day: every clock on the site reads
+ *  Africa/Cairo (APP_TIME_ZONE), so expiry math must too — between
+ *  00:00 and 02:00 Cairo the UTC date is still yesterday. */
+function cairoIsoDay(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+  }).format(date);
+}
+
+/** Whole days from the Cairo today until the ISO expiry date;
+ *  negative when past. */
 function daysUntil(expiryDate: string, today: Date): number {
   const expiry = Date.parse(`${expiryDate}T00:00:00Z`);
-  const now = Date.parse(`${today.toISOString().slice(0, 10)}T00:00:00Z`);
+  const now = Date.parse(`${cairoIsoDay(today)}T00:00:00Z`);
   return Math.round((expiry - now) / DAY_MS);
 }
 
