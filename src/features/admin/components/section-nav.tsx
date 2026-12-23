@@ -38,7 +38,7 @@ export function SectionNav({
     })),
   ];
   return (
-    <nav className={styles.sectionNav} aria-label={t('admin.nav.label')}>
+    <nav className={styles.sectionNav} data-tour="admin-sections" aria-label={t('admin.nav.label')}>
       <ul className={styles.sectionNavList}>
         {items.map((item) => (
           <li key={item.href}>

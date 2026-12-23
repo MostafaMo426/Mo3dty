@@ -49,7 +49,11 @@ export function Walkthrough({
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const spotlightRef = useRef<HTMLElement | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<Element | null>(null);
 
+  // Skip and Done write the permanent done flag; Escape only closes, so
+  // one accidental keypress cannot silence the tour forever.
   const finish = useCallback(() => {
     try {
       window.localStorage.setItem(storageKey, '1');
@@ -58,6 +62,8 @@ export function Walkthrough({
     }
     setOpen(false);
   }, [storageKey]);
+
+  const dismiss = useCallback(() => setOpen(false), []);
 
   // Open decisions run after mount inside requestAnimationFrame so the
   // first paint is never blocked and the lint rule against synchronous
@@ -98,8 +104,24 @@ export function Walkthrough({
     spotlightRef.current = el;
     if (!el) return;
     el.classList.add('tour-spotlight');
+
+    // Centre the target in the free area between the header and the tour
+    // card — scrollIntoView cannot know the card is covering the bottom,
+    // and the last sections need the extra scroll room tour-open adds.
+    const headerH =
+      document.querySelector('.site-header')?.getBoundingClientRect().height ??
+      64;
+    const cardH = cardRef.current?.getBoundingClientRect().height ?? 0;
+    const freeTop = headerH + 16;
+    const freeBottom = window.innerHeight - cardH - 16;
+    const rect = el.getBoundingClientRect();
+    const elCenter = rect.top + window.scrollY + rect.height / 2;
+    const desiredCenter = (freeTop + freeBottom) / 2;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({
+      top: Math.max(0, elCenter - desiredCenter),
+      behavior: reduce ? 'auto' : 'smooth',
+    });
     return () => {
       el.classList.remove('tour-spotlight');
       if (spotlightRef.current === el) spotlightRef.current = null;
@@ -109,28 +131,53 @@ export function Walkthrough({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') finish();
+      if (event.key === 'Escape') dismiss();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, finish]);
+  }, [open, dismiss]);
+
+  // Extra scroll room while open so even the last section can rise above
+  // the card; focus lands inside the card and returns on close.
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.classList.add('tour-open');
+    restoreFocusRef.current = document.activeElement;
+    cardRef.current?.focus();
+    return () => {
+      document.documentElement.classList.remove('tour-open');
+      const el = restoreFocusRef.current;
+      if (el instanceof HTMLElement) el.focus();
+      restoreFocusRef.current = null;
+    };
+  }, [open]);
 
   if (!open || steps.length === 0) return null;
   const step = steps[Math.min(index, steps.length - 1)];
   const last = index >= steps.length - 1;
 
   return (
-    <div className={styles.tour} role="dialog" aria-label={step.title}>
+    <div
+      ref={cardRef}
+      className={styles.tour}
+      role="dialog"
+      aria-modal="false"
+      aria-label={step.title}
+      tabIndex={-1}
+    >
       <div className={styles.tourHead}>
-        <span className={styles.tourCount}>
+        <span className={styles.tourCount} dir="ltr">
           {index + 1} / {steps.length}
         </span>
         <button type="button" className={styles.tourSkip} onClick={finish}>
           {labels.skip}
         </button>
       </div>
-      <h2 className={styles.tourTitle}>{step.title}</h2>
-      <p className={styles.tourBody}>{step.body}</p>
+      {/* aria-live announces each step as it changes. */}
+      <div aria-live="polite">
+        <h2 className={styles.tourTitle}>{step.title}</h2>
+        <p className={styles.tourBody}>{step.body}</p>
+      </div>
       <div className={styles.tourNav}>
         {index > 0 ? (
           <Button variant="ghost" onClick={() => setIndex((i) => i - 1)}>

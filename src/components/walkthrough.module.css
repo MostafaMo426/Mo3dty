@@ -11,6 +11,25 @@
   border-radius: var(--radius-sm);
 }
 
+/* Reserve room for the fixed tour card and the sticky header whenever
+   a step scrolls its target into view — without this the card covers
+   the very section it explains and the spotlight ring can draw across
+   the header. */
+:global(html) {
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 21rem;
+}
+
+/* While a tour is open the document grows by the card's height, so the
+   last sections can always scroll clear of it. */
+:global(html.tour-open body) {
+  padding-bottom: 24rem;
+}
+
+.tour:focus {
+  outline: none;
+}
+
 .tour {
   position: fixed;
   inset-inline: 0;
@@ -71,4 +90,17 @@
 
 .tourSpacer {
   flex: 1;
+}
+
+/* Narrow viewports: shrink the card so more of the target stays
+   visible above it. */
+@media (width < 48em) {
+  .tour {
+    padding: var(--space-3);
+    bottom: var(--space-3);
+  }
+
+  .tourBody {
+    margin-block-end: var(--space-3);
+  }
 }

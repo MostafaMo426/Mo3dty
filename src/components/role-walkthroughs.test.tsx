@@ -65,6 +65,17 @@ describe('RoleWalkthroughs', () => {
     expect(screen.queryByText('T-c1')).toBeNull();
   });
 
+  it('does not auto-open where no step target exists', async () => {
+    for (const path of ['/bookings/b1', '/owner/vehicles', '/listings/l1/book']) {
+      nav.pathname = path;
+      const { unmount } = renderHost();
+      await tick();
+      expect(screen.queryByText('T-c1')).toBeNull();
+      expect(screen.queryByText('T-o1')).toBeNull();
+      unmount();
+    }
+  });
+
   it('?tour=<role> replays that role from anywhere', async () => {
     nav.pathname = '/';
     nav.params = new URLSearchParams('tour=owner');
