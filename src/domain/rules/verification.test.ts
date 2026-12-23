@@ -129,6 +129,33 @@ describe('verificationBlock', () => {
   });
 });
 
+describe('Cairo calendar day', () => {
+  // 2025-06-14T22:30Z is 00:30 on 2025-06-15 in Africa/Cairo (UTC+2) —
+  // the window where the UTC date is still yesterday.
+  const CAIRO_MIDNIGHT = new Date('2025-06-14T22:30:00Z');
+
+  it('counts a document expiring yesterday-Cairo as expired at 00:30 Cairo', () => {
+    const d = doc({ expiryDate: '2025-06-14' });
+    expect(documentDisplayState(d, CAIRO_MIDNIGHT)).toBe('expired');
+    expect(
+      verificationBlock(renter('individual', [d]), CAIRO_MIDNIGHT)?.reason,
+    ).toBe('expired');
+  });
+
+  it('keeps the same document expired at noon Cairo the next day', () => {
+    const at = new Date('2025-06-15T10:00:00Z'); // 12:00 Cairo
+    expect(
+      documentDisplayState(doc({ expiryDate: '2025-06-14' }), at),
+    ).toBe('expired');
+  });
+
+  it('shows a document expiring today-Cairo as expiring at 00:30 Cairo', () => {
+    expect(
+      documentDisplayState(doc({ expiryDate: '2025-06-15' }), CAIRO_MIDNIGHT),
+    ).toBe('expiring');
+  });
+});
+
 describe('assetDisplayState', () => {
   it('reuses the five document states for owner assets', () => {
     expect(assetDisplayState('verified', null, TODAY)).toBe('verified');
