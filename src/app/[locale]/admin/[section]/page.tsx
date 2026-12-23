@@ -21,6 +21,7 @@ import { AdminContractsScreen } from '@/features/admin/screens/admin-contracts-s
 import { AdminAuditScreen } from '@/features/admin/screens/admin-audit-screen';
 import { AdminDemandScreen } from '@/features/admin/screens/admin-demand-screen';
 import { AdminSettingsScreen } from '@/features/admin/screens/admin-settings-screen';
+import { AdminVerificationScreen } from '@/features/admin/screens/admin-verification-screen';
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -56,5 +57,7 @@ export default async function AdminSectionPage({
       return <AdminDemandScreen locale={loc} rows={data.demand} />;
     case 'settings':
       return <AdminSettingsScreen locale={loc} settings={data.settings} />;
+    case 'verification':
+      return <AdminVerificationScreen locale={loc} rows={data.verification} />;
   }
 }

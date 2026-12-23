@@ -16,6 +16,7 @@ const SECTION_KEYS: Record<AdminSection, MessageKey> = {
   audit: 'admin.section.audit',
   demand: 'admin.section.demand',
   settings: 'admin.section.settings',
+  verification: 'admin.section.verification',
 };
 
 export function SectionNav({

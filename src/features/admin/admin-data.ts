@@ -12,7 +12,9 @@ import type {
   AuditEntry,
   DemandRow,
 } from '@/domain/types/admin';
+import type { VerificationQueueItem } from '@/domain/types/verification';
 import { egp } from '@/domain/rules/money';
+import { listVerificationQueue } from '@/data/verification';
 import {
   countOnlineNow,
   getAdminMoney,
@@ -33,7 +35,8 @@ export type AdminSection =
   | 'contracts'
   | 'audit'
   | 'demand'
-  | 'settings';
+  | 'settings'
+  | 'verification';
 
 export const ADMIN_SECTIONS: AdminSection[] = [
   'users',
@@ -44,6 +47,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   'audit',
   'demand',
   'settings',
+  'verification',
 ];
 
 /** Headline counts for the admin overview cards. */
@@ -86,6 +90,7 @@ export interface AdminSectionData {
   audit: AuditEntry[];
   demand: DemandRow[];
   settings: AdminSettings | null;
+  verification: VerificationQueueItem[];
 }
 
 /** Load exactly the rows one section renders; other sections stay unread. */
@@ -101,6 +106,7 @@ export async function loadAdminSection(
     audit: [],
     demand: [],
     settings: null,
+    verification: [],
   };
   switch (section) {
     case 'users':
@@ -119,5 +125,7 @@ export async function loadAdminSection(
       return { ...empty, demand: await getDemandAnalysis() };
     case 'settings':
       return { ...empty, settings: await getAdminSettings() };
+    case 'verification':
+      return { ...empty, verification: await listVerificationQueue() };
   }
 }

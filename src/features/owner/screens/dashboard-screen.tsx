@@ -127,6 +127,21 @@ export function DashboardScreen({
           </div>
         )}
       </section>
+
+      <section className={styles.section} aria-labelledby="owner-registry">
+        <h2 id="owner-registry" className={styles.sectionTitle}>
+          {t('owner.registry.title')}
+        </h2>
+        <p className={styles.listingMeta}>{t('owner.registry.subtitle')}</p>
+        <div className={styles.badgeRow}>
+          <Link className={styles.ctaLink} href={`${ownerBase}/vehicles`}>
+            {t('owner.registry.vehiclesLink')}
+          </Link>
+          <Link className={styles.ctaLink} href={`${ownerBase}/drivers`}>
+            {t('owner.registry.driversLink')}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

@@ -7,7 +7,17 @@
 
 import { useState } from 'react';
 import type { BookingTotals } from '@/domain/types/booking';
-import { requestBookingQuote } from '../actions/booking-flow';
+import type {
+  VerificationBlock,
+  VerificationBlockReason,
+  VerificationDocKind,
+} from '@/domain/types/verification';
+import { pathForLocale } from '@/lib/locale';
+import { VerificationWall } from '@/components/verification-wall';
+import {
+  requestBookingQuote,
+  requestVerificationWall,
+} from '../actions/booking-flow';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Input } from '@/components/fields';
@@ -44,6 +54,14 @@ export interface BookingFlowLabels
   daysUnit: string;
 }
 
+/** Translated strings the shared verification wall needs. */
+export interface BookingWallLabels {
+  title: string;
+  cta: string;
+  reasons: Record<VerificationBlockReason, string>;
+  docNames: Record<VerificationDocKind, string>;
+}
+
 const STEP_ORDER: Step[] = ['dates', 'summary', 'contract', 'payment'];
 
 export function BookingFlow({
@@ -51,11 +69,13 @@ export function BookingFlow({
   listingId,
   ownerName,
   labels,
+  wallLabels,
 }: {
   locale: 'ar' | 'en';
   listingId: string;
   ownerName: string;
   labels: BookingFlowLabels;
+  wallLabels: BookingWallLabels;
 }) {
   const [step, setStep] = useState<Step>('dates');
   const [startDate, setStartDate] = useState('');
@@ -68,6 +88,7 @@ export function BookingFlow({
   const [signatureError, setSignatureError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [wall, setWall] = useState<VerificationBlock | null>(null);
 
   const unitCountText = quote
     ? labels.daysUnit.replace('{count}', String(quote.days))
@@ -115,12 +136,18 @@ export function BookingFlow({
     void requestQuote();
   }
 
-  function continueFromContract() {
+  async function continueFromContract() {
     if (!signatureName.trim()) {
       setSignatureError(labels.signatureError);
       return;
     }
     setSignatureError(undefined);
+    // The one verification check runs before payment renders: a stopped
+    // account meets the wall naming the exact document to fix.
+    setBusy(true);
+    const block = await requestVerificationWall();
+    setBusy(false);
+    setWall(block);
     setStep('payment');
   }
 
@@ -228,23 +255,49 @@ export function BookingFlow({
       ) : null}
 
       {step === 'payment' && quote ? (
-        <>
-          <PaymentStep
-            locale={locale}
-            listingId={listingId}
-            startDate={startDate}
-            endDate={endDate}
-            unitCountText={unitCountText}
-            totals={quote.totals}
-            signatureName={signatureName}
-            labels={labels}
-          />
-          <div className={styles.actions}>
-            <Button variant="secondary" onClick={() => setStep('contract')}>
-              {labels.backCta}
-            </Button>
-          </div>
-        </>
+        wall ? (
+          <>
+            <VerificationWall
+              labels={{
+                title: wallLabels.title,
+                documentName: wallLabels.docNames[wall.kind],
+                reason: wallLabels.reasons[wall.reason],
+                rejectionDetail: wall.detail ?? undefined,
+                cta: wallLabels.cta,
+                href: pathForLocale('/verify', locale),
+              }}
+            />
+            <div className={styles.actions}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setWall(null);
+                  setStep('contract');
+                }}
+              >
+                {labels.backCta}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <PaymentStep
+              locale={locale}
+              listingId={listingId}
+              startDate={startDate}
+              endDate={endDate}
+              unitCountText={unitCountText}
+              totals={quote.totals}
+              signatureName={signatureName}
+              labels={labels}
+            />
+            <div className={styles.actions}>
+              <Button variant="secondary" onClick={() => setStep('contract')}>
+                {labels.backCta}
+              </Button>
+            </div>
+          </>
+        )
       ) : null}
     </div>
   );

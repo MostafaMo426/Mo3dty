@@ -1,0 +1,42 @@
+/* VerificationWall: the blocking notice shown in front of any action a
+   stopped account cannot take. Token colours only; the yellow accent
+   marks it as the one thing to fix. Collapses cleanly at 320px. */
+
+.wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--border-hairline);
+  border-inline-start: 3px solid var(--color-yellow);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.body {
+  margin: 0;
+}
+
+.detail {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.cta {
+  text-decoration: none;
+}

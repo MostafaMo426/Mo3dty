@@ -9,6 +9,10 @@ import type {
   OwnerEarnings,
 } from '@/domain/types/booking';
 import type { EquipmentType } from '@/domain/types/equipment-type';
+import type {
+  RegisteredDriver,
+  RegisteredVehicle,
+} from '@/domain/types/verification';
 import type { SaveListingResult } from '@/data/owner';
 import type { ListingDraftInput } from '@/domain/rules/listing-draft';
 import {
@@ -19,6 +23,7 @@ import {
   saveListingDraft,
 } from '@/data/owner';
 import { listApprovedEquipmentTypes } from '@/data/listings';
+import { listOwnerDrivers, listOwnerVehicles } from '@/data/verification';
 
 export interface OwnerDashboardData {
   listings: Listing[];
@@ -57,4 +62,14 @@ export async function saveOwnerListing(
   intent: 'draft' | 'submit',
 ): Promise<SaveListingResult> {
   return saveListingDraft(draft, intent);
+}
+
+/** The owner's registered vehicles, one row per vehicle. */
+export async function getOwnerVehicles(): Promise<RegisteredVehicle[]> {
+  return listOwnerVehicles();
+}
+
+/** The owner's registered drivers, one row per driver. */
+export async function getOwnerDrivers(): Promise<RegisteredDriver[]> {
+  return listOwnerDrivers();
 }
