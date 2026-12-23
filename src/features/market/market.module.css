@@ -293,10 +293,11 @@
   }
 }
 
-/* Clips the scroll-photo drift so the image never shows its edges. */
+/* Clips the scroll-photo drift without becoming a scroll container —
+   overflow:hidden would rebind view() to this frame and pin the
+   animation, so the clip is a clip-path instead. */
 .galleryFrame {
-  overflow: hidden;
-  border-radius: var(--radius-md);
+  clip-path: inset(0 round var(--radius-md));
 }
 
 .galleryMain {
