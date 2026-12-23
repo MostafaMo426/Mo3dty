@@ -114,7 +114,7 @@ export default async function RootLayout({
               {
                 title: t("tour.admin.s1.title"),
                 body: t("tour.admin.s1.body"),
-                target: "admin-overview",
+                target: "admin-online-now",
               },
               {
                 title: t("tour.admin.s2.title"),

@@ -40,10 +40,10 @@ export function AdminDashboardScreen({
             {t('tour.replayAdmin')}
           </Link>
         </p>
-        <div className={styles.statGrid} data-tour="admin-overview">
+        <div className={styles.statGrid}>
           {/* Online now has no section behind it, so it is a plain stat,
               never a link — the same markup and styling as the cards. */}
-          <div className={styles.stat}>
+          <div className={styles.stat} data-tour="admin-online-now">
             <span className={styles.statLabel}>{t('admin.stat.onlineNow')}</span>
             <span className={styles.statValue}>{overview.onlineNow}</span>
           </div>
