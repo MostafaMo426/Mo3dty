@@ -2,6 +2,8 @@
 // Pure types only — this file imports nothing from React, Next.js, Prisma or the network.
 
 import type { PriceUnit } from './listing';
+import type { Contract } from './contract';
+import type { Payment, Payout } from './payment';
 
 /** Booking lifecycle; booking is instant, so 'confirmed' is set at creation. */
 export type BookingStatus =
@@ -71,4 +73,40 @@ export interface Booking {
   paymentId: string | null;
   cancellation: CancellationRecord | null;
   createdAt: Date;
+}
+
+/** The person on the other side of a booking, as the owner sees them. */
+export interface BookingCounterparty {
+  id: string;
+  name: string;
+}
+
+/** A booking row on the owner dashboard: the booking plus display context. */
+export interface OwnerBooking extends Booking {
+  listingTitle: string;
+  client: BookingCounterparty;
+}
+
+/** Everything the owner booking detail screen needs in one record. */
+export interface OwnerBookingDetail {
+  booking: OwnerBooking;
+  contract: Contract | null;
+  payment: Payment | null;
+  payouts: Payout[];
+}
+
+/** What the owner has earned so far; zero is the honest empty answer. */
+export interface OwnerEarnings {
+  /** Money already released to the owner. */
+  paidOut: Money;
+  /** Money earned but not yet released (second halves pending). */
+  pending: Money;
+}
+
+/** A booking as the client sees it on their detail and confirmation screens. */
+export interface ClientBookingDetail {
+  booking: Booking;
+  listingTitle: string;
+  contract: Contract | null;
+  payment: Payment | null;
 }

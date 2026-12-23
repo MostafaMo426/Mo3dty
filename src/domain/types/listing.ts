@@ -13,14 +13,12 @@ export type ListingStatus =
   | 'suspended'
   | 'hidden';
 
-/** Billing unit a client picks at booking time. */
+/** Billing unit recorded on a booking; rentals are day-priced only. */
 export type PriceUnit = 'day' | 'hour';
 
 export interface ListingPrice {
   /** Price per day in piasters (smallest EGP unit); the server is the only calculator. */
   perDayMinor: number;
-  /** Price per hour in piasters. */
-  perHourMinor: number;
 }
 
 /** A single photo slot on a listing; a listing holds at most six. */
