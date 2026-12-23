@@ -51,9 +51,23 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
   }, []);
 
   // ?tour=<role> replays that role's walkthrough from anywhere; strip it
-  // once read so a refresh does not reopen the tour.
+  // once read so a refresh does not reopen the tour. The param is latched
+  // into state first: stripping it re-renders with paramRole null, and
+  // without the latch the tour would remount straight back into auto
+  // mode — which the target guard may refuse, killing the replay.
   const param = params.get('tour');
   const paramRole = ROLES.includes(param as TourRole) ? (param as TourRole) : null;
+  // Latch the replay param during render (React's adjust-state pattern):
+  // stripping the param re-renders with paramRole null, and without the
+  // latch the tour would remount straight back into auto mode — which
+  // the first-target guard may refuse, killing the replay.
+  const [latched, setLatched] = useState<{ role: TourRole; path: string } | null>(null);
+  if (
+    paramRole &&
+    (latched?.role !== paramRole || latched.path !== pathname)
+  ) {
+    setLatched({ role: paramRole, path: pathname });
+  }
   useEffect(() => {
     if (paramRole) {
       window.history.replaceState(null, '', window.location.pathname);
@@ -61,7 +75,9 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
   }, [paramRole]);
 
   const pathRole = autoRoleForPath(pathname);
-  const forced = paramRole ?? eventRole;
+  const latchedRole =
+    latched && latched.path === pathname ? latched.role : null;
+  const forced = paramRole ?? eventRole ?? latchedRole;
   const role: TourRole = forced ?? pathRole ?? 'client';
   const steps = role === 'owner' ? owner : role === 'admin' ? admin : client;
 

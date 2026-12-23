@@ -53,6 +53,25 @@ describe('Walkthrough', () => {
     expect(screen.queryByText('Step one')).toBeNull();
   });
 
+  it('auto stays closed when the first step target is absent, replay still opens', async () => {
+    // No [data-tour="alpha"] element on the page — the auto tour must
+    // not float over nothing, but an explicit replay still works.
+    render(
+      <Walkthrough
+        steps={steps}
+        labels={labels}
+        storageKey="test.tour"
+        auto
+        replayEvent="test:replay"
+      />,
+    );
+    await tick();
+    expect(screen.queryByText('Step one')).toBeNull();
+    expect(window.localStorage.getItem('test.tour')).toBeNull();
+    fireEvent(window, new Event('test:replay'));
+    expect(await screen.findByText('Step one')).toBeTruthy();
+  });
+
   it('does not auto-open when auto is false', async () => {
     renderTour(false);
     await tick();
