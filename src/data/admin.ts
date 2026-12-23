@@ -60,3 +60,9 @@ export async function getDemandAnalysis(): Promise<DemandRow[]> {
 export async function getAdminSettings(): Promise<AdminSettings | null> {
   return null;
 }
+
+/** People online right now. Presence tracking does not exist yet, so the
+ *  real current state is zero — never a placeholder figure. */
+export async function countOnlineNow(): Promise<number> {
+  return 0;
+}

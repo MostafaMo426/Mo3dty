@@ -357,6 +357,7 @@
   "admin.section.settings": "Settings",
   "admin.overview.title": "Admin overview",
   "admin.overview.subtitle": "What is on the site right now — pick a section to look closer.",
+  "admin.stat.onlineNow": "Online now",
   "admin.stat.users": "Users",
   "admin.stat.listings": "Listings",
   "admin.stat.bookings": "Bookings",
