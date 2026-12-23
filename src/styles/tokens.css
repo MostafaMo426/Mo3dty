@@ -41,6 +41,10 @@
   --shadow-card: 0 1px 2px rgb(25 25 20 / 0.06), 0 4px 16px rgb(25 25 20 / 0.08);
   --shadow-overlay: 0 8px 32px rgb(25 25 20 / 0.18);
 
+  /* Motion: the one duration and easing every hover and press uses. */
+  --motion-duration: 160ms;
+  --motion-easing: ease;
+
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;

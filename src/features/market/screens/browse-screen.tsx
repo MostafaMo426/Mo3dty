@@ -59,7 +59,7 @@ export function BrowseScreen({ locale, query, results, types }: BrowseScreenProp
           description={t('browse.emptyDesc')}
           action={
             hasFilters ? (
-              <Link className={styles.ctaLinkSecondary} href={browseBase}>
+              <Link className={`${styles.ctaLinkSecondary} lift-hover`} href={browseBase}>
                 {t('browse.emptyReset')}
               </Link>
             ) : undefined

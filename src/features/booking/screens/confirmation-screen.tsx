@@ -27,10 +27,10 @@ export function ConfirmationScreen({
         description={`${detail.listingTitle} — ${formatPriceMinor(locale, detail.booking.totals.total.amountMinor)}`}
         action={
           <span className={styles.badgeRow}>
-            <Link className={styles.ctaLink} href={`${prefix}/bookings/${detail.booking.id}`}>
+            <Link className={`${styles.ctaLink} lift-hover`} href={`${prefix}/bookings/${detail.booking.id}`}>
               {t('book.confirmView')}
             </Link>
-            <Link className={styles.ctaLink} href={pathForLocale('/listings', locale)}>
+            <Link className={`${styles.ctaLink} lift-hover`} href={pathForLocale('/listings', locale)}>
               {t('book.confirmBrowse')}
             </Link>
           </span>

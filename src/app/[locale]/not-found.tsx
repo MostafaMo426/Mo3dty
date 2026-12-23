@@ -22,7 +22,7 @@ function NotFoundContent() {
       title={t('notFound.title')}
       description={t('notFound.desc')}
       action={
-        <Link className={styles.ctaLink} href={pathForLocale('/', locale)}>
+        <Link className={`${styles.ctaLink} lift-hover`} href={pathForLocale('/', locale)}>
           {t('notFound.action')}
         </Link>
       }
