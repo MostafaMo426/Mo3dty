@@ -76,6 +76,9 @@
     .scroll-piece {
       animation: scroll-piece-out linear both;
       animation-timeline: view();
+      /* Only while leaving: progress is 0 while fully in view, so the
+         hero is never faded before the first scroll. */
+      animation-range: exit 0% exit 100%;
     }
 
     .scroll-photo {
