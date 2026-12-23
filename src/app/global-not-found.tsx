@@ -9,6 +9,8 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { IBM_Plex_Sans_Arabic, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { APP_NAME } from "@/lib/app-name";
@@ -81,6 +83,8 @@ export default async function GlobalNotFound() {
           <span>{APP_NAME}</span>
           <span className="site-footer__rights">{t("footer.rights")}</span>
         </footer>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -36,6 +36,12 @@ export function AdminDashboardScreen({
         </h1>
         <p className={styles.recordMeta}>{t('admin.overview.subtitle')}</p>
         <div className={styles.statGrid}>
+          {/* Online now has no section behind it, so it is a plain stat,
+              never a link — the same markup and styling as the cards. */}
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>{t('admin.stat.onlineNow')}</span>
+            <span className={styles.statValue}>{overview.onlineNow}</span>
+          </div>
           {cards.map((card) => (
             <Link key={card.href} href={card.href} className={styles.stat}>
               <span className={styles.statLabel}>{t(card.label)}</span>

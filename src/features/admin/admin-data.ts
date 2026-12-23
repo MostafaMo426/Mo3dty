@@ -14,6 +14,7 @@ import type {
 } from '@/domain/types/admin';
 import { egp } from '@/domain/rules/money';
 import {
+  countOnlineNow,
   getAdminMoney,
   getAdminSettings,
   getDemandAnalysis,
@@ -47,6 +48,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
 
 /** Headline counts for the admin overview cards. */
 export interface AdminOverview {
+  /** Visitors online right now; zero until presence tracking exists. */
+  onlineNow: number;
   users: number;
   listings: number;
   bookings: number;
@@ -55,14 +58,17 @@ export interface AdminOverview {
 }
 
 export async function getAdminOverview(): Promise<AdminOverview> {
-  const [users, listings, bookings, contracts, audit] = await Promise.all([
-    listAdminUsers(),
-    listAdminListings(),
-    listAdminBookings(),
-    listAdminContracts(),
-    listAuditEntries(),
-  ]);
+  const [onlineNow, users, listings, bookings, contracts, audit] =
+    await Promise.all([
+      countOnlineNow(),
+      listAdminUsers(),
+      listAdminListings(),
+      listAdminBookings(),
+      listAdminContracts(),
+      listAuditEntries(),
+    ]);
   return {
+    onlineNow,
     users: users.length,
     listings: listings.length,
     bookings: bookings.length,

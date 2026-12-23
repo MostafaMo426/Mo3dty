@@ -357,6 +357,7 @@
   "admin.section.settings": "الإعدادات",
   "admin.overview.title": "نظرة عامة على الإدارة",
   "admin.overview.subtitle": "ما هو موجود على الموقع الآن — اختر قسماً للتفاصيل.",
+  "admin.stat.onlineNow": "متصل الآن",
   "admin.stat.users": "المستخدمون",
   "admin.stat.listings": "الإعلانات",
   "admin.stat.bookings": "الحجوزات",
