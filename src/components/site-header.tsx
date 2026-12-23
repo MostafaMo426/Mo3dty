@@ -50,6 +50,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               { href: homeHref, label: t("nav.home") },
               { href: `${prefix}/listings`, label: t("nav.browse") },
               { href: `${prefix}/owner`, label: t("nav.dashboard") },
+              { href: `${prefix}/admin`, label: t("nav.admin") },
               { href: `${prefix}/design-system`, label: t("nav.designSystem") },
             ]}
             sheetExtra={
