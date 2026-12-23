@@ -126,7 +126,7 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
 
           <div className={styles.bookCta}>
             <Link
-              className={styles.ctaLink}
+              className={`${styles.ctaLink} lift-hover`}
               href={pathForLocale(`/listings/${listing.id}/book`, locale)}
             >
               {t('listing.bookCta')}

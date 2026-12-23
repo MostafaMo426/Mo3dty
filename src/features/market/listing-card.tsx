@@ -27,7 +27,7 @@ export function ListingCard({ listing, locale, href, labels }: ListingCardProps)
   const typeName = locale === 'ar' ? listing.type.nameAr : listing.type.nameEn;
   const photo = listing.photos[0];
   return (
-    <Link href={href} className={styles.card}>
+    <Link href={href} className={`${styles.card} lift-hover`}>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className={styles.cardPhoto} src={photo.url} alt="" />

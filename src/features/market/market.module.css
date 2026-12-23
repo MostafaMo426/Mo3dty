@@ -240,6 +240,12 @@
   }
 }
 
+/* Clips the scroll-photo drift so the image never shows its edges. */
+.galleryFrame {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
 .galleryMain {
   width: 100%;
   aspect-ratio: 16 / 10;

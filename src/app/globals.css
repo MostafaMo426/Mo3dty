@@ -1,6 +1,7 @@
 /* Global baseline: every value comes from the token file. No colour
    literals here — grep for hex codes finds only src/styles/tokens.css. */
 @import "../styles/tokens.css";
+@import "../styles/motion.css";
 
 *,
 *::before,

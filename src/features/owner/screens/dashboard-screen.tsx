@@ -55,7 +55,7 @@ export function DashboardScreen({
           <h2 id="owner-listings" className={styles.sectionTitle}>
             {t('owner.dashboard.listings')}
           </h2>
-          <Link className={styles.ctaLink} href={`${ownerBase}/listings/new`}>
+          <Link className={`${styles.ctaLink} lift-hover`} href={`${ownerBase}/listings/new`}>
             {t('owner.dashboard.addListing')}
           </Link>
         </div>
@@ -134,10 +134,10 @@ export function DashboardScreen({
         </h2>
         <p className={styles.listingMeta}>{t('owner.registry.subtitle')}</p>
         <div className={styles.badgeRow}>
-          <Link className={styles.ctaLink} href={`${ownerBase}/vehicles`}>
+          <Link className={`${styles.ctaLink} lift-hover`} href={`${ownerBase}/vehicles`}>
             {t('owner.registry.vehiclesLink')}
           </Link>
-          <Link className={styles.ctaLink} href={`${ownerBase}/drivers`}>
+          <Link className={`${styles.ctaLink} lift-hover`} href={`${ownerBase}/drivers`}>
             {t('owner.registry.driversLink')}
           </Link>
         </div>

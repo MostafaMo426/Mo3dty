@@ -72,7 +72,7 @@ export default async function GlobalNotFound() {
             title={t("notFound.title")}
             description={t("notFound.desc")}
             action={
-              <Link className={styles.ctaLink} href={homeHref}>
+              <Link className={`${styles.ctaLink} lift-hover`} href={homeHref}>
                 {t("notFound.action")}
               </Link>
             }

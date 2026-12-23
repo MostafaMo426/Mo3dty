@@ -19,11 +19,19 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
+  const inactive = disabled || loading;
   return (
     <button
       type="button"
-      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
-      disabled={disabled || loading}
+      className={[
+        styles.button,
+        styles[variant],
+        inactive ? null : 'lift-hover',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      disabled={inactive}
       aria-busy={loading || undefined}
       {...rest}
     >

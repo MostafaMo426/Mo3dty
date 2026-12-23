@@ -67,7 +67,7 @@ export function DocumentStepScreen({
           title={t('verify.emptyTitle')}
           description={t('verify.emptyDesc')}
           action={
-            <Link className={styles.ctaLink} href={`${prefix}/signup`}>
+            <Link className={`${styles.ctaLink} lift-hover`} href={`${prefix}/signup`}>
               {t('verify.chooseKindCta')}
             </Link>
           }

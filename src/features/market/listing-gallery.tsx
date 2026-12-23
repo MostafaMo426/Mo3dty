@@ -28,9 +28,11 @@ export function ListingGallery({ photos, labels }: ListingGalleryProps) {
 
   return (
     <div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- user uploads;
-          next/image needs remotePatterns per host. */}
-      <img className={styles.galleryMain} src={current.url} alt="" />
+      <div className={styles.galleryFrame}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- user uploads;
+            next/image needs remotePatterns per host. */}
+        <img className={`${styles.galleryMain} scroll-photo`} src={current.url} alt="" />
+      </div>
       {photos.length > 1 ? (
         <div className={styles.thumbs} role="group" aria-label={labels.photo}>
           {photos.map((photo, index) => (

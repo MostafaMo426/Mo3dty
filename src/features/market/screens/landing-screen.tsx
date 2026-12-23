@@ -29,11 +29,11 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
 
   return (
     <>
-      <section className={styles.hero}>
+      <section className={`${styles.hero} scroll-piece`}>
         <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
         <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
         <div className={styles.heroActions}>
-          <Link className={styles.ctaLink} href={browseHref}>
+          <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
             {t('landing.browseCta')}
           </Link>
           <Button variant="secondary" disabled>
@@ -70,7 +70,7 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
                 <Link
                   key={type.id}
                   href={`${browseHref}?type=${encodeURIComponent(type.slug)}`}
-                  className={styles.catTile}
+                  className={`${styles.catTile} lift-hover`}
                 >
                   {type.photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -96,7 +96,7 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
             title={t('featured.emptyTitle')}
             description={t('featured.emptyDesc')}
             action={
-              <Link className={styles.ctaLink} href={browseHref}>
+              <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
                 {t('featured.emptyAction')}
               </Link>
             }
