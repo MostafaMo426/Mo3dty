@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // BookFlowScreen: the acceptance rule in a real render — the wizard asks
-// for dates and unit, asks the server for the quote, and with no backend
+// for dates, asks the server for the quote, and with no backend
 // the quote answers 'unavailable' so the flow stops on an honest message
 // and can never complete on a fake price. The ok-path is exercised with
 // mocked action replies to prove the later steps render real server data.

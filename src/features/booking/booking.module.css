@@ -1,4 +1,4 @@
-/* Booking flow screens: date/unit picker, quote summary, contract step,
+/* Booking flow screens: date picker, quote summary, contract step,
    payment step, client booking detail, confirmation and cancel panel.
    All colours, spacing, radii and type sizes come from tokens.css;
    breakpoints use em like the rest of the codebase. Layouts collapse to
