@@ -29,7 +29,7 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
 
   return (
     <>
-      <section className={`${styles.hero} scroll-piece`} data-tour="hero">
+      <section className={`${styles.hero} scroll-piece`}>
         <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
         <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
         <ul className={styles.explainer}>
@@ -37,7 +37,9 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
           <li>{t('landing.explainerOwners')}</li>
           <li>{t('landing.explainerRenters')}</li>
         </ul>
-        <div className={styles.heroActions}>
+        {/* The tour's first step spotlights the actions — the whole hero
+            is taller than the free area above the tour card on phones. */}
+        <div className={styles.heroActions} data-tour="hero">
           <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
             {t('landing.browseCta')}
           </Link>
@@ -47,7 +49,10 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
           >
             {t('landing.ownerCta')}
           </Link>
-          <Link className={`${styles.ctaLinkSecondary} lift-hover`} href={`${prefix}/?tour=client`}>
+          <Link
+            className={`${styles.ctaLinkSecondary} lift-hover`}
+            href={`${browseHref}?tour=client`}
+          >
             {t('tour.replayClient')}
           </Link>
         </div>

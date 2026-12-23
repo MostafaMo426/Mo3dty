@@ -85,4 +85,31 @@ describe('Walkthrough', () => {
     fireEvent(window, new Event('test:replay'));
     expect(await screen.findByText('Step one')).toBeTruthy();
   });
+
+  it('Escape closes without writing the done flag', async () => {
+    renderTour();
+    await screen.findByText('Step one');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await tick();
+    expect(screen.queryByText('Step one')).toBeNull();
+    expect(window.localStorage.getItem('test.tour')).toBeNull();
+    // And it may auto-open again on the next mount.
+    renderTour();
+    expect(await screen.findByText('Step one')).toBeTruthy();
+  });
+
+  it('moves focus into the card and restores it on close', async () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    renderTour();
+    const dialog = await screen.findByRole('dialog');
+    await tick();
+    expect(document.activeElement).toBe(dialog);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await tick();
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
 });

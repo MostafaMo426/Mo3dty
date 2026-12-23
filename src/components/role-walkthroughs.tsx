@@ -23,10 +23,14 @@ export interface RoleWalkthroughsProps {
 const REPLAY_EVENT = 'mo3dty:role-tour';
 const ROLES: TourRole[] = ['client', 'owner', 'admin'];
 
-function roleForPath(pathname: string): TourRole | null {
-  if (pathname.includes('/owner')) return 'owner';
-  if (pathname.includes('/admin')) return 'admin';
-  if (pathname.includes('/listings') || pathname.includes('/bookings')) {
+// The tour only auto-opens on the surface that owns its step targets:
+// the owner and admin dashboards, the listings index and a listing
+// detail (its booking CTA). Booking detail, the booking flow and every
+// other page stay quiet — their steps would spotlight nothing.
+function autoRoleForPath(pathname: string): TourRole | null {
+  if (/\/owner\/?$/.test(pathname)) return 'owner';
+  if (/\/admin\/?$/.test(pathname)) return 'admin';
+  if (/\/listings(\/[^/]+)?$/.test(pathname) && !pathname.includes('/book')) {
     return 'client';
   }
   return null;
@@ -56,7 +60,7 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
     }
   }, [paramRole]);
 
-  const pathRole = roleForPath(pathname);
+  const pathRole = autoRoleForPath(pathname);
   const forced = paramRole ?? eventRole;
   const role: TourRole = forced ?? pathRole ?? 'client';
   const steps = role === 'owner' ? owner : role === 'admin' ? admin : client;

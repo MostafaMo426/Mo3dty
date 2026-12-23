@@ -77,7 +77,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <AccountMenu
           user={null}
           items={[
-            { href: `${prefix}/?tour=client`, label: t("tour.replayClient") },
+            { href: `${prefix}/listings?tour=client`, label: t("tour.replayClient") },
             { href: `${prefix}/owner?tour=owner`, label: t("tour.replayOwner") },
             { href: `${prefix}/admin?tour=admin`, label: t("tour.replayAdmin") },
           ]}

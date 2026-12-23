@@ -83,7 +83,7 @@ export function RecordsTable({
   ];
 
   return (
-    <div className={styles.tableSection}>
+    <div className={styles.tableSection} data-tour="admin-table">
       <div className={styles.filters}>
         <Input
           label={labels.searchLabel}

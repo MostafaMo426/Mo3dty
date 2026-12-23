@@ -114,10 +114,12 @@ export default async function RootLayout({
               {
                 title: t("tour.admin.s1.title"),
                 body: t("tour.admin.s1.body"),
+                target: "admin-overview",
               },
               {
                 title: t("tour.admin.s2.title"),
                 body: t("tour.admin.s2.body"),
+                target: "admin-sections",
               },
               {
                 title: t("tour.admin.s3.title"),
