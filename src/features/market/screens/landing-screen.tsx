@@ -5,10 +5,11 @@
 import Link from 'next/link';
 import type { EquipmentType } from '@/domain/types/equipment-type';
 import type { Listing } from '@/domain/types/listing';
+import type { ApprovedOwner } from '@/domain/types/user';
 import { translate } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
-import { Button } from '@/components/button';
+import { Badge } from '@/components/badge';
 import { EmptyState } from '@/components/feedback';
 import { ListingCard } from '../listing-card';
 import styles from '../market.module.css';
@@ -17,42 +18,66 @@ export interface LandingScreenProps {
   locale: Locale;
   featured: Listing[];
   types: EquipmentType[];
+  owners: ApprovedOwner[];
 }
 
-export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
+export function LandingScreen({ locale, featured, types, owners }: LandingScreenProps) {
   const t = (key: Parameters<typeof translate>[1]) => translate(locale, key);
   const prefix = locale === 'en' ? '/en' : '';
   const browseHref = `${prefix}/listings`;
-  // The owner listing flow is a later phase — the CTA is a disabled
-  // "coming soon" button, never a link into a 404.
-  const comingSoon = (label: string) => `${label} (${t('common.comingSoon')})`;
+  const ownerHref = `${prefix}/owner`;
 
   return (
     <>
-      <section className={`${styles.hero} scroll-piece`}>
+      <section className={`${styles.hero} scroll-piece`} data-tour="hero">
         <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
         <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
+        <ul className={styles.explainer}>
+          <li>{t('landing.explainerWhat')}</li>
+          <li>{t('landing.explainerOwners')}</li>
+          <li>{t('landing.explainerRenters')}</li>
+        </ul>
         <div className={styles.heroActions}>
           <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
             {t('landing.browseCta')}
           </Link>
-          <Button variant="secondary" disabled>
-            {comingSoon(t('landing.ownerCta'))}
-          </Button>
+          <Link
+            className={`${styles.ctaLinkSecondary} lift-hover`}
+            href={`${ownerHref}/listings/new`}
+          >
+            {t('landing.ownerCta')}
+          </Link>
+          <Link className={`${styles.ctaLinkSecondary} lift-hover`} href={`${prefix}/?tour=client`}>
+            {t('tour.replayClient')}
+          </Link>
         </div>
       </section>
 
-      <section className={styles.ownerStrip} aria-label={t('ownerStrip.title')}>
+      <section className={styles.ownerStrip} data-tour="owners" aria-label={t('ownerStrip.title')}>
         <div>
           <h2 className={styles.ownerStripTitle}>{t('ownerStrip.title')}</h2>
           <p className={styles.ownerStripBody}>{t('ownerStrip.body')}</p>
+          {owners.length === 0 ? (
+            <p className={styles.ownerStripEmpty}>{t('ownerStrip.empty')}</p>
+          ) : (
+            <ul className={styles.ownerStripOwners}>
+              {owners.map((owner) => (
+                <li key={owner.id} className={styles.ownerStripOwner}>
+                  <span>{owner.name}</span>
+                  {owner.isVerified ? (
+                    <Badge tone="success">{t('listing.verified')}</Badge>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <Button variant="secondary" disabled>
-          {comingSoon(t('ownerStrip.cta'))}
-        </Button>
+        <Link className={`${styles.ctaLink} lift-hover`} href={ownerHref}>
+          {t('ownerStrip.cta')}
+        </Link>
       </section>
 
-      <section className={styles.section} aria-labelledby="categories-title">
+      <section className={styles.section} data-tour="categories" aria-labelledby="categories-title">
         <h2 id="categories-title" className={styles.sectionTitle}>
           {t('categories.title')}
         </h2>
@@ -87,7 +112,7 @@ export function LandingScreen({ locale, featured, types }: LandingScreenProps) {
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby="featured-title">
+      <section className={styles.section} data-tour="featured" aria-labelledby="featured-title">
         <h2 id="featured-title" className={styles.sectionTitle}>
           {t('featured.title')}
         </h2>

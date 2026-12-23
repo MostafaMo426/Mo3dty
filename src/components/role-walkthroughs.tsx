@@ -1,0 +1,75 @@
+// RoleWalkthroughs: the per-role walkthrough host mounted once in the
+// locale layout. The role comes from where the visitor is — /owner is
+// the owner side, /admin the admin side, /listings and /bookings the
+// renter side — so the tour is driven by the account context the page
+// already knows. Each role's tour auto-opens once per browser
+// (localStorage), never again on its own, and replays from the account
+// menu (?tour=<role> links) or a 'mo3dty:role-tour' window event.
+'use client';
+
+import { useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Walkthrough, type TourStep, type WalkthroughLabels } from './walkthrough';
+
+export type TourRole = 'client' | 'owner' | 'admin';
+
+export interface RoleWalkthroughsProps {
+  client: TourStep[];
+  owner: TourStep[];
+  admin: TourStep[];
+  labels: WalkthroughLabels;
+}
+
+const REPLAY_EVENT = 'mo3dty:role-tour';
+const ROLES: TourRole[] = ['client', 'owner', 'admin'];
+
+function roleForPath(pathname: string): TourRole | null {
+  if (pathname.includes('/owner')) return 'owner';
+  if (pathname.includes('/admin')) return 'admin';
+  if (pathname.includes('/listings') || pathname.includes('/bookings')) {
+    return 'client';
+  }
+  return null;
+}
+
+export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthroughsProps) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [eventRole, setEventRole] = useState<TourRole | null>(null);
+
+  useEffect(() => {
+    const onReplay = (event: Event) => {
+      const role = (event as CustomEvent<{ role?: string }>).detail?.role;
+      if (ROLES.includes(role as TourRole)) setEventRole(role as TourRole);
+    };
+    window.addEventListener(REPLAY_EVENT, onReplay);
+    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
+  }, []);
+
+  // ?tour=<role> replays that role's walkthrough from anywhere; strip it
+  // once read so a refresh does not reopen the tour.
+  const param = params.get('tour');
+  const paramRole = ROLES.includes(param as TourRole) ? (param as TourRole) : null;
+  useEffect(() => {
+    if (paramRole) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [paramRole]);
+
+  const pathRole = roleForPath(pathname);
+  const forced = paramRole ?? eventRole;
+  const role: TourRole = forced ?? pathRole ?? 'client';
+  const steps = role === 'owner' ? owner : role === 'admin' ? admin : client;
+
+  return (
+    <Walkthrough
+      key={`${role}:${forced ? 'replay' : 'auto'}`}
+      steps={steps}
+      labels={labels}
+      storageKey={`mo3dty.tour.${role}`}
+      auto={forced === null && pathRole !== null}
+      defaultOpen={forced !== null}
+      replayEvent={REPLAY_EVENT}
+    />
+  );
+}

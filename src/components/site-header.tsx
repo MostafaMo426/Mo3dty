@@ -52,6 +52,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               { href: `${prefix}/owner`, label: t("nav.dashboard") },
               { href: `${prefix}/admin`, label: t("nav.admin") },
               { href: `${prefix}/design-system`, label: t("nav.designSystem") },
+              { href: `${homeHref}?tour=first`, label: t("nav.help") },
             ]}
             sheetExtra={
               <div className="sheet-preferences">
@@ -75,6 +76,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <ThemeSwitch labels={themeLabels} />
         <AccountMenu
           user={null}
+          items={[
+            { href: `${prefix}/?tour=client`, label: t("tour.replayClient") },
+            { href: `${prefix}/owner?tour=owner`, label: t("tour.replayOwner") },
+            { href: `${prefix}/admin?tour=admin`, label: t("tour.replayAdmin") },
+          ]}
           labels={{
             title: t("account.menu"),
             trigger: t("account.menu"),

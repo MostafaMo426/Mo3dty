@@ -19,6 +19,7 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import { BrandMark } from "@/brand/brand-mark";
 import { ThemeSync } from "@/components/theme-sync";
 import { SiteHeader } from "@/components/site-header";
+import { RoleWalkthroughs } from "@/components/role-walkthroughs";
 
 // The brand type pair: Plex Arabic for Arabic, Plex Sans for Latin.
 // Self-hosted by next/font at build time — no runtime font request.
@@ -65,6 +66,75 @@ export default async function RootLayout({
             so dynamic routes can prerender under cacheComponents. */}
         <Suspense fallback={null}>
           <ThemeSync />
+        </Suspense>
+        <Suspense fallback={null}>
+          <RoleWalkthroughs
+            client={[
+              {
+                title: t("tour.client.s1.title"),
+                body: t("tour.client.s1.body"),
+                target: "browse-grid",
+              },
+              {
+                title: t("tour.client.s2.title"),
+                body: t("tour.client.s2.body"),
+                target: "book-cta",
+              },
+              {
+                title: t("tour.client.s3.title"),
+                body: t("tour.client.s3.body"),
+              },
+              {
+                title: t("tour.client.s4.title"),
+                body: t("tour.client.s4.body"),
+              },
+            ]}
+            owner={[
+              {
+                title: t("tour.owner.s1.title"),
+                body: t("tour.owner.s1.body"),
+                target: "earnings",
+              },
+              {
+                title: t("tour.owner.s2.title"),
+                body: t("tour.owner.s2.body"),
+                target: "listings",
+              },
+              {
+                title: t("tour.owner.s3.title"),
+                body: t("tour.owner.s3.body"),
+                target: "registry",
+              },
+              {
+                title: t("tour.owner.s4.title"),
+                body: t("tour.owner.s4.body"),
+              },
+            ]}
+            admin={[
+              {
+                title: t("tour.admin.s1.title"),
+                body: t("tour.admin.s1.body"),
+              },
+              {
+                title: t("tour.admin.s2.title"),
+                body: t("tour.admin.s2.body"),
+              },
+              {
+                title: t("tour.admin.s3.title"),
+                body: t("tour.admin.s3.body"),
+              },
+              {
+                title: t("tour.admin.s4.title"),
+                body: t("tour.admin.s4.body"),
+              },
+            ]}
+            labels={{
+              skip: t("tour.skip"),
+              back: t("tour.back"),
+              next: t("tour.next"),
+              done: t("tour.done"),
+            }}
+          />
         </Suspense>
         <SiteHeader locale={locale} />
         <div className="page-shell">{children}</div>

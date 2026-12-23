@@ -220,3 +220,15 @@
   font-size: var(--text-sm);
   margin: 0;
 }
+
+/* Quiet replay link for the role walkthrough — not a primary action. */
+.tourLink {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tourLink:hover {
+  color: var(--color-text);
+}

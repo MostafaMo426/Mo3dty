@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
-// LandingScreen: hero, owner strip and categories render from fixtures;
-// the owner CTA is a disabled "coming soon" button — never a link into a
-// route that does not exist yet.
+// LandingScreen: hero explainer, owner strip and categories render from
+// fixtures; the owner CTAs are real links into the owner screens, and
+// the owner strip shows its honest empty line or the approved owners.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { EquipmentType } from '@/domain/types/equipment-type';
 import type { Listing } from '@/domain/types/listing';
+import type { ApprovedOwner } from '@/domain/types/user';
 import { LandingScreen } from './landing-screen';
 
 function typeFixture(): EquipmentType {
@@ -48,6 +49,15 @@ function listingFixture(): Listing {
   };
 }
 
+function ownerFixture(): ApprovedOwner {
+  return {
+    id: 'own-1',
+    name: 'Owner One',
+    isVerified: true,
+    memberSince: new Date('2024-06-01'),
+  };
+}
+
 describe('LandingScreen (en)', () => {
   it('renders hero, owner strip, categories and featured grid', () => {
     render(
@@ -55,6 +65,7 @@ describe('LandingScreen (en)', () => {
         locale="en"
         featured={[listingFixture()]}
         types={[typeFixture()]}
+        owners={[]}
       />,
     );
     expect(
@@ -65,21 +76,38 @@ describe('LandingScreen (en)', () => {
     expect(screen.getByText('CAT 320')).toBeTruthy();
   });
 
-  it('owner CTAs are disabled coming-soon buttons, not links', () => {
-    render(<LandingScreen locale="en" featured={[]} types={[]} />);
-    const disabled = screen
-      .getAllByRole('button')
-      .filter((b) => (b as HTMLButtonElement).disabled);
-    expect(disabled.length).toBeGreaterThanOrEqual(2);
-    expect(disabled.some((b) => b.textContent?.includes('Coming soon'))).toBe(true);
-    // No link may point at the not-yet-existing owner flow.
-    for (const link of screen.getAllByRole('link')) {
-      expect(link.getAttribute('href')).not.toContain('/listings/new');
-    }
+  it('owner CTAs are real links into the owner screens', () => {
+    render(<LandingScreen locale="en" featured={[]} types={[]} owners={[]} />);
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((l) => l.getAttribute('href'));
+    expect(hrefs).toContain('/en/owner/listings/new');
+    expect(hrefs).toContain('/en/owner');
+  });
+
+  it('owner strip shows the honest empty line with no owners', () => {
+    render(<LandingScreen locale="en" featured={[]} types={[]} owners={[]} />);
+    expect(screen.getByText('No owners have joined yet — be one of the first.')).toBeTruthy();
+  });
+
+  it('owner strip lists real approved owners with their verified badge', () => {
+    render(
+      <LandingScreen
+        locale="en"
+        featured={[]}
+        types={[]}
+        owners={[ownerFixture()]}
+      />,
+    );
+    expect(screen.getByText('Owner One')).toBeTruthy();
+    expect(screen.getByText('Verified')).toBeTruthy();
+    expect(
+      screen.queryByText('No owners have joined yet — be one of the first.'),
+    ).toBeNull();
   });
 
   it('shows real empty states when there is no data', () => {
-    render(<LandingScreen locale="en" featured={[]} types={[]} />);
+    render(<LandingScreen locale="en" featured={[]} types={[]} owners={[]} />);
     expect(screen.getByText('No categories yet')).toBeTruthy();
     expect(screen.getByText('No equipment yet')).toBeTruthy();
   });
@@ -87,7 +115,7 @@ describe('LandingScreen (en)', () => {
 
 describe('LandingScreen (ar)', () => {
   it('renders Arabic copy', () => {
-    render(<LandingScreen locale="ar" featured={[]} types={[]} />);
+    render(<LandingScreen locale="ar" featured={[]} types={[]} owners={[]} />);
     expect(
       screen.getByRole('heading', { name: 'معدات ثقيلة للإيجار، بكل سهولة' }),
     ).toBeTruthy();

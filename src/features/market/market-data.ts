@@ -5,6 +5,8 @@
 import type { Listing, ListingDetail } from '@/domain/types/listing';
 import { isListingPublic } from '@/domain/rules/listing-visibility';
 import type { EquipmentType } from '@/domain/types/equipment-type';
+import type { ApprovedOwner } from '@/domain/types/user';
+import { listApprovedOwners } from '@/data/owners';
 import {
   getListingDetail,
   listApprovedEquipmentTypes,
@@ -15,14 +17,16 @@ import {
 export interface LandingData {
   featured: Listing[];
   types: EquipmentType[];
+  owners: ApprovedOwner[];
 }
 
 export async function getLandingData(): Promise<LandingData> {
-  const [featured, types] = await Promise.all([
+  const [featured, types, owners] = await Promise.all([
     listFeaturedListings(),
     listApprovedEquipmentTypes(),
+    listApprovedOwners(),
   ]);
-  return { featured, types };
+  return { featured, types, owners };
 }
 
 export interface BrowseData {

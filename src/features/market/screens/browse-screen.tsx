@@ -66,7 +66,7 @@ export function BrowseScreen({ locale, query, results, types }: BrowseScreenProp
           }
         />
       ) : (
-        <div className={styles.grid}>
+        <div className={styles.grid} data-tour="browse-grid">
           {results.map((listing) => (
             <ListingCard
               key={listing.id}
