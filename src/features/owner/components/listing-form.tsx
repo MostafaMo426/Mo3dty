@@ -1,5 +1,5 @@
 // ListingForm: the owner listing editor — pick a catalog type, fill its
-// spec fields, add up to six photos, set day/hour prices and block dates,
+// spec fields, add up to six photos, set the day price and block dates,
 // then save as draft or submit for approval. Validation runs through the
 // domain rule in the browser for fast feedback and again in the server
 // action; the form never trusts its own check.
@@ -35,8 +35,6 @@ export interface ListingFormLabels {
   priceTitle: string;
   pricePerDay: string;
   pricePerDayPlaceholder: string;
-  pricePerHour: string;
-  pricePerHourPlaceholder: string;
   priceHint: string;
   photosTitle: string;
   photosHint: string;
@@ -89,7 +87,6 @@ export function ListingForm({
   const [city, setCity] = useState('');
   const [specs, setSpecs] = useState<Record<string, string>>({});
   const [pricePerDay, setPricePerDay] = useState('');
-  const [pricePerHour, setPricePerHour] = useState('');
   const [photos, setPhotos] = useState<PhotoEntry[]>([]);
   const [blockedDates, setBlockedDates] = useState<BlockedDates[]>([]);
   const [issues, setIssues] = useState<DraftIssue[] | null>(null);
@@ -142,7 +139,6 @@ export function ListingForm({
       city,
       specs,
       pricePerDayMinor: parseEgpToMinor(pricePerDay),
-      pricePerHourMinor: parseEgpToMinor(pricePerHour),
       photoCount: photos.length,
       blockedDates,
     };
@@ -277,13 +273,6 @@ export function ListingForm({
             inputMode="decimal"
             value={pricePerDay}
             onChange={(event) => setPricePerDay(event.target.value)}
-          />
-          <Input
-            label={labels.pricePerHour}
-            placeholder={labels.pricePerHourPlaceholder}
-            inputMode="decimal"
-            value={pricePerHour}
-            onChange={(event) => setPricePerHour(event.target.value)}
           />
         </div>
         {issueFor('price') ? (

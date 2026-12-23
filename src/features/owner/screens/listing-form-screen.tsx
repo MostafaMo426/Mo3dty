@@ -28,8 +28,6 @@ export function ListingFormScreen({
     priceTitle: t('owner.form.priceTitle'),
     pricePerDay: t('owner.form.pricePerDay'),
     pricePerDayPlaceholder: t('owner.form.pricePlaceholder'),
-    pricePerHour: t('owner.form.pricePerHour'),
-    pricePerHourPlaceholder: t('owner.form.pricePlaceholder'),
     priceHint: t('owner.form.priceHint'),
     photosTitle: t('owner.form.photosTitle'),
     photosHint: t('owner.form.photosHint'),

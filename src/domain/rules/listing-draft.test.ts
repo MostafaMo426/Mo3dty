@@ -37,7 +37,6 @@ function draft(overrides: Partial<ListingDraftInput> = {}): ListingDraftInput {
     city: 'Cairo',
     specs: { depth: '6.7' },
     pricePerDayMinor: 50_000,
-    pricePerHourMinor: 0,
     photoCount: 2,
     blockedDates: [],
     ...overrides,
@@ -57,7 +56,6 @@ describe('validateListingDraft', () => {
         city: '',
         specs: {},
         pricePerDayMinor: 0,
-        pricePerHourMinor: 0,
         photoCount: 0,
       }),
       null,
@@ -71,12 +69,9 @@ describe('validateListingDraft', () => {
     ]);
   });
 
-  it('accepts an hourly-only price', () => {
-    const issues = validateListingDraft(
-      draft({ pricePerDayMinor: 0, pricePerHourMinor: 8_000 }),
-      TYPE,
-    );
-    expect(issues).toEqual([]);
+  it('refuses a draft with no day price', () => {
+    const issues = validateListingDraft(draft({ pricePerDayMinor: 0 }), TYPE);
+    expect(issues).toEqual([{ field: 'price' }]);
   });
 
   it('requires the type spec fields marked required', () => {

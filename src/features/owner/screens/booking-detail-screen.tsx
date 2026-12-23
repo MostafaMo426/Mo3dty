@@ -51,9 +51,7 @@ export function BookingDetailScreen({
             </Link>
           </p>
           <p className={styles.recordMeta}>
-            {booking.unit === 'hour'
-              ? `${booking.startDate} · ${t('owner.booking.hours').replace('{hours}', String(booking.hours ?? 0))}`
-              : `${booking.startDate} — ${booking.endDate}`}
+            {booking.startDate} — {booking.endDate}
           </p>
         </Card>
 

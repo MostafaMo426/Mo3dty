@@ -15,9 +15,8 @@ export interface ListingDraftInput {
   description: string;
   city: string;
   specs: Record<string, string>;
-  /** Rental prices in piasters; zero means "not set". */
+  /** Rental price per day in piasters; zero means "not set". */
   pricePerDayMinor: number;
-  pricePerHourMinor: number;
   photoCount: number;
   blockedDates: BlockedDates[];
 }
@@ -56,7 +55,7 @@ export function validateListingDraft(
   if (!isFilled(input.title)) issues.push({ field: 'title' });
   if (!isFilled(input.city)) issues.push({ field: 'city' });
   if (input.photoCount < 1) issues.push({ field: 'photo' });
-  if (input.pricePerDayMinor <= 0 && input.pricePerHourMinor <= 0) {
+  if (input.pricePerDayMinor <= 0) {
     issues.push({ field: 'price' });
   }
   if (type) {
