@@ -1,5 +1,5 @@
 // /owner/listings/new — the listing form: catalog type, spec fields,
-// six photo slots, day/hour prices, blocked dates, draft or submit.
+// six photo slots, day price, blocked dates, draft or submit.
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { APP_NAME } from '@/lib/app-name';

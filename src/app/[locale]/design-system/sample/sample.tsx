@@ -28,7 +28,7 @@ export function Sample() {
   ];
   const rows = [
     [t('ds.rowExcavator'), <Badge key="b" tone="success">{t('ds.approved')}</Badge>, t('ds.priceDay')],
-    [t('ds.rowCrane'), <Badge key="b" tone="warning">{t('ds.pending')}</Badge>, t('ds.priceHour')],
+    [t('ds.rowCrane'), <Badge key="b" tone="warning">{t('ds.pending')}</Badge>, t('ds.priceDay')],
     [t('ds.rowCrane'), <Badge key="b" tone="info">{t('ds.info')}</Badge>, t('ds.priceDay')],
   ];
 

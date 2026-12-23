@@ -52,7 +52,6 @@
   "ds.approved": "Approved",
   "ds.pending": "Pending",
   "ds.priceDay": "500 EGP/day",
-  "ds.priceHour": "80 EGP/hour",
   "ds.tableCaption": "Equipment table",
   "ds.tableEmptyCaption": "Empty table",
   "ds.tableErrorCaption": "Table error state",

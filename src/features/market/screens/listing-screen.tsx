@@ -1,4 +1,4 @@
-// ListingScreen: /listings/[id] — photo gallery, day/hour pricing, spec
+// ListingScreen: /listings/[id] — photo gallery, day pricing, spec
 // table, owner card, availability calendar and the booking CTA. Server
 // component; the gallery and calendar are client islands. Reached only
 // for approved listings — anything else is a real not-found.
