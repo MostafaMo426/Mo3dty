@@ -18,6 +18,7 @@ const actions = vi.hoisted(() => ({
   requestBookingQuote: vi.fn(),
   submitClientBooking: vi.fn(),
   requestBookingCancellation: vi.fn(),
+  requestVerificationWall: vi.fn(),
 }));
 vi.mock('../actions/booking-flow', () => actions);
 
@@ -88,6 +89,8 @@ function fillDates() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Default: verification clears, so the payment step renders.
+  actions.requestVerificationWall.mockResolvedValue(null);
 });
 
 describe('BookFlowScreen', () => {
@@ -148,5 +151,34 @@ describe('BookFlowScreen', () => {
     expect(actions.submitClientBooking).toHaveBeenCalledWith(
       expect.objectContaining({ listingId: 'lst-1', signatureName: 'Client One' }),
     );
+  });
+
+  it('shows the verification wall in front of payment, naming the document', async () => {
+    actions.requestBookingQuote.mockResolvedValue(QUOTE);
+    actions.requestVerificationWall.mockResolvedValue({
+      kind: 'national_id',
+      reason: 'rejected',
+      detail: 'Photo is unreadable',
+    });
+    renderFlow();
+    fillDates();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await screen.findByText('Price breakdown');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to contract' }));
+    fireEvent.change(screen.getByLabelText(/full legal name/i), {
+      target: { value: 'Client One' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
+
+    // The wall names the exact document and the rejection reason, and
+    // the payment step never renders.
+    await screen.findByText('Verification required');
+    expect(screen.getByText('National ID card')).toBeTruthy();
+    expect(screen.getByText(/was rejected/)).toBeTruthy();
+    expect(screen.getByText('Photo is unreadable')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
+    const cta = screen.getByRole('link', { name: 'Fix my documents' });
+    expect(cta.getAttribute('href')).toBe('/en/verify');
+    expect(actions.submitClientBooking).not.toHaveBeenCalled();
   });
 });

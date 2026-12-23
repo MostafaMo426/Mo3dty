@@ -7,7 +7,10 @@ import type {
   CancellationTerms,
 } from '@/domain/types/booking';
 import type { ListingDetail } from '@/domain/types/listing';
+import type { VerificationBlock } from '@/domain/types/verification';
 import { isListingPublic } from '@/domain/rules/listing-visibility';
+import { verificationBlock } from '@/domain/rules/verification';
+import { getRenterVerification } from '@/data/verification';
 import {
   cancelClientBooking,
   createClientBooking,
@@ -51,4 +54,13 @@ export async function loadClientBookingDetail(
 
 export async function loadCancellationTerms(): Promise<CancellationTerms | null> {
   return getCancellationTerms();
+}
+
+/**
+ * The one verification check in front of payment: the first required
+ * document that is missing, waiting, rejected or expired — or null when
+ * the renter may pay. The wall is a wall; no screen keeps its own copy.
+ */
+export async function getBookingVerificationWall(): Promise<VerificationBlock | null> {
+  return verificationBlock(await getRenterVerification(), new Date());
 }

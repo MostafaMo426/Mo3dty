@@ -9,6 +9,7 @@ import {
   cancelClientBooking,
   createClientBooking,
   getBookingQuote,
+  getBookingVerificationWall,
   type BookingQuoteReply,
   type BookingQuoteRequest,
   type CancelBookingReply,
@@ -33,4 +34,9 @@ export async function requestBookingCancellation(
   reason: string,
 ): Promise<CancelBookingReply> {
   return cancelClientBooking(bookingId, reason);
+}
+
+/** The verification wall check run before the payment step renders. */
+export async function requestVerificationWall() {
+  return getBookingVerificationWall();
 }

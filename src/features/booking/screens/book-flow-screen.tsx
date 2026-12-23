@@ -2,10 +2,33 @@
 // visible string (translated here, passed down as labels) and renders the
 // client flow with the listing it books.
 import type { ListingDetail } from '@/domain/types/listing';
+import type {
+  VerificationBlockReason,
+  VerificationDocKind,
+} from '@/domain/types/verification';
 import { translate } from '@/lib/i18n';
 import type { Locale, MessageKey } from '@/lib/i18n';
-import { BookingFlow, type BookingFlowLabels } from '../components/booking-flow';
+import {
+  BookingFlow,
+  type BookingFlowLabels,
+  type BookingWallLabels,
+} from '../components/booking-flow';
 import styles from '../booking.module.css';
+
+const WALL_KIND_KEYS: Record<VerificationDocKind, MessageKey> = {
+  national_id: 'verify.docKind.national_id',
+  commercial_register: 'verify.docKind.commercial_register',
+  representative_id: 'verify.docKind.representative_id',
+  vehicle_licence: 'verify.docKind.vehicle_licence',
+  driver_licence: 'verify.docKind.driver_licence',
+};
+
+const WALL_REASON_KEYS: Record<VerificationBlockReason, MessageKey> = {
+  missing: 'verify.wallReason.missing',
+  waiting: 'verify.wallReason.waiting',
+  rejected: 'verify.wallReason.rejected',
+  expired: 'verify.wallReason.expired',
+};
 
 export function BookFlowScreen({
   locale,
@@ -57,6 +80,22 @@ export function BookFlowScreen({
     secureNote: t('book.secureNote'),
   };
 
+  const wallLabels: BookingWallLabels = {
+    title: t('verify.wallTitle'),
+    cta: t('verify.wallCta'),
+    reasons: Object.fromEntries(
+      (Object.keys(WALL_REASON_KEYS) as VerificationBlockReason[]).map(
+        (reason) => [reason, t(WALL_REASON_KEYS[reason])],
+      ),
+    ) as Record<VerificationBlockReason, string>,
+    docNames: Object.fromEntries(
+      (Object.keys(WALL_KIND_KEYS) as VerificationDocKind[]).map((kind) => [
+        kind,
+        t(WALL_KIND_KEYS[kind]),
+      ]),
+    ) as Record<VerificationDocKind, string>,
+  };
+
   return (
     <div className={styles.page}>
       <h1 className={styles.sectionTitle}>{t('book.screenTitle')}</h1>
@@ -69,6 +108,7 @@ export function BookFlowScreen({
         listingId={listing.id}
         ownerName={listing.owner.name}
         labels={labels}
+        wallLabels={wallLabels}
       />
     </div>
   );
