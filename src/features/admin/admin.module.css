@@ -1,0 +1,222 @@
+/* Admin screens: overview and the eight read sections. All colours,
+   spacing, radii and type sizes come from tokens.css; breakpoints use em
+   like the rest of the codebase. The section nav wraps and the tables
+   collapse to cards on narrow screens via the shared Table styles, so
+   nothing scrolls sideways from 320px up. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ---- Section navigation ---- */
+
+.sectionNav {
+  border-block-end: var(--border-hairline);
+}
+
+.sectionNavList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionLink,
+.sectionLinkActive {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-text);
+  border: var(--border-hairline);
+}
+
+.sectionLink:hover {
+  background: var(--color-surface-raised);
+}
+
+.sectionLinkActive {
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+  border-color: transparent;
+}
+
+/* ---- Overview stat cards ---- */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-decoration: none;
+  color: inherit;
+}
+
+.statLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.statValue {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+/* ---- Records table: search, filter, detail sheet ---- */
+
+.tableSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.filters > :first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 10rem;
+}
+
+.filterLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.select {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.detailList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.detailRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-hairline);
+}
+
+.detailRow:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.detailLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.detailValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Money summary cards ---- */
+
+.moneyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+}
+
+.moneyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.moneyLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.moneyValue {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Audit log ---- */
+
+.auditNote {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-hairline);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.recordMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
