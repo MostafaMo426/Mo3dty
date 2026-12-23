@@ -53,10 +53,8 @@ function booking(overrides: Partial<OwnerBooking> = {}): OwnerBooking {
     listingId: 'lst-1',
     clientId: 'cli-1',
     ownerId: 'own-1',
-    unit: 'day',
     startDate: '2025-03-01',
     endDate: '2025-03-03',
-    hours: null,
     totals: {
       subtotal: egp(100_000),
       commissionPercent: 10,
