@@ -8,7 +8,7 @@ import type { Locale, MessageKey } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
 import { formatDateTime, formatPriceMinor } from '@/lib/locale-format';
 import { Card } from '@/components/card';
-import { StatusBadge } from '../components/status-badge';
+import { StatusBadge } from '@/components/status-badge';
 import type { OwnerBookingDetail } from '@/domain/types/booking';
 import styles from '../owner.module.css';
 

@@ -102,3 +102,11 @@ export interface OwnerEarnings {
   /** Money earned but not yet released (second halves pending). */
   pending: Money;
 }
+
+/** A booking as the client sees it on their detail and confirmation screens. */
+export interface ClientBookingDetail {
+  booking: Booking;
+  listingTitle: string;
+  contract: Contract | null;
+  payment: Payment | null;
+}

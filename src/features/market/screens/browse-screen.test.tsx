@@ -39,7 +39,7 @@ function listingFixture(id: string, title: string): Listing {
     longitude: null,
     photos: [],
     specs: {},
-    price: { perDayMinor: 50_000, perHourMinor: 8_000 },
+    price: { perDayMinor: 50_000 },
     blockedDates: [],
     vehicle: null,
     status: 'approved',

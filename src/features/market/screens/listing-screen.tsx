@@ -2,9 +2,11 @@
 // table, owner card, availability calendar and the booking CTA. Server
 // component; the gallery and calendar are client islands. Reached only
 // for approved listings — anything else is a real not-found.
+import Link from 'next/link';
 import type { ListingDetail } from '@/domain/types/listing';
 import { translate } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
+import { pathForLocale } from '@/lib/locale';
 import {
   APP_TIME_ZONE,
   cairoToday,
@@ -12,7 +14,6 @@ import {
   intlLocale,
 } from '@/lib/locale-format';
 import { Badge } from '@/components/badge';
-import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Table } from '@/components/table';
 import { ListingGallery } from '../listing-gallery';
@@ -90,12 +91,6 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
                   {formatPriceMinor(locale, listing.price.perDayMinor)}
                 </span>
               </div>
-              <div className={styles.priceRow}>
-                <span className={styles.priceLabel}>{t('listing.perHour')}</span>
-                <span className={styles.priceValue}>
-                  {formatPriceMinor(locale, listing.price.perHourMinor)}
-                </span>
-              </div>
             </div>
           </Card>
 
@@ -130,10 +125,12 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
           </Card>
 
           <div className={styles.bookCta}>
-            {/* Booking is a later phase — disabled "coming soon", never a 404. */}
-            <Button variant="primary" disabled>
-              {t('listing.bookCta')} ({t('common.comingSoon')})
-            </Button>
+            <Link
+              className={styles.ctaLink}
+              href={pathForLocale(`/listings/${listing.id}/book`, locale)}
+            >
+              {t('listing.bookCta')}
+            </Link>
           </div>
         </div>
       </div>

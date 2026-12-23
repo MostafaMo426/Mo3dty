@@ -37,7 +37,7 @@ function detail(overrides: Partial<ListingDetail> = {}): ListingDetail {
     longitude: null,
     photos: [],
     specs: { depth: '6.7', weight: '22' },
-    price: { perDayMinor: 50_000, perHourMinor: 8_000 },
+    price: { perDayMinor: 50_000 },
     blockedDates: [
       { startDate: '2025-03-10', endDate: '2025-03-12', reason: null },
     ],
@@ -61,15 +61,13 @@ describe('ListingScreen (en)', () => {
     expect(screen.getByRole('heading', { name: 'CAT 320 Excavator' })).toBeTruthy();
     expect(screen.getByText('Excavator · Cairo')).toBeTruthy();
     expect(screen.getByText('EGP 500.00')).toBeTruthy();
-    expect(screen.getByText('EGP 80.00')).toBeTruthy();
     expect(screen.getByText('Dig depth (m)')).toBeTruthy();
     expect(screen.getByText('6.7')).toBeTruthy();
     expect(screen.getByText('Owner One')).toBeTruthy();
     expect(screen.getByText('Verified')).toBeTruthy();
-    // Booking is a later phase: disabled "coming soon", never a dead link.
-    const cta = screen.getByRole('button', { name: /Book now/ });
-    expect((cta as HTMLButtonElement).disabled).toBe(true);
-    expect(cta.textContent).toContain('Coming soon');
+    // The booking CTA links into the real booking flow.
+    const cta = screen.getByRole('link', { name: /Book now/ });
+    expect(cta.getAttribute('href')).toBe('/en/listings/lst-1/book');
   });
 });
 
@@ -78,7 +76,8 @@ describe('ListingScreen (ar)', () => {
     render(<ListingScreen locale="ar" listing={detail()} />);
     expect(screen.getByRole('heading', { name: 'CAT 320 Excavator' })).toBeTruthy();
     expect(screen.getByText('حفار · Cairo')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /احجز الآن/ })).toBeTruthy();
+    const cta = screen.getByRole('link', { name: /احجز الآن/ });
+    expect(cta.getAttribute('href')).toBe('/listings/lst-1/book');
     expect(screen.getByText('موثّق')).toBeTruthy();
   });
 });

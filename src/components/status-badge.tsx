@@ -1,8 +1,8 @@
 // StatusBadge: one badge whose tone and label come from message keys for
 // each record kind (listing, booking, payout, contract). Screens pass the
 // already-translated labels so this component stays free of i18n.
-import { Badge } from '@/components/badge';
-import type { BadgeTone } from '@/components/badge';
+import { Badge } from './badge';
+import type { BadgeTone } from './badge';
 
 export type StatusKind = 'listing' | 'booking' | 'payout' | 'contract';
 

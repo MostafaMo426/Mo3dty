@@ -8,7 +8,7 @@ import { pathForLocale } from '@/lib/locale';
 import { formatPriceMinor } from '@/lib/locale-format';
 import { Card } from '@/components/card';
 import { EmptyState } from '@/components/feedback';
-import { StatusBadge } from '../components/status-badge';
+import { StatusBadge } from '@/components/status-badge';
 import type { OwnerDashboardData } from '../owner-data';
 import styles from '../owner.module.css';
 

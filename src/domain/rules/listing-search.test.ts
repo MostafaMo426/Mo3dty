@@ -30,7 +30,7 @@ function listing(overrides: Partial<Listing> = {}): Listing {
     longitude: null,
     photos: [],
     specs: {},
-    price: { perDayMinor: 50_000, perHourMinor: 8_000 },
+    price: { perDayMinor: 50_000 },
     blockedDates: [],
     vehicle: null,
     status: 'approved',
@@ -77,17 +77,17 @@ describe('searchListings', () => {
 describe('sortListings', () => {
   const cheap = listing({
     id: 'cheap',
-    price: { perDayMinor: 10_000, perHourMinor: 1_000 },
+    price: { perDayMinor: 10_000 },
     createdAt: new Date('2025-01-03'),
   });
   const pricey = listing({
     id: 'pricey',
-    price: { perDayMinor: 90_000, perHourMinor: 9_000 },
+    price: { perDayMinor: 90_000 },
     createdAt: new Date('2025-01-01'),
   });
   const mid = listing({
     id: 'mid',
-    price: { perDayMinor: 50_000, perHourMinor: 5_000 },
+    price: { perDayMinor: 50_000 },
     createdAt: new Date('2025-01-02'),
   });
   const all = [cheap, pricey, mid];
