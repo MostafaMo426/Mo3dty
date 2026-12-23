@@ -1,17 +1,16 @@
-// BookingFlow: the client booking wizard — pick dates and unit, get the
-// server-computed total with commission and owner share broken out, sign
-// the contract, then pay. Every transition goes through a server action;
-// with no backend the quote answers 'unavailable' and the flow stops on
-// an honest message — it can never complete on a fake price.
+// BookingFlow: the client booking wizard — pick the rental dates, get the
+// server-computed day-price total with commission and owner share broken
+// out, sign the contract, then pay. Every transition goes through a server
+// action; with no backend the quote answers 'unavailable' and the flow
+// stops on an honest message — it can never complete on a fake price.
 'use client';
 
 import { useState } from 'react';
 import type { BookingTotals } from '@/domain/types/booking';
-import type { PriceUnit } from '@/domain/types/listing';
 import { requestBookingQuote } from '../actions/booking-flow';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { ChoiceRow, Input } from '@/components/fields';
+import { Input } from '@/components/fields';
 import { ContractStep, type ContractStepLabels } from './contract-step';
 import { PaymentStep, type PaymentStepLabels } from './payment-step';
 import { QuoteSummary, type QuoteSummaryLabels } from './quote-summary';
@@ -30,19 +29,11 @@ export interface BookingFlowLabels
   datesTitle: string;
   startDate: string;
   endDate: string;
-  unitLabel: string;
-  unitDay: string;
-  unitHour: string;
-  hours: string;
-  hoursHint: string;
   continueCta: string;
   backCta: string;
   datesError: string;
-  hoursError: string;
   quoteUnavailable: string;
   rejectedWindow: string;
-  rejectedHours: string;
-  rejectedHoursWindow: string;
   rejectedConflict: string;
   rejectedListing: string;
   rejectedOther: string;
@@ -51,7 +42,6 @@ export interface BookingFlowLabels
   summaryTitle: string;
   toContract: string;
   daysUnit: string;
-  hoursUnit: string;
 }
 
 const STEP_ORDER: Step[] = ['dates', 'summary', 'contract', 'payment'];
@@ -70,34 +60,23 @@ export function BookingFlow({
   const [step, setStep] = useState<Step>('dates');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [unit, setUnit] = useState<PriceUnit>('day');
-  const [hoursText, setHoursText] = useState('');
   const [quote, setQuote] = useState<{
     totals: BookingTotals;
-    unitCount: number;
+    days: number;
   } | null>(null);
   const [signatureName, setSignatureName] = useState('');
   const [signatureError, setSignatureError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const hours =
-    unit === 'hour' && /^\d+$/.test(hoursText) ? Number(hoursText) : null;
   const unitCountText = quote
-    ? (unit === 'hour' ? labels.hoursUnit : labels.daysUnit).replace(
-        '{count}',
-        String(quote.unitCount),
-      )
+    ? labels.daysUnit.replace('{count}', String(quote.days))
     : '';
 
   function quoteErrorText(reason: string): string {
     switch (reason) {
       case 'invalid_window':
         return labels.rejectedWindow;
-      case 'invalid_hours':
-        return labels.rejectedHours;
-      case 'hours_exceed_window':
-        return labels.rejectedHoursWindow;
       case 'date_conflict':
         return labels.rejectedConflict;
       case 'listing_unavailable':
@@ -112,14 +91,12 @@ export function BookingFlow({
     setNotice(null);
     const reply = await requestBookingQuote({
       listingId,
-      unit,
       startDate,
       endDate,
-      hours: hours ?? undefined,
     });
     setBusy(false);
     if (reply.status === 'ok') {
-      setQuote({ totals: reply.totals, unitCount: reply.unitCount });
+      setQuote({ totals: reply.totals, days: reply.days });
       setStep('summary');
       return;
     }
@@ -133,10 +110,6 @@ export function BookingFlow({
   function continueFromDates() {
     if (!startDate || !endDate) {
       setNotice(labels.datesError);
-      return;
-    }
-    if (unit === 'hour' && (!hours || hours <= 0)) {
-      setNotice(labels.hoursError);
       return;
     }
     void requestQuote();
@@ -197,37 +170,6 @@ export function BookingFlow({
               onChange={(event) => setEndDate(event.target.value)}
             />
           </div>
-          <fieldset>
-            <legend className={styles.recordMeta}>{labels.unitLabel}</legend>
-            <div className={styles.unitRow}>
-              <ChoiceRow
-                name="booking-unit"
-                value="day"
-                label={labels.unitDay}
-                checked={unit === 'day'}
-                onChange={() => setUnit('day')}
-              />
-              <ChoiceRow
-                name="booking-unit"
-                value="hour"
-                label={labels.unitHour}
-                checked={unit === 'hour'}
-                onChange={() => setUnit('hour')}
-              />
-            </div>
-          </fieldset>
-          {unit === 'hour' ? (
-            <Input
-              label={labels.hours}
-              type="number"
-              min={1}
-              step={1}
-              inputMode="numeric"
-              hint={labels.hoursHint}
-              value={hoursText}
-              onChange={(event) => setHoursText(event.target.value)}
-            />
-          ) : null}
           {notice ? (
             <p className={`${styles.notice} ${styles.noticeWarn}`} role="alert">
               {notice}
@@ -267,8 +209,6 @@ export function BookingFlow({
             ownerName={ownerName}
             startDate={startDate}
             endDate={endDate}
-            unit={unit}
-            hours={hours}
             unitCountText={unitCountText}
             totals={quote.totals}
             signatureName={signatureName}
@@ -292,10 +232,8 @@ export function BookingFlow({
           <PaymentStep
             locale={locale}
             listingId={listingId}
-            unit={unit}
             startDate={startDate}
             endDate={endDate}
-            hours={hours}
             unitCountText={unitCountText}
             totals={quote.totals}
             signatureName={signatureName}

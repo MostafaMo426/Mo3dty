@@ -47,7 +47,7 @@ const LISTING: ListingDetail = {
   longitude: null,
   photos: [],
   specs: {},
-  price: { perDayMinor: 50_000, perHourMinor: 8_000 },
+  price: { perDayMinor: 50_000 },
   blockedDates: [],
   vehicle: null,
   status: 'approved',
@@ -70,7 +70,7 @@ const QUOTE = {
     ownerShare: egp(90_000),
     total: egp(100_000),
   },
-  unitCount: 2,
+  days: 2,
 };
 
 function renderFlow() {
@@ -113,21 +113,6 @@ describe('BookFlowScreen', () => {
     // No fake total was ever shown and no later step was reachable.
     expect(screen.queryByText('Price breakdown')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
-  });
-
-  it('shows a real message when hours exceed the rental window', async () => {
-    actions.requestBookingQuote.mockResolvedValue({
-      status: 'rejected',
-      reason: 'hours_exceed_window',
-    });
-    renderFlow();
-    fillDates();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain(
-        'cannot exceed the length of the rental window',
-      ),
-    );
   });
 
   it('shows the server quote, requires a signature, then stops honestly at payment', async () => {

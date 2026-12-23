@@ -33,12 +33,8 @@ export function BookingDetailScreen({
 }) {
   const t = (key: MessageKey) => translate(locale, key);
   const { booking, contract, payment } = detail;
-  const unitCount =
-    booking.unit === 'hour' ? (booking.hours ?? 0) : rentalDays(booking.startDate, booking.endDate);
-  const unitCountText = (booking.unit === 'hour' ? t('book.hoursUnit') : t('book.daysUnit')).replace(
-    '{count}',
-    String(unitCount),
-  );
+  const days = rentalDays(booking.startDate, booking.endDate);
+  const unitCountText = t('book.daysUnit').replace('{count}', String(days));
   const canCancel = CANCELLABLE.has(booking.status) && !booking.cancellation;
   // A mis-set cancellation setting must never take the page down: the
   // domain rule still throws for the write path, here it degrades to the
@@ -88,9 +84,7 @@ export function BookingDetailScreen({
             </Link>
           </p>
           <p className={styles.recordMeta}>
-            {booking.unit === 'hour'
-              ? `${booking.startDate} · ${t('book.hoursCount').replace('{hours}', String(booking.hours ?? 0))}`
-              : `${booking.startDate} — ${booking.endDate}`}
+            {booking.startDate} — {booking.endDate}
           </p>
         </Card>
 

@@ -7,7 +7,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { BookingTotals } from '@/domain/types/booking';
-import type { PriceUnit } from '@/domain/types/listing';
 import { pathForLocale } from '@/lib/locale';
 import type { Locale } from '@/lib/i18n';
 import { Button } from '@/components/button';
@@ -29,10 +28,8 @@ export interface PaymentStepLabels extends QuoteSummaryLabels {
 export function PaymentStep({
   locale,
   listingId,
-  unit,
   startDate,
   endDate,
-  hours,
   unitCountText,
   totals,
   signatureName,
@@ -40,10 +37,8 @@ export function PaymentStep({
 }: {
   locale: Locale;
   listingId: string;
-  unit: PriceUnit;
   startDate: string;
   endDate: string;
-  hours: number | null;
   unitCountText: string;
   totals: BookingTotals;
   signatureName: string;
@@ -58,10 +53,8 @@ export function PaymentStep({
     setNotice(null);
     const result = await submitClientBooking({
       listingId,
-      unit,
       startDate,
       endDate,
-      hours: hours ?? undefined,
       signatureName,
     });
     setBusy(false);

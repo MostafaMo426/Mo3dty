@@ -91,12 +91,6 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
                   {formatPriceMinor(locale, listing.price.perDayMinor)}
                 </span>
               </div>
-              <div className={styles.priceRow}>
-                <span className={styles.priceLabel}>{t('listing.perHour')}</span>
-                <span className={styles.priceValue}>
-                  {formatPriceMinor(locale, listing.price.perHourMinor)}
-                </span>
-              </div>
             </div>
           </Card>
 

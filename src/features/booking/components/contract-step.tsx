@@ -5,7 +5,6 @@
 'use client';
 
 import type { BookingTotals } from '@/domain/types/booking';
-import type { PriceUnit } from '@/domain/types/listing';
 import { Input } from '@/components/fields';
 import { formatPriceMinor } from '@/lib/locale-format';
 import type { Locale } from '@/lib/i18n';
@@ -29,8 +28,6 @@ export function ContractStep({
   ownerName,
   startDate,
   endDate,
-  unit,
-  hours,
   unitCountText,
   totals,
   signatureName,
@@ -42,8 +39,6 @@ export function ContractStep({
   ownerName: string;
   startDate: string;
   endDate: string;
-  unit: PriceUnit;
-  hours: number | null;
   unitCountText: string;
   totals: BookingTotals;
   signatureName: string;
@@ -51,10 +46,7 @@ export function ContractStep({
   onSignatureChange: (value: string) => void;
   labels: ContractStepLabels;
 }) {
-  const window =
-    unit === 'hour'
-      ? `${startDate} · ${hours ?? 0}`
-      : `${startDate} — ${endDate}`;
+  const window = `${startDate} — ${endDate}`;
   return (
     <div className={styles.section}>
       <QuoteSummary
