@@ -124,7 +124,7 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
             />
           </Card>
 
-          <div className={styles.bookCta}>
+          <div className={styles.bookCta} data-tour="book-cta">
             <Link
               className={`${styles.ctaLink} lift-hover`}
               href={pathForLocale(`/listings/${listing.id}/book`, locale)}

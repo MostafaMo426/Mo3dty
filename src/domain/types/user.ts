@@ -16,6 +16,14 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 /** Verification state of a person or an asset before money can move. */
 export type VerificationState = 'unverified' | 'pending' | 'verified' | 'rejected';
 
+/** An owner approved to list equipment, as the landing owner strip shows them. */
+export interface ApprovedOwner {
+  id: string;
+  name: string;
+  isVerified: boolean;
+  memberSince: Date;
+}
+
 export interface User {
   id: string;
   /** Display name or company name shown on listings, bookings and reviews. */

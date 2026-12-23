@@ -1,0 +1,74 @@
+/* Walkthrough: the shared guided-tour card — a non-modal panel pinned to
+   the bottom of the viewport that walks the visitor through the real
+   page. The active step's target gets the .tour-spotlight ring (a global
+   class the component toggles on the [data-tour] element). transform and
+   opacity are not animated here; the card simply appears, and
+   prefers-reduced-motion changes nothing about the layout. */
+
+:global(.tour-spotlight) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.tour {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--space-4);
+  z-index: 60;
+  width: min(26rem, calc(100% - 2 * var(--space-4)));
+  margin-inline: auto;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+}
+
+.tourHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.tourCount {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.tourSkip {
+  border: 0;
+  background: none;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.tourSkip:hover {
+  color: var(--color-text);
+}
+
+.tourTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.tourBody {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.tourNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tourSpacer {
+  flex: 1;
+}

@@ -30,7 +30,7 @@ export function DashboardScreen({
     <div className={styles.page}>
       <h1 className={styles.sectionTitle}>{t('owner.dashboard.title')}</h1>
 
-      <section className={styles.section} aria-labelledby="owner-earnings">
+      <section className={styles.section} data-tour="earnings" aria-labelledby="owner-earnings">
         <h2 id="owner-earnings" className={styles.sectionTitle}>
           {t('owner.dashboard.earnings')}
         </h2>
@@ -50,13 +50,16 @@ export function DashboardScreen({
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="owner-listings">
+      <section className={styles.section} data-tour="listings" aria-labelledby="owner-listings">
         <div className={styles.sectionHead}>
           <h2 id="owner-listings" className={styles.sectionTitle}>
             {t('owner.dashboard.listings')}
           </h2>
           <Link className={`${styles.ctaLink} lift-hover`} href={`${ownerBase}/listings/new`}>
             {t('owner.dashboard.addListing')}
+          </Link>
+          <Link className={`${styles.tourLink} lift-hover`} href={`${ownerBase}?tour=owner`}>
+            {t('tour.replayOwner')}
           </Link>
         </div>
         {data.listings.length === 0 ? (
@@ -128,7 +131,7 @@ export function DashboardScreen({
         )}
       </section>
 
-      <section className={styles.section} aria-labelledby="owner-registry">
+      <section className={styles.section} data-tour="registry" aria-labelledby="owner-registry">
         <h2 id="owner-registry" className={styles.sectionTitle}>
           {t('owner.registry.title')}
         </h2>

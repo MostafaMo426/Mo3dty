@@ -35,6 +35,11 @@ export function AdminDashboardScreen({
           {t('admin.overview.title')}
         </h1>
         <p className={styles.recordMeta}>{t('admin.overview.subtitle')}</p>
+        <p>
+          <Link className={`${styles.tourLink} lift-hover`} href={`${base}?tour=admin`}>
+            {t('tour.replayAdmin')}
+          </Link>
+        </p>
         <div className={styles.statGrid}>
           {/* Online now has no section behind it, so it is a plain stat,
               never a link — the same markup and styling as the cards. */}
