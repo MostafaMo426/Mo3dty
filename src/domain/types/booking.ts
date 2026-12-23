@@ -1,7 +1,6 @@
 // Domain types: a rental agreement between a client and an owner.
 // Pure types only — this file imports nothing from React, Next.js, Prisma or the network.
 
-import type { PriceUnit } from './listing';
 import type { Contract } from './contract';
 import type { Payment, Payout } from './payment';
 
@@ -61,12 +60,9 @@ export interface Booking {
   listingId: string;
   clientId: string;
   ownerId: string;
-  unit: PriceUnit;
   /** Inclusive rental window, ISO dates (YYYY-MM-DD). */
   startDate: string;
   endDate: string;
-  /** For hourly bookings: whole hours reserved. */
-  hours: number | null;
   totals: BookingTotals;
   status: BookingStatus;
   contractId: string | null;
