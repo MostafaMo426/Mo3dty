@@ -107,28 +107,48 @@
   }
 }
 
-/* Short viewports (phone landscape, under ~448px tall): the free band
-   between header and card cannot fit the full card, so the card caps
-   its height at a share of the viewport and the step body scrolls
-   inside it — the spotlighted target always keeps a clear band. */
+/* Short viewports (phone landscape, under ~448px tall): the card becomes
+   a compact bottom sheet — counter and Skip on one row, the step text
+   beside the Back/Next row — sized to its content with no height cap and
+   no inner scroller, so the body is always fully readable and the
+   spotlighted target keeps a clear band above the card. */
 @media (height < 28em) {
   .tour {
-    display: flex;
-    flex-direction: column;
-    max-height: 45dvh;
-    padding: var(--space-3);
-    bottom: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head head'
+      'live nav';
+    column-gap: var(--space-3);
+    align-items: start;
+    width: min(36rem, calc(100% - 2 * var(--space-2)));
+    padding: var(--space-3) var(--space-4);
+    bottom: var(--space-2);
+  }
+
+  .tourHead {
+    grid-area: head;
+    margin-block-end: var(--space-1);
   }
 
   .tourLive {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+    grid-area: live;
+    min-width: 0;
+  }
+
+  .tourNav {
+    grid-area: nav;
+    align-self: end;
+    margin-block-start: var(--space-2);
+  }
+
+  .tourTitle {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-md);
   }
 
   .tourBody {
-    overflow-y: auto;
-    min-height: 0;
+    margin: 0;
+    font-size: var(--text-sm);
   }
 }
