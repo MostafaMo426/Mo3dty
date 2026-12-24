@@ -31,6 +31,15 @@ export interface FirstVisitIntroProps {
 
 export function FirstVisitIntro({ wordmark, subtitle, cta }: FirstVisitIntroProps) {
   const [open, setOpen] = useState(false);
+  // Whether a ?tour= replay link is present, decided once and
+  // synchronously during the first client render — before any effect
+  // runs, so the tour's replaceState cannot strip the param first and
+  // leave the intro stacking on top of it.
+  const [tourReplay] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).has('tour'),
+  );
   // Null until mounted: the palette must match the painted theme, and
   // reading data-theme during SSR would guess wrong on a dark system.
   const [paletteName, setPaletteName] = useState<ExcavatorPaletteName | null>(null);
@@ -41,8 +50,8 @@ export function FirstVisitIntro({ wordmark, subtitle, cta }: FirstVisitIntroProp
   // A ?tour= replay link wins: the tour opens instead of stacking
   // under the intro.
   useEffect(() => {
+    if (tourReplay) return;
     const raf = requestAnimationFrame(() => {
-      if (new URLSearchParams(window.location.search).has('tour')) return;
       try {
         if (!window.localStorage.getItem(SEEN_KEY)) setOpen(true);
       } catch {
@@ -50,7 +59,7 @@ export function FirstVisitIntro({ wordmark, subtitle, cta }: FirstVisitIntroProp
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [tourReplay]);
 
   // Follow the theme live: the site toggle repaints <html data-theme>
   // without a reload, and the digger takes the matching palette with it.

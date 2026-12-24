@@ -42,7 +42,9 @@
   width: min(24rem, 100%);
 }
 
-@media (height < 28em) {
+/* 30em = 480px: the compact stage must also hold on the shortest
+   landscape phones, where the full layout overflows the viewport. */
+@media (height <= 30em) {
   .stage {
     gap: var(--space-3);
     padding-block: var(--space-3);
@@ -53,6 +55,6 @@
   }
 
   .digger {
-    width: min(16rem, 100%);
+    width: min(14rem, 100%);
   }
 }

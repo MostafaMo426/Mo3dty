@@ -1,37 +1,45 @@
 // Excavator palettes: exactly two exist — palette 1 for dark mode,
-// palette 3 for light mode — and every part colour the drawing needs
-// is present in both, so a theme toggle can never leave a part
-// unpainted.
+// palette 3 for light mode — with the owner's exact values. The test
+// pins every slot so a single changed hex fails here.
 import { describe, expect, it } from 'vitest';
 import { EXCAVATOR_PALETTES } from './excavator-palettes';
-
-const PARTS = [
-  'bg',
-  'machine',
-  'dark',
-  'glass',
-  'accent',
-  'accent2',
-  'sand',
-  'sanddark',
-  'ground',
-  'line',
-] as const;
 
 describe('excavator palettes', () => {
   it('has exactly two palettes: dark and light', () => {
     expect(Object.keys(EXCAVATOR_PALETTES).sort()).toEqual(['dark', 'light']);
   });
 
-  it('every palette defines every part colour as a hex value', () => {
-    for (const palette of Object.values(EXCAVATOR_PALETTES)) {
-      for (const part of PARTS) {
-        expect(palette[part], part).toMatch(/^#[0-9a-fA-F]{6}$/);
-      }
-    }
+  it('dark palette matches the supplied values exactly', () => {
+    expect(EXCAVATOR_PALETTES.dark).toEqual({
+      bg: '#14161A',
+      machine: '#2E343C',
+      dark: '#1A1E24',
+      glass: '#46545F',
+      accent: '#F5A524',
+      accent2: '#B4740E',
+      sand: '#E0A85A',
+      sanddark: '#B98236',
+      ground: '#222931',
+      line: '#05070A',
+      lineOpacity: 0.5,
+      lineWidth: 2.2,
+    });
   });
 
-  it('the two palettes actually differ — a repaint is visible', () => {
-    expect(EXCAVATOR_PALETTES.dark).not.toEqual(EXCAVATOR_PALETTES.light);
+  it('light palette matches the supplied values exactly', () => {
+    expect(EXCAVATOR_PALETTES.light).toEqual({
+      bg: '#F7F2E9',
+      machine: '#FFFFFF',
+      dark: '#E2D8C6',
+      glass: '#B9CBD4',
+      accent: '#D98F2B',
+      accent2: '#A96A18',
+      sand: '#E5B76F',
+      sanddark: '#B9873C',
+      ground: '#E9E0CF',
+      line: '#23262B',
+      lineOpacity: 0.9,
+      lineWidth: 2.2,
+    });
   });
 });
