@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from './button';
+import { planTourScroll, tourFreeArea } from './tour-placement';
 import styles from './walkthrough.module.css';
 
 export interface TourStep {
@@ -129,45 +130,46 @@ export function Walkthrough({
     // Reserve bottom scroll room only when the document is too short to
     // scroll this target clear of the card — exactly the shortfall, so
     // a page that already has room (or a target already visible) gets
-    // no blank band under the footer.
-    const headerH =
-      document.querySelector('.site-header')?.getBoundingClientRect().height ??
-      64;
-    const cardH = cardRef.current?.getBoundingClientRect().height ?? 0;
-    const freeTop = headerH + 16;
-    const freeBottom = window.innerHeight - cardH - 16;
+    // no blank band under the footer. The header is not sticky: only
+    // the part still on screen reserves space.
+    const headerBottom =
+      document.querySelector('.site-header')?.getBoundingClientRect().bottom ??
+      0;
+    const cardTop =
+      cardRef.current?.getBoundingClientRect().top ?? window.innerHeight;
     const rect = el.getBoundingClientRect();
     // Measure with any previous step's room removed first, so padding
-    // never feeds back into its own measurement. B is the natural bottom
-    // of the page content; when it sits above the viewport the document
-    // still reports innerHeight, and that hidden slack counts too.
+    // never feeds back into its own measurement. The body's own bottom
+    // edge is the honest content bottom — scrollHeight is clamped to
+    // the viewport — and it is what the padding extends.
     docEl.style.setProperty('--tour-scroll-room', '0px');
-    // scrollHeight is clamped to the viewport, so the body's own bottom
-    // edge is the honest content bottom — it is what the padding extends.
     const contentBottom =
       document.body.getBoundingClientRect().bottom + window.scrollY;
-    if (rect.top >= freeTop && rect.bottom <= freeBottom) {
+    const area = tourFreeArea(headerBottom, cardTop, window.innerHeight);
+    if (rect.top >= area.top && rect.bottom <= area.bottom) {
       // The target already sits clear of the header and the card.
       return () => {
         el.classList.remove('tour-spotlight');
         if (spotlightRef.current === el) spotlightRef.current = null;
       };
     }
-    const elCenter = rect.top + window.scrollY + rect.height / 2;
-    const desiredCenter = (freeTop + freeBottom) / 2;
-    const scrollTop = elCenter - desiredCenter;
-    const room =
-      scrollTop > 0
-        ? Math.max(0, Math.ceil(scrollTop + window.innerHeight - contentBottom))
-        : 0;
-    docEl.style.setProperty('--tour-scroll-room', `${room}px`);
+    const plan = planTourScroll({
+      headerBottomDoc: headerBottom + window.scrollY,
+      cardTop,
+      viewportHeight: window.innerHeight,
+      targetTop: rect.top,
+      targetHeight: rect.height,
+      scrollY: window.scrollY,
+      contentBottom,
+    });
+    docEl.style.setProperty('--tour-scroll-room', `${plan.room}px`);
     // Flush layout so scrollTo sees the new scroll range — without this
     // the scroll clamps to the old maximum and stops short of the room
     // the padding just added.
     void docEl.scrollHeight;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
-      top: Math.max(0, scrollTop),
+      top: plan.scrollTop,
       behavior: reduce ? 'auto' : 'smooth',
     });
     return () => {
@@ -222,7 +224,7 @@ export function Walkthrough({
         </button>
       </div>
       {/* aria-live announces each step as it changes. */}
-      <div aria-live="polite">
+      <div className={styles.tourLive} aria-live="polite">
         <h2 className={styles.tourTitle}>{step.title}</h2>
         <p className={styles.tourBody}>{step.body}</p>
       </div>

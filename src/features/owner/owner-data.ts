@@ -17,6 +17,7 @@ import type { SaveListingResult } from '@/data/owner';
 import type { ListingDraftInput } from '@/domain/rules/listing-draft';
 import {
   getOwnerBookingDetail,
+  ownerBookingExists,
   getOwnerEarnings,
   listMyListings,
   listOwnerBookings,
@@ -45,6 +46,15 @@ export async function loadOwnerBookingDetail(
   id: string,
 ): Promise<OwnerBookingDetail | null> {
   return getOwnerBookingDetail(id);
+}
+
+/**
+ * Whether the booking resolves on the owner's side. The proxy calls this
+ * before rendering so a missing booking answers a real 404 instead of a
+ * streamed 200 under cacheComponents.
+ */
+export async function ownerBookingVisible(id: string): Promise<boolean> {
+  return ownerBookingExists(id);
 }
 
 export interface ListingFormData {

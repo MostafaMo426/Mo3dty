@@ -86,6 +86,18 @@ export async function getClientBookingDetail(
   return null;
 }
 
+/**
+ * Whether the booking id resolves for this requester. The proxy asks
+ * before rendering so a missing booking can answer a real 404 — under
+ * cacheComponents a page-level notFound() only streams inside a 200
+ * shell. Scoped like the detail loader: a booking that is not yours
+ * counts as missing.
+ */
+export async function clientBookingExists(id: string): Promise<boolean> {
+  void id;
+  return false;
+}
+
 /** The cancellation terms currently in force; null until settings exist. */
 export async function getCancellationTerms(): Promise<CancellationTerms | null> {
   return null;

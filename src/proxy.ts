@@ -16,10 +16,16 @@ import type { NextRequest } from 'next/server';
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS, LOCALE_HEADER } from './lib/locale';
 import type { Locale } from './lib/i18n';
 import { listingIsPublic } from './features/market/market-data';
+import { clientBookingVisible } from './features/booking/booking-data';
+import { ownerBookingVisible } from './features/owner/owner-data';
 
-// Matches /listings/<id> and /en/listings/<id>; /ar/* redirects to the
-// unprefixed form first, so it is covered on the follow-up request.
-const LISTING_DETAIL_PATH = /^\/(?:en\/)?listings\/([^/]+)\/?$/;
+// Matches /listings/<id> and /listings/<id>/book, with or without /en.
+// /ar/* redirects to the unprefixed form first, so it is covered on the
+// follow-up request.
+const LISTING_DETAIL_PATH = /^\/(?:en\/)?listings\/([^/]+)(?:\/book)?\/?$/;
+// Booking detail and its confirmation, client and owner sides.
+const CLIENT_BOOKING_PATH = /^\/(?:en\/)?bookings\/([^/]+)(?:\/confirmation)?\/?$/;
+const OWNER_BOOKING_PATH = /^\/(?:en\/)?owner\/bookings\/([^/]+)\/?$/;
 
 // Path that matches no route, so the router serves global-not-found with
 // a real 404 status and the full localized document.
@@ -37,24 +43,37 @@ function localeHeaders(request: NextRequest, locale: Locale): Headers {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // A listing's existence is decided here, before any rendering: under
-  // cacheComponents a notFound() inside the page can only stream inside an
-  // already-committed 200 shell, so the proxy is the only place that can
-  // answer a real 404. A missing or non-public listing rewrites to an
-  // unmatched in-locale path, which renders the same localized not-found
-  // UI with a true 404 status.
+  // A detail route's existence is decided here, before any rendering:
+  // under cacheComponents a notFound() inside the page can only stream
+  // inside an already-committed 200 shell, so the proxy is the only place
+  // that can answer a real 404. A missing record rewrites to an unmatched
+  // in-locale path, which renders the same localized not-found UI with a
+  // true 404 status.
   const listingMatch = LISTING_DETAIL_PATH.exec(pathname);
-  if (listingMatch) {
+  const clientBookingMatch = listingMatch
+    ? null
+    : CLIENT_BOOKING_PATH.exec(pathname);
+  const ownerBookingMatch =
+    listingMatch || clientBookingMatch ? null : OWNER_BOOKING_PATH.exec(pathname);
+  const detailMatch = listingMatch ?? clientBookingMatch ?? ownerBookingMatch;
+  if (detailMatch) {
     // A malformed percent-encoding makes decodeURIComponent throw; an id
-    // that cannot be decoded cannot name a listing, so it takes the same
+    // that cannot be decoded cannot name a record, so it takes the same
     // not-found path as a missing one — never a 500.
     let id: string | null = null;
     try {
-      id = decodeURIComponent(listingMatch[1]);
+      id = decodeURIComponent(detailMatch[1]);
     } catch {
       id = null;
     }
-    if (id === null || !(await listingIsPublic(id))) {
+    const exists =
+      id !== null &&
+      (listingMatch
+        ? await listingIsPublic(id)
+        : clientBookingMatch
+          ? await clientBookingVisible(id)
+          : await ownerBookingVisible(id));
+    if (!exists) {
       // Same locale the request would have rendered in: /en/* is English,
       // a prefix-less path follows the remembered cookie, Arabic by default.
       const locale: Locale =

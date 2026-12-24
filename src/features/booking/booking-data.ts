@@ -17,6 +17,7 @@ import {
   getBookingQuote,
   getCancellationTerms,
   getClientBookingDetail,
+  clientBookingExists,
   getCommissionPercent,
   type BookingQuoteReply,
   type BookingQuoteRequest,
@@ -50,6 +51,15 @@ export async function loadClientBookingDetail(
   id: string,
 ): Promise<ClientBookingDetail | null> {
   return getClientBookingDetail(id);
+}
+
+/**
+ * Whether the booking resolves for this requester. The proxy calls this
+ * before rendering so a missing booking answers a real 404 instead of a
+ * streamed 200 under cacheComponents.
+ */
+export async function clientBookingVisible(id: string): Promise<boolean> {
+  return clientBookingExists(id);
 }
 
 export async function loadCancellationTerms(): Promise<CancellationTerms | null> {
