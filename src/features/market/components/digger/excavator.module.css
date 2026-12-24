@@ -101,3 +101,44 @@
     animation: none !important;
   }
 }
+
+/* Scroll mode (the landing digger): the same parts, but every transform
+   reads a --dig-* custom property the scroll driver writes — transform
+   and opacity only, no keyframe animations, one style write per scroll
+   burst. The vars inherit from the fixed host into the SVG. */
+.excavator.scrollMode .scrollTracks {
+  transform: translateX(calc(var(--dig-track, 0) * 1px));
+}
+
+.excavator.scrollMode .scrollBoom {
+  transform-box: view-box;
+  transform-origin: 352px 196px;
+  transform: rotate(calc(var(--dig-boom, 0) * 1deg));
+}
+
+.excavator.scrollMode .scrollStick {
+  transform-box: view-box;
+  transform-origin: 286px 90px;
+  transform: rotate(calc(var(--dig-stick, 0) * 1deg));
+}
+
+.excavator.scrollMode .scrollBucket {
+  transform-box: view-box;
+  transform-origin: 184px 134px;
+  transform: rotate(calc(var(--dig-bucket, 0) * 1deg));
+}
+
+.excavator.scrollMode .scrollDirt1,
+.excavator.scrollMode .scrollDirt2,
+.excavator.scrollMode .scrollDirt3 {
+  opacity: var(--dig-dust, 0);
+}
+.excavator.scrollMode .scrollDirt1 {
+  transform: translateY(calc(var(--dig-dust, 0) * 34px));
+}
+.excavator.scrollMode .scrollDirt2 {
+  transform: translateY(calc(var(--dig-dust, 0) * 27px));
+}
+.excavator.scrollMode .scrollDirt3 {
+  transform: translateY(calc(var(--dig-dust, 0) * 42px));
+}

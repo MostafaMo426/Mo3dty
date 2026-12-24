@@ -11,6 +11,7 @@ import { getLandingData } from '@/features/market/market-data';
 import { LandingScreen } from '@/features/market/screens/landing-screen';
 import { FirstVisitTour } from '@/components/first-visit-tour';
 import { FirstVisitIntro } from '@/features/market/components/intro/first-visit-intro';
+import { ScrollDigger } from '@/features/market/components/digger/scroll-digger';
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -32,6 +33,7 @@ export default async function HomePage({
         subtitle={t('tagline')}
         cta={t('landing.browseCta')}
       />
+      <ScrollDigger />
       <Suspense fallback={null}>
         <FirstVisitTour
           steps={[

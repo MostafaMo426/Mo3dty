@@ -1,16 +1,26 @@
-// Excavator: the first-visit intro's digger, drawn entirely as inline
-// SVG paths — boom, stick, bucket, cab, beacon and tracks, no image,
-// no asset file, no icon font. Every colour comes from the palette the
-// caller passes (excavator-palettes.ts) through CSS variables, so a
-// theme toggle repaints the machine with no reload. The moving parts
-// are plain <g> groups animated by excavator.module.css on a 4s loop
-// that returns to its first frame; under prefers-reduced-motion every
-// animation is switched off and the machine holds one static pose.
+// Excavator: the digger drawn entirely as inline SVG paths — boom,
+// stick, bucket, cab, beacon and tracks, no image, no asset file, no
+// icon font. Every colour comes from the palette the caller passes
+// (excavator-palettes.ts) through CSS variables, so a theme toggle
+// repaints the machine with no reload. Two drivers share the drawing:
+// mode 'loop' (the intro) runs the moving parts on a 4s CSS loop that
+// returns to its first frame; mode 'scroll' (the landing digger) reads
+// scroll-scrubbed custom properties (--dig-*) and runs no animation.
+// Under prefers-reduced-motion every animation is switched off and the
+// machine holds one static pose.
 import type { CSSProperties } from 'react';
 import type { ExcavatorPalette } from './excavator-palettes';
 import styles from './excavator.module.css';
 
-export function Excavator({ palette }: { palette: ExcavatorPalette }) {
+export function Excavator({
+  palette,
+  mode = 'loop',
+}: {
+  palette: ExcavatorPalette;
+  /** 'loop' animates on its own; 'scroll' is driven by --dig-* vars. */
+  mode?: 'loop' | 'scroll';
+}) {
+  const scroll = mode === 'scroll';
   const vars = {
     '--exc-bg': palette.bg,
     '--exc-machine': palette.machine,
@@ -29,7 +39,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
   return (
     <svg
       viewBox="0 0 480 320"
-      className={styles.excavator}
+      className={scroll ? `${styles.excavator} ${styles.scrollMode}` : styles.excavator}
       style={vars}
       role="img"
       aria-label="Excavator"
@@ -59,7 +69,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
       />
 
       {/* tracks — the only part that wobbles */}
-      <g className={styles.tracks}>
+      <g className={scroll ? styles.scrollTracks : styles.tracks}>
         <rect
           className={styles.partDark}
           x="105"
@@ -139,7 +149,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
       </g>
 
       {/* boom — sweeps 0 to -28deg about its foot at (352,196) */}
-      <g className={styles.boom}>
+      <g className={scroll ? styles.scrollBoom : styles.boom}>
         <path
           className={styles.partMachine}
           d="M352,196 C322,168 304,138 286,94 L304,80 C326,118 348,148 374,174 Z"
@@ -152,7 +162,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
         <circle className={styles.partDark} cx="352" cy="196" r="7" />
 
         {/* stick — counter-rotates against the boom about (286,90) */}
-        <g className={styles.stick}>
+        <g className={scroll ? styles.scrollStick : styles.stick}>
           <path
             className={styles.partMachine}
             d="M286,90 L176,128 L190,144 L300,106 Z"
@@ -161,7 +171,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
           <circle className={styles.partDark} cx="286" cy="90" r="6" />
 
           {/* bucket — tips 0 to 35deg at the end of each sweep */}
-          <g className={styles.bucket}>
+          <g className={scroll ? styles.scrollBucket : styles.bucket}>
             <path
               className={styles.partMachine}
               d="M184,132 L126,166 L138,182 L192,150 Z"
@@ -177,9 +187,9 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
             {/* bucket joint */}
             <circle className={styles.partDark} cx="184" cy="134" r="6" />
             {/* three dirt particles drop from the bucket lip and fade */}
-            <circle className={`${styles.partSand} ${styles.dirt1}`} cx="140" cy="172" r="4" />
-            <circle className={`${styles.partSand} ${styles.dirt2}`} cx="152" cy="176" r="3.4" />
-            <circle className={`${styles.partSand} ${styles.dirt3}`} cx="132" cy="180" r="3" />
+            <circle className={`${styles.partSand} ${scroll ? styles.scrollDirt1 : styles.dirt1}`} cx="140" cy="172" r="4" />
+            <circle className={`${styles.partSand} ${scroll ? styles.scrollDirt2 : styles.dirt2}`} cx="152" cy="176" r="3.4" />
+            <circle className={`${styles.partSand} ${scroll ? styles.scrollDirt3 : styles.dirt3}`} cx="132" cy="180" r="3" />
           </g>
         </g>
       </g>

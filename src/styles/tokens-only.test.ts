@@ -1,9 +1,9 @@
 // Regression guard for the tokens-only rule: no colour literal (hex, rgb,
 // hsl) may exist in src/ outside src/styles/tokens.css — plus one
-// sanctioned exception: the first-visit intro's excavator palettes, a
-// named config beside the drawing (task 1.19) whose whole job is to hold
-// palette colours. Test files are excluded because they contain the
-// patterns they search for.
+// sanctioned exception: the excavator palettes shared by the intro and
+// the scroll digger, a named config beside the drawing (tasks 1.19/1.20)
+// whose whole job is to hold palette colours. Test files are excluded
+// because they contain the patterns they search for.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -15,7 +15,7 @@ const PALETTE_FILE = path.join(
   'features',
   'market',
   'components',
-  'intro',
+  'digger',
   'excavator-palettes.ts',
 );
 const ALLOWED_COLOUR_FILES = new Set([TOKEN_FILE, PALETTE_FILE]);
