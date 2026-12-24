@@ -1,7 +1,8 @@
 # Mo3dty
 
 Equipment rental in Egypt: owners list their machines, clients book the
-free dates and pay online, and the site takes ten percent of every booking.
+free dates and pay online, and the site takes a commission on every
+booking — the rate is set at launch.
 
 ## Stack
 
@@ -10,7 +11,7 @@ phase) · Vitest.
 
 ## Run it
 
-Requires Node.js 22+.
+Requires Node.js 20.9+.
 
 ```bash
 npm install
@@ -46,6 +47,8 @@ variable the project uses or will use, each with its purpose; copy it to
 - `src/brand/` — brand components (mark, lockup, wordmark, scroll piece).
 - `src/proxy.ts` — locale routing: unprefixed paths render Arabic, `/en` renders English.
 - `public/brand/` — standalone brand SVG assets.
+- `assets/` — the Plex font files the brand uses.
+- `eslint-rules/` — the `layer-boundaries` rule that enforces the import direction.
 - `scripts/` — repo tooling (`brand/` wordmark generator, `sweep/` width sweep).
 - `docs/` — phase documents (sweep results, gate review lists).
 - `.agents/skills/` — vendored project skills; do not edit.
@@ -58,7 +61,7 @@ contract every task obeys is `AGENTS.md`; the brand rules are in
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end: the whole design | in progress | #1–#25 |
+| 1 | The front end: the whole design | in progress | #1–#26 |
 | 2 | The backend foundation | not started | — |
 | 3 | Accounts, roles and the four admins | not started | — |
 | 4 | Bilingual content, end to end | not started | — |
