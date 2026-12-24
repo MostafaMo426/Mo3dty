@@ -13,6 +13,12 @@ import { proxy } from './proxy';
 vi.mock('@/features/market/market-data', () => ({
   listingIsPublic: vi.fn(async (id: string) => id === 'real-1'),
 }));
+vi.mock('@/features/booking/booking-data', () => ({
+  clientBookingVisible: vi.fn(async (id: string) => id === 'booking-1'),
+}));
+vi.mock('@/features/owner/owner-data', () => ({
+  ownerBookingVisible: vi.fn(async (id: string) => id === 'booking-1'),
+}));
 
 const BASE = 'http://localhost:3000';
 
@@ -129,5 +135,45 @@ describe('listing detail existence is decided before rendering', () => {
   ])('a malformed id %s rewrites to not-found without throwing', async (path, target) => {
     const res = await proxy(req(path));
     expect(rewrite(res)).toContain(target);
+  });
+
+  it('the booking flow under a missing listing is also a real 404', async () => {
+    const res = await proxy(req('/listings/abc/book'));
+    expect(rewrite(res)).toContain('/ar/__not-found__');
+  });
+
+  it('a public listing book flow passes through', async () => {
+    const res = await proxy(req('/listings/real-1/book'));
+    expect(rewrite(res)).toContain('/ar/listings/real-1/book');
+    expect(rewrite(res)).not.toContain('__not-found__');
+  });
+});
+
+describe('booking detail existence is decided before rendering', () => {
+  it.each([
+    ['/bookings/abc', '/ar/__not-found__'],
+    ['/en/bookings/abc', '/en/__not-found__'],
+    ['/bookings/abc/confirmation', '/ar/__not-found__'],
+    ['/owner/bookings/abc', '/ar/__not-found__'],
+    ['/en/owner/bookings/abc', '/en/__not-found__'],
+  ])('a missing booking %s rewrites to not-found', async (path, target) => {
+    const res = await proxy(req(path));
+    expect(rewrite(res)).toContain(target);
+  });
+
+  it('an existing client booking passes through', async () => {
+    const res = await proxy(req('/bookings/booking-1'));
+    expect(rewrite(res)).toContain('/ar/bookings/booking-1');
+    expect(rewrite(res)).not.toContain('__not-found__');
+  });
+
+  it('an existing booking confirmation passes through', async () => {
+    const res = await proxy(req('/bookings/booking-1/confirmation'));
+    expect(rewrite(res)).toContain('/ar/bookings/booking-1/confirmation');
+  });
+
+  it('an existing owner booking passes through', async () => {
+    const res = await proxy(req('/owner/bookings/booking-1'));
+    expect(rewrite(res)).toContain('/ar/owner/bookings/booking-1');
   });
 });

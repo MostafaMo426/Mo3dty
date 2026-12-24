@@ -35,6 +35,17 @@ export async function getOwnerBookingDetail(
   return null;
 }
 
+/**
+ * Whether the booking id resolves on the owner's side. The proxy asks
+ * before rendering so a missing booking can answer a real 404 — under
+ * cacheComponents a page-level notFound() only streams inside a 200
+ * shell. Scoped like the detail loader.
+ */
+export async function ownerBookingExists(id: string): Promise<boolean> {
+  void id;
+  return false;
+}
+
 /** Money the owner has been paid out and money still pending release. */
 export async function getOwnerEarnings(): Promise<OwnerEarnings> {
   return { paidOut: egp(0), pending: egp(0) };
