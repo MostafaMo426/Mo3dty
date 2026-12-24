@@ -1,0 +1,103 @@
+/* Excavator motion: one 4s loop that returns to its first frame — the
+   boom sweeps 0 to -28deg, the stick counter-rotates, the bucket tips
+   0 to 35deg at the end of the sweep, three dirt particles drop from
+   the bucket lip and fade, and the tracks wobble 2px. All transforms
+   pivot on viewBox coordinates so the arms stay attached to the
+   machine. Under prefers-reduced-motion every animation stops and the
+   machine holds one static frame. */
+
+.excavator {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.excavator .partMachine { fill: var(--exc-machine); }
+.excavator .partDark { fill: var(--exc-dark); }
+.excavator .partGlass { fill: var(--exc-glass); }
+.excavator .partAccent { fill: var(--exc-accent); }
+.excavator .partAccent2 { fill: var(--exc-accent2); }
+.excavator .partSand { fill: var(--exc-sand); }
+.excavator .partSanddark { fill: var(--exc-sanddark); }
+.excavator .ground {
+  fill: var(--exc-ground);
+}
+.excavator .groundShade {
+  fill: var(--exc-ground);
+  opacity: 0.5;
+}
+
+/* The preview's outline: every machine part gets the palette line
+   colour at the palette's stroke opacity and width. */
+.excavator .partMachine,
+.excavator .partDark,
+.excavator .partGlass,
+.excavator .partAccent2,
+.excavator .partSanddark {
+  stroke: var(--exc-line);
+  stroke-opacity: var(--exc-line-opacity);
+  stroke-width: var(--exc-line-width);
+}
+
+.excavator .tracks {
+  animation: exc-track-wobble 2s ease-in-out infinite alternate;
+}
+
+.excavator .boom {
+  transform-box: view-box;
+  transform-origin: 352px 196px;
+  animation: exc-boom-sweep 4s ease-in-out infinite;
+}
+
+.excavator .stick {
+  transform-box: view-box;
+  transform-origin: 286px 90px;
+  animation: exc-stick-sweep 4s ease-in-out infinite;
+}
+
+.excavator .bucket {
+  transform-box: view-box;
+  transform-origin: 184px 134px;
+  animation: exc-bucket-tip 4s ease-in-out infinite;
+}
+
+.excavator .dirt1,
+.excavator .dirt2,
+.excavator .dirt3 {
+  animation: exc-dirt-fall 4s ease-in infinite;
+}
+.excavator .dirt2 { animation-delay: 0.5s; }
+.excavator .dirt3 { animation-delay: 1s; }
+
+@keyframes exc-track-wobble {
+  from { transform: translateX(0); }
+  to { transform: translateX(2px); }
+}
+
+@keyframes exc-boom-sweep {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+@keyframes exc-stick-sweep {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes exc-bucket-tip {
+  0%, 52% { transform: rotate(0deg); }
+  68% { transform: rotate(35deg); }
+  84%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes exc-dirt-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.9; }
+  70%, 100% { transform: translateY(44px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .excavator * {
+    animation: none !important;
+  }
+}

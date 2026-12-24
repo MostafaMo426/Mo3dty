@@ -1,0 +1,60 @@
+/* First-visit intro: a full-screen welcome — brand lockup, tagline,
+   the animated excavator and one primary call to action. It covers the
+   viewport on first visit only; everything is sized in tokens and the
+   layout holds from 320px up with no sideways scroll. On short
+   landscape viewports the stage compacts so the button stays reachable
+   without scrolling. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The palette's scene background once the theme resolves; the site
+     surface colour until then so nothing flashes the wrong palette. */
+  background: var(--exc-bg, var(--color-surface));
+  overflow-y: auto;
+}
+
+.intro:focus {
+  outline: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: min(30rem, calc(100% - 2 * var(--space-5)));
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.digger {
+  width: min(24rem, 100%);
+}
+
+/* 30em = 480px: the compact stage must also hold on the shortest
+   landscape phones, where the full layout overflows the viewport. */
+@media (height <= 30em) {
+  .stage {
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+
+  .subtitle {
+    font-size: var(--text-md);
+  }
+
+  .digger {
+    width: min(14rem, 100%);
+  }
+}
