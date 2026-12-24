@@ -106,3 +106,29 @@
     margin-block-end: var(--space-3);
   }
 }
+
+/* Short viewports (phone landscape, under ~448px tall): the free band
+   between header and card cannot fit the full card, so the card caps
+   its height at a share of the viewport and the step body scrolls
+   inside it — the spotlighted target always keeps a clear band. */
+@media (height < 28em) {
+  .tour {
+    display: flex;
+    flex-direction: column;
+    max-height: 45dvh;
+    padding: var(--space-3);
+    bottom: var(--space-3);
+  }
+
+  .tourLive {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tourBody {
+    overflow-y: auto;
+    min-height: 0;
+  }
+}
