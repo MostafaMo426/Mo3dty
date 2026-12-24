@@ -1,11 +1,17 @@
 # Gate review — Task 1.17 width sweep
 
-What Mostafa checks before signing off Phase 1 front end. Every row was
-verified mechanically (see `docs/sweep-1.17.md` for the machine results)
-— this list is the human pass: look, tick, note.
+What Mostafa checks before signing off Phase 1 front end. The sweep
+script (`scripts/sweep/widths.mjs`, results in `docs/sweep-1.17.md`)
+mechanically verified horizontal overflow, elements crossing the
+viewport edge, console errors, failed resources and document status at
+every route × width × locale × theme. Everything else on this list —
+skeletons, empty-state copy, focus order, reduced motion, tour
+behaviour — was checked by eye and probe, and is what this human pass
+re-checks: look, tick, note.
 
-**How to review:** open the preview deploy, or `npm run build && npm start`
-locally. Arabic lives at `/` (RTL), English at `/en`. Toggle theme with
+**How to review:** open the preview deploy
+(`https://moadty-git-devin-phase-1-task-1-17-safy2.vercel.app` — no
+sign-in required), or `npm run build && npm start` locally. Arabic lives at `/` (RTL), English at `/en`. Toggle theme with
 the header control; the choice persists. Check each screen at the widths
 in its row — the extremes matter most: **320** (smallest phone),
 **568×320 / 667×375** (phone landscape), **768/834** (tablets),
