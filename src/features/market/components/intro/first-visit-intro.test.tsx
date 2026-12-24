@@ -68,9 +68,9 @@ describe('FirstVisitIntro', () => {
     await screen.findByText('Browse equipment');
     await tick();
     const svg = document.querySelector('svg[aria-label="Excavator"]');
-    expect(svg?.getAttribute('style')).toContain('--exc-body: #E8A400');
+    expect(svg?.getAttribute('style')).toContain('--exc-machine: #FFFFFF');
     document.documentElement.setAttribute('data-theme', 'dark');
     await tick();
-    expect(svg?.getAttribute('style')).toContain('--exc-body: #FFC53D');
+    expect(svg?.getAttribute('style')).toContain('--exc-machine: #2E343C');
   });
 });

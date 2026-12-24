@@ -5,7 +5,18 @@
 import { describe, expect, it } from 'vitest';
 import { EXCAVATOR_PALETTES } from './excavator-palettes';
 
-const PARTS = ['body', 'shade', 'glass', 'track', 'wheel', 'dirt'] as const;
+const PARTS = [
+  'bg',
+  'machine',
+  'dark',
+  'glass',
+  'accent',
+  'accent2',
+  'sand',
+  'sanddark',
+  'ground',
+  'line',
+] as const;
 
 describe('excavator palettes', () => {
   it('has exactly two palettes: dark and light', () => {

@@ -1,23 +1,29 @@
 // Excavator: the first-visit intro's digger, drawn entirely as inline
-// SVG paths — boom, stick, bucket, cab and tracks, no image, no asset
-// file, no icon font. Every fill comes from the palette the caller
-// passes (excavator-palettes.ts) through CSS variables, so a theme
-// toggle repaints the machine with no reload. The moving parts are
-// plain <g> groups animated by excavator.module.css; under
-// prefers-reduced-motion every animation is switched off and the
-// machine holds one static pose.
+// SVG paths — boom, stick, bucket, cab, beacon and tracks, no image,
+// no asset file, no icon font. Every colour comes from the palette the
+// caller passes (excavator-palettes.ts) through CSS variables, so a
+// theme toggle repaints the machine with no reload. The moving parts
+// are plain <g> groups animated by excavator.module.css on a 4s loop
+// that returns to its first frame; under prefers-reduced-motion every
+// animation is switched off and the machine holds one static pose.
 import type { CSSProperties } from 'react';
 import type { ExcavatorPalette } from './excavator-palettes';
 import styles from './excavator.module.css';
 
 export function Excavator({ palette }: { palette: ExcavatorPalette }) {
   const vars = {
-    '--exc-body': palette.body,
-    '--exc-shade': palette.shade,
+    '--exc-bg': palette.bg,
+    '--exc-machine': palette.machine,
+    '--exc-dark': palette.dark,
     '--exc-glass': palette.glass,
-    '--exc-track': palette.track,
-    '--exc-wheel': palette.wheel,
-    '--exc-dirt': palette.dirt,
+    '--exc-accent': palette.accent,
+    '--exc-accent2': palette.accent2,
+    '--exc-sand': palette.sand,
+    '--exc-sanddark': palette.sanddark,
+    '--exc-ground': palette.ground,
+    '--exc-line': palette.line,
+    '--exc-line-opacity': String(palette.lineOpacity),
+    '--exc-line-width': `${palette.lineWidth}px`,
   } as CSSProperties;
 
   return (
@@ -28,19 +34,34 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
       role="img"
       aria-label="Excavator"
     >
-      {/* ground shadow — palette track colour at low opacity */}
-      <ellipse
+      {/* ground — palette ground colour under the machine */}
+      <rect
         className={styles.ground}
-        cx="240"
-        cy="304"
-        rx="160"
+        x="0"
+        y="298"
+        width="480"
+        height="22"
+      />
+      <ellipse
+        className={styles.groundShade}
+        cx="235"
+        cy="300"
+        rx="165"
         ry="7"
+      />
+      {/* packed sand the bucket works in */}
+      <ellipse
+        className={styles.partSanddark}
+        cx="130"
+        cy="299"
+        rx="46"
+        ry="6"
       />
 
       {/* tracks — the only part that wobbles */}
       <g className={styles.tracks}>
         <rect
-          className={styles.partTrack}
+          className={styles.partDark}
           x="105"
           y="256"
           width="270"
@@ -50,7 +71,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
         {[140, 185, 230, 275, 320, 360].map((x) => (
           <circle
             key={x}
-            className={styles.partWheel}
+            className={styles.partMachine}
             cx={x}
             cy="278"
             r="6"
@@ -61,11 +82,11 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
       {/* upperstructure: hull, hood, cab — sits still while the arm works */}
       <g>
         <path
-          className={styles.partBody}
+          className={styles.partMachine}
           d="M140,256 L140,206 Q140,192 158,192 L330,192 L356,214 L356,256 Z"
         />
         <rect
-          className={styles.partShade}
+          className={styles.partAccent2}
           x="238"
           y="206"
           width="8"
@@ -73,7 +94,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
           rx="2"
         />
         <rect
-          className={styles.partShade}
+          className={styles.partAccent2}
           x="254"
           y="206"
           width="8"
@@ -81,7 +102,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
           rx="2"
         />
         <rect
-          className={styles.partShade}
+          className={styles.partAccent2}
           x="270"
           y="206"
           width="8"
@@ -89,7 +110,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
           rx="2"
         />
         <rect
-          className={styles.partShade}
+          className={styles.partAccent2}
           x="330"
           y="200"
           width="26"
@@ -98,7 +119,7 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
         />
         {/* cab */}
         <path
-          className={styles.partBody}
+          className={styles.partMachine}
           d="M148,196 L148,148 Q148,140 158,140 L198,140 L214,162 L214,196 Z"
         />
         <path
@@ -106,51 +127,59 @@ export function Excavator({ palette }: { palette: ExcavatorPalette }) {
           d="M157,151 L193,151 L207,167 L207,188 L159,188 Z"
         />
         <rect
-          className={styles.partShade}
+          className={styles.partAccent2}
           x="216"
           y="168"
           width="5"
           height="16"
           rx="2"
         />
+        {/* beacon dot on the cab roof */}
+        <circle className={styles.partAccent} cx="181" cy="137" r="4.5" />
       </g>
 
       {/* boom — sweeps 0 to -28deg about its foot at (352,196) */}
       <g className={styles.boom}>
         <path
-          className={styles.partBody}
+          className={styles.partMachine}
           d="M352,196 C322,168 304,138 286,94 L304,80 C326,118 348,148 374,174 Z"
         />
         <path
-          className={styles.partShade}
+          className={styles.partAccent2}
           d="M352,196 C330,176 316,152 304,124 L314,116 C328,142 342,162 360,180 Z"
         />
+        {/* boom foot joint */}
+        <circle className={styles.partDark} cx="352" cy="196" r="7" />
 
         {/* stick — counter-rotates against the boom about (286,90) */}
         <g className={styles.stick}>
           <path
-            className={styles.partShade}
+            className={styles.partMachine}
             d="M286,90 L176,128 L190,144 L300,106 Z"
           />
+          {/* stick joint */}
+          <circle className={styles.partDark} cx="286" cy="90" r="6" />
 
           {/* bucket — tips 0 to 35deg at the end of each sweep */}
           <g className={styles.bucket}>
             <path
-              className={styles.partTrack}
+              className={styles.partMachine}
               d="M184,132 L126,166 L138,182 L192,150 Z"
             />
             <path
-              className={styles.partWheel}
+              className={styles.partDark}
               d="M126,166 L112,178 L124,184 L136,174 Z"
             />
             <path
-              className={styles.partWheel}
+              className={styles.partDark}
               d="M138,182 L128,196 L140,200 L150,188 Z"
             />
+            {/* bucket joint */}
+            <circle className={styles.partDark} cx="184" cy="134" r="6" />
             {/* three dirt particles drop from the bucket lip and fade */}
-            <circle className={`${styles.partDirt} ${styles.dirt1}`} cx="140" cy="172" r="4" />
-            <circle className={`${styles.partDirt} ${styles.dirt2}`} cx="152" cy="176" r="3.4" />
-            <circle className={`${styles.partDirt} ${styles.dirt3}`} cx="132" cy="180" r="3" />
+            <circle className={`${styles.partSand} ${styles.dirt1}`} cx="140" cy="172" r="4" />
+            <circle className={`${styles.partSand} ${styles.dirt2}`} cx="152" cy="176" r="3.4" />
+            <circle className={`${styles.partSand} ${styles.dirt3}`} cx="132" cy="180" r="3" />
           </g>
         </g>
       </g>

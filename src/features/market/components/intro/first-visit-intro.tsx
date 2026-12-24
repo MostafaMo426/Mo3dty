@@ -7,6 +7,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { BrandLockup } from '@/brand/brand-lockup';
 import { Button } from '@/components/button';
 import { APP_NAME } from '@/lib/app-name';
@@ -101,11 +102,17 @@ export function FirstVisitIntro({ wordmark, subtitle, cta }: FirstVisitIntroProp
 
   if (!open) return null;
   const palette = paletteName ? EXCAVATOR_PALETTES[paletteName] : null;
+  // The scene background comes from the same palette as the digger, so
+  // the whole intro repaints with the theme.
+  const introVars = palette
+    ? ({ '--exc-bg': palette.bg } as CSSProperties)
+    : undefined;
 
   return (
     <div
       ref={introRef}
       className={styles.intro}
+      style={introVars}
       role="dialog"
       aria-modal="true"
       aria-label={APP_NAME}

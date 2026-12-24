@@ -12,7 +12,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
+  /* The palette's scene background once the theme resolves; the site
+     surface colour until then so nothing flashes the wrong palette. */
+  background: var(--exc-bg, var(--color-surface));
   overflow-y: auto;
 }
 
