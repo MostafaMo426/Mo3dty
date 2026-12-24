@@ -1,0 +1,87 @@
+/* Excavator motion: one 2.4s loop — the boom sweeps 0 to -28deg, the
+   stick counter-rotates, the bucket tips 0 to 35deg at the end of the
+   sweep, three dirt particles drop from the bucket lip and fade, and
+   the tracks wobble 2px. All transforms pivot on viewBox coordinates
+   so the arms stay attached to the machine. Under
+   prefers-reduced-motion every animation stops and the machine holds
+   one static frame. */
+
+.excavator {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.excavator .partBody { fill: var(--exc-body); }
+.excavator .partShade { fill: var(--exc-shade); }
+.excavator .partGlass { fill: var(--exc-glass); }
+.excavator .partTrack { fill: var(--exc-track); }
+.excavator .partWheel { fill: var(--exc-wheel); }
+.excavator .partDirt { fill: var(--exc-dirt); }
+.excavator .ground {
+  fill: var(--exc-track);
+  opacity: 0.16;
+}
+
+.excavator .tracks {
+  animation: exc-track-wobble 1.2s ease-in-out infinite alternate;
+}
+
+.excavator .boom {
+  transform-box: view-box;
+  transform-origin: 352px 196px;
+  animation: exc-boom-sweep 2.4s ease-in-out infinite;
+}
+
+.excavator .stick {
+  transform-box: view-box;
+  transform-origin: 286px 90px;
+  animation: exc-stick-sweep 2.4s ease-in-out infinite;
+}
+
+.excavator .bucket {
+  transform-box: view-box;
+  transform-origin: 184px 134px;
+  animation: exc-bucket-tip 2.4s ease-in-out infinite;
+}
+
+.excavator .dirt1,
+.excavator .dirt2,
+.excavator .dirt3 {
+  animation: exc-dirt-fall 2.4s ease-in infinite;
+}
+.excavator .dirt2 { animation-delay: 0.3s; }
+.excavator .dirt3 { animation-delay: 0.6s; }
+
+@keyframes exc-track-wobble {
+  from { transform: translateX(0); }
+  to { transform: translateX(2px); }
+}
+
+@keyframes exc-boom-sweep {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+@keyframes exc-stick-sweep {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes exc-bucket-tip {
+  0%, 52% { transform: rotate(0deg); }
+  68% { transform: rotate(35deg); }
+  84%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes exc-dirt-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.9; }
+  70%, 100% { transform: translateY(44px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .excavator * {
+    animation: none !important;
+  }
+}

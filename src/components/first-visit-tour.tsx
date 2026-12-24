@@ -1,8 +1,8 @@
 // FirstVisitTour: the guided first-visit explainer over the landing
-// page — four or five steps on the real sections, skippable, and it
-// never opens on its own once finished. The help link reopens it via
-// ?tour=first; finishing or skipping writes the done flag to
-// localStorage so it stays silent afterwards.
+// page — skippable, and it never opens on its own once finished. It no
+// longer auto-runs: the full-screen FirstVisitIntro is what a new
+// visitor meets first, and this tour stays reachable through the help
+// link's ?tour=first replay, which writes nothing until Skip or Done.
 'use client';
 
 import { useEffect } from 'react';
@@ -32,7 +32,6 @@ export function FirstVisitTour({ steps, labels }: FirstVisitTourProps) {
       steps={steps}
       labels={labels}
       storageKey={STORAGE_KEY}
-      auto
       defaultOpen={replay}
     />
   );

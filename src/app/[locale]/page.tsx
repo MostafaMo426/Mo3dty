@@ -10,6 +10,7 @@ import type { MessageKey } from '@/lib/i18n';
 import { getLandingData } from '@/features/market/market-data';
 import { LandingScreen } from '@/features/market/screens/landing-screen';
 import { FirstVisitTour } from '@/components/first-visit-tour';
+import { FirstVisitIntro } from '@/features/market/components/intro/first-visit-intro';
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -26,6 +27,11 @@ export default async function HomePage({
   return (
     <>
       <LandingScreen locale={loc} featured={featured} types={types} owners={owners} />
+      <FirstVisitIntro
+        wordmark={loc === 'ar' ? 'ar' : 'latin'}
+        subtitle={t('tagline')}
+        cta={t('landing.browseCta')}
+      />
       <Suspense fallback={null}>
         <FirstVisitTour
           steps={[
