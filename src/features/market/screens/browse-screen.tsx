@@ -10,6 +10,7 @@ import { translate } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
 import { EmptyState } from '@/components/feedback';
+import { HelpButton } from '@/components/help-button';
 import { ListingCard } from '../listing-card';
 import { BrowseControls } from '../browse-controls';
 import styles from '../market.module.css';
@@ -28,7 +29,10 @@ export function BrowseScreen({ locale, query, results, types }: BrowseScreenProp
 
   return (
     <>
-      <h1 className={styles.sectionTitle}>{t('browse.title')}</h1>
+      <div className={styles.sectionHead}>
+        <h1 className={styles.sectionTitle}>{t('browse.title')}</h1>
+        <HelpButton role="client" label={t('help.renter')} />
+      </div>
       <BrowseControls
         locale={locale}
         typeSlug={query.typeSlug}

@@ -114,6 +114,20 @@
   margin: 0 0 var(--space-4);
 }
 
+/* Title plus the surface's Help control: wraps so the button drops to
+   its own line at 320px instead of clipping the header. */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionHead .sectionTitle {
+  margin: 0;
+}
+
 .catGrid {
   display: grid;
   gap: var(--space-4);

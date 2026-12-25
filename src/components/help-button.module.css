@@ -1,0 +1,9 @@
+/* HelpButton: sits at the end of the surface's header row. Under RTL
+   it is ordered first so it still lands on the right side of the row —
+   the same physical corner it occupies in LTR — while the DOM order
+   (title, then help) stays unchanged for screen readers. `order` only
+   affects flex and grid siblings; elsewhere it is inert. */
+
+.button:dir(rtl) {
+  order: -1;
+}

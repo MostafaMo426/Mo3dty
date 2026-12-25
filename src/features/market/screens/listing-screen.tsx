@@ -15,6 +15,7 @@ import {
 } from '@/lib/locale-format';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
+import { HelpButton } from '@/components/help-button';
 import { Table } from '@/components/table';
 import { ListingGallery } from '../listing-gallery';
 import { AvailabilityCalendar } from '../availability-calendar';
@@ -52,7 +53,10 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
       <p className={styles.cardMeta}>
         {typeName} · {listing.city}
       </p>
-      <h1 className={styles.heroTitle}>{listing.title}</h1>
+      <div className={styles.sectionHead}>
+        <h1 className={styles.heroTitle}>{listing.title}</h1>
+        <HelpButton role="client" label={t('help.renter')} />
+      </div>
 
       <div className={styles.detailGrid}>
         <div className={styles.mainCol}>

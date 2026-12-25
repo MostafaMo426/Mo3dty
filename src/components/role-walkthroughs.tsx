@@ -7,11 +7,12 @@
 // menu (?tour=<role> links) or a 'mo3dty:role-tour' window event.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Walkthrough, type TourStep, type WalkthroughLabels } from './walkthrough';
+import { ROLE_TOUR_EVENT, type TourRole } from './role-tour-event';
 
-export type TourRole = 'client' | 'owner' | 'admin';
+export type { TourRole } from './role-tour-event';
 
 export interface RoleWalkthroughsProps {
   client: TourStep[];
@@ -20,7 +21,6 @@ export interface RoleWalkthroughsProps {
   labels: WalkthroughLabels;
 }
 
-const REPLAY_EVENT = 'mo3dty:role-tour';
 const ROLES: TourRole[] = ['client', 'owner', 'admin'];
 
 // The tour only auto-opens on the surface that owns its step targets:
@@ -40,15 +40,6 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
   const pathname = usePathname();
   const params = useSearchParams();
   const [eventRole, setEventRole] = useState<TourRole | null>(null);
-
-  useEffect(() => {
-    const onReplay = (event: Event) => {
-      const role = (event as CustomEvent<{ role?: string }>).detail?.role;
-      if (ROLES.includes(role as TourRole)) setEventRole(role as TourRole);
-    };
-    window.addEventListener(REPLAY_EVENT, onReplay);
-    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
-  }, []);
 
   // ?tour=<role> replays that role's walkthrough from anywhere; strip it
   // once read so a refresh does not reopen the tour. The param is latched
@@ -81,6 +72,27 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
   const role: TourRole = forced ?? pathRole ?? 'client';
   const steps = role === 'owner' ? owner : role === 'admin' ? admin : client;
 
+  // The mounted Walkthrough reopens itself on ROLE_TOUR_EVENT at step
+  // one on every dispatch, so a replay for the role already on screen
+  // needs nothing from the host. Latching it into `forced` anyway would
+  // pin the replay state forever: a second Help press would go dead and
+  // the forced role would leak onto surfaces that own another guide.
+  // Only a replay for a different role makes the host switch steps.
+  const roleRef = useRef(role);
+  useEffect(() => {
+    roleRef.current = role;
+  }, [role]);
+  useEffect(() => {
+    const onReplay = (event: Event) => {
+      const next = (event as CustomEvent<{ role?: string }>).detail?.role;
+      if (ROLES.includes(next as TourRole) && next !== roleRef.current) {
+        setEventRole(next as TourRole);
+      }
+    };
+    window.addEventListener(ROLE_TOUR_EVENT, onReplay);
+    return () => window.removeEventListener(ROLE_TOUR_EVENT, onReplay);
+  }, []);
+
   return (
     <Walkthrough
       key={`${role}:${forced ? 'replay' : 'auto'}`}
@@ -89,7 +101,7 @@ export function RoleWalkthroughs({ client, owner, admin, labels }: RoleWalkthrou
       storageKey={`mo3dty.tour.${role}`}
       auto={forced === null && pathRole !== null}
       defaultOpen={forced !== null}
-      replayEvent={REPLAY_EVENT}
+      replayEvent={ROLE_TOUR_EVENT}
     />
   );
 }
