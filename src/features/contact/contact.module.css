@@ -38,11 +38,60 @@
 }
 
 .methodValue {
+  color: var(--color-text);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.methodAction {
-  align-self: flex-start;
+/* The email fallback inside the form notices gets the same token
+   colour and underline offset — no browser-default link blue. */
+.notice a {
+  color: var(--color-text);
+  text-underline-offset: 3px;
+}
+
+/* WhatsApp is the main way to reach the site: the same large primary
+   treatment as the home page call to action, with real space around
+   it so it reads as the prominent action, not a footnote link. */
+.whatsapp {
+  margin-block: var(--space-4);
+}
+
+.whatsappButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-yellow);
+  color: var(--color-on-yellow);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.whatsappButton:hover {
+  background: var(--color-yellow-hover);
+}
+
+.whatsappGlyph {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  flex: none;
+}
+
+/* The glyph mirrors with the reading direction: before the label in
+   LTR (DOM order), after it in RTL. */
+.whatsappButton:dir(rtl) .whatsappGlyph {
+  order: 1;
+}
+
+@media (width < 48em) {
+  .whatsappButton {
+    inline-size: 100%;
+  }
 }
 
 .formSection {
