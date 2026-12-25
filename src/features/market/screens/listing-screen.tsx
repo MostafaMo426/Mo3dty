@@ -55,7 +55,7 @@ export function ListingScreen({ locale, listing }: ListingScreenProps) {
       </p>
       <div className={styles.sectionHead}>
         <h1 className={styles.heroTitle}>{listing.title}</h1>
-        <HelpButton role="client" label={t('help.renter')} />
+        <HelpButton tour="client" label={t('help.renter')} />
       </div>
 
       <div className={styles.detailGrid}>

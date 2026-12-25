@@ -11,6 +11,7 @@ import type { Locale } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
 import { Badge } from '@/components/badge';
 import { EmptyState } from '@/components/feedback';
+import { HelpButton } from '@/components/help-button';
 import { ListingCard } from '../listing-card';
 import styles from '../market.module.css';
 
@@ -30,7 +31,10 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
   return (
     <>
       <section className={styles.hero}>
-        <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
+        <div className={styles.sectionHead}>
+          <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
+          <HelpButton tour="first" label={t('help.firstVisit')} />
+        </div>
         <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
         <ul className={styles.explainer}>
           <li>{t('landing.explainerWhat')}</li>

@@ -31,7 +31,7 @@ export function DashboardScreen({
     <div className={styles.page}>
       <div className={styles.sectionHead}>
         <h1 className={styles.sectionTitle}>{t('owner.dashboard.title')}</h1>
-        <HelpButton role="owner" label={t('help.owner')} />
+        <HelpButton tour="owner" label={t('help.owner')} />
       </div>
 
       <section className={styles.section} data-tour="earnings" aria-labelledby="owner-earnings">

@@ -36,7 +36,7 @@ export function AdminDashboardScreen({
           <h1 id="admin-overview" className={styles.sectionTitle}>
             {t('admin.overview.title')}
           </h1>
-          <HelpButton role="admin" label={t('help.admin')} />
+          <HelpButton tour="admin" label={t('help.admin')} />
         </div>
         <p className={styles.recordMeta}>{t('admin.overview.subtitle')}</p>
         <p>

@@ -31,7 +31,7 @@ export function BrowseScreen({ locale, query, results, types }: BrowseScreenProp
     <>
       <div className={styles.sectionHead}>
         <h1 className={styles.sectionTitle}>{t('browse.title')}</h1>
-        <HelpButton role="client" label={t('help.renter')} />
+        <HelpButton tour="client" label={t('help.renter')} />
       </div>
       <BrowseControls
         locale={locale}
