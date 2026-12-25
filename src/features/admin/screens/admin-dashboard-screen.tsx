@@ -6,6 +6,7 @@ import { translate } from '@/lib/i18n';
 import type { Locale, MessageKey } from '@/lib/i18n';
 import { pathForLocale } from '@/lib/locale';
 import type { AdminOverview } from '../admin-data';
+import { HelpButton } from '@/components/help-button';
 import { SectionNav } from '../components/section-nav';
 import styles from '../admin.module.css';
 
@@ -31,9 +32,12 @@ export function AdminDashboardScreen({
     <div className={styles.page}>
       <SectionNav locale={locale} current="overview" />
       <section className={styles.section} aria-labelledby="admin-overview">
-        <h1 id="admin-overview" className={styles.sectionTitle}>
-          {t('admin.overview.title')}
-        </h1>
+        <div className={styles.sectionHead}>
+          <h1 id="admin-overview" className={styles.sectionTitle}>
+            {t('admin.overview.title')}
+          </h1>
+          <HelpButton role="admin" label={t('help.admin')} />
+        </div>
         <p className={styles.recordMeta}>{t('admin.overview.subtitle')}</p>
         <p>
           <Link className={`${styles.tourLink} lift-hover`} href={`${base}?tour=admin`}>

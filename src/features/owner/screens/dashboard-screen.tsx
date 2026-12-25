@@ -8,6 +8,7 @@ import { pathForLocale } from '@/lib/locale';
 import { formatPriceMinor } from '@/lib/locale-format';
 import { Card } from '@/components/card';
 import { EmptyState } from '@/components/feedback';
+import { HelpButton } from '@/components/help-button';
 import { StatusBadge } from '@/components/status-badge';
 import type { OwnerDashboardData } from '../owner-data';
 import styles from '../owner.module.css';
@@ -28,7 +29,10 @@ export function DashboardScreen({
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.sectionTitle}>{t('owner.dashboard.title')}</h1>
+      <div className={styles.sectionHead}>
+        <h1 className={styles.sectionTitle}>{t('owner.dashboard.title')}</h1>
+        <HelpButton role="owner" label={t('help.owner')} />
+      </div>
 
       <section className={styles.section} data-tour="earnings" aria-labelledby="owner-earnings">
         <h2 id="owner-earnings" className={styles.sectionTitle}>
