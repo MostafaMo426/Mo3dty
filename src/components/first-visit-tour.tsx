@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { FIRST_VISIT_TOUR_EVENT } from './role-tour-event';
 import { Walkthrough, type TourStep, type WalkthroughLabels } from './walkthrough';
 
 const STORAGE_KEY = 'mo3dty.tour.first-visit';
@@ -53,6 +54,7 @@ export function FirstVisitTour({ steps, labels }: FirstVisitTourProps) {
       labels={labels}
       storageKey={STORAGE_KEY}
       defaultOpen={replay}
+      replayEvent={FIRST_VISIT_TOUR_EVENT}
     />
   );
 }

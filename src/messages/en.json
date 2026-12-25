@@ -580,6 +580,7 @@
   "help.renter": "Help: renter guide",
   "help.owner": "Help: owner guide",
   "help.admin": "Help: admin guide",
+  "help.firstVisit": "Help: first-visit guide",
   "ownerStrip.empty": "No owners have joined yet — be one of the first.",
   "landing.explainerWhat": "A marketplace for renting heavy equipment by the day.",
   "landing.explainerOwners": "Owners list their machines and set their own daily prices.",
