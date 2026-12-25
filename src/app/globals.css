@@ -126,6 +126,16 @@ body {
   font-size: var(--text-sm);
 }
 
+.site-footer__link {
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer__link:hover {
+  color: var(--color-text);
+}
+
 .site-footer__rights {
   opacity: 0.75;
 }

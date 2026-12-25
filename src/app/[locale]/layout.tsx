@@ -5,6 +5,7 @@
 // accent, the nav, the language and theme switches and the account
 // menu; children render inside the shared page container.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -14,7 +15,7 @@ import "../globals.css";
 import { APP_NAME } from "@/lib/app-name";
 import { translate } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n";
-import { isLocale, LOCALES } from "@/lib/locale";
+import { isLocale, LOCALES, pathForLocale } from "@/lib/locale";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot-script";
 import { BrandMark } from "@/brand/brand-mark";
 import { ThemeSync } from "@/components/theme-sync";
@@ -143,6 +144,9 @@ export default async function RootLayout({
         <footer className="site-footer">
           <BrandMark size={18} />
           <span>{APP_NAME}</span>
+          <Link className="site-footer__link" href={pathForLocale("/contact", locale)}>
+            {t("nav.contact")}
+          </Link>
           <span className="site-footer__rights">{t("footer.rights")}</span>
         </footer>
         <Analytics />

@@ -1,0 +1,88 @@
+/* Contact page: intro line, direct channels and the message form.
+   All colours, spacing, radii and type sizes come from tokens.css;
+   the layout collapses to one column so nothing scrolls sideways. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  max-width: 46rem;
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  margin: 0;
+}
+
+.intro {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.method {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.methodLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.methodValue {
+  font-weight: 600;
+}
+
+.methodAction {
+  align-self: flex-start;
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formTitle {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-hairline);
+  background: var(--color-surface);
+}
+
+.noticeError {
+  border-color: var(--color-danger);
+}
+
+.noticeSuccess {
+  border-color: var(--color-success);
+}
+
+/* Honeypot: present for bots, invisible and unreachable for people. */
+.honeypot {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
