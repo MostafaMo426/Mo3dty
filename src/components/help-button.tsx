@@ -15,7 +15,6 @@
 
 import { Button } from './button';
 import { ROLE_TOUR_EVENT, type TourRole } from './role-tour-event';
-import styles from './help-button.module.css';
 
 export interface HelpButtonProps {
   /** The walkthrough this surface owns — must match autoRoleForPath. */
@@ -28,7 +27,6 @@ export function HelpButton({ role, label }: HelpButtonProps) {
   return (
     <Button
       variant="secondary"
-      className={styles.button}
       onClick={() =>
         window.dispatchEvent(
           new CustomEvent(ROLE_TOUR_EVENT, { detail: { role } }),

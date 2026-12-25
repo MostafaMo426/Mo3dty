@@ -69,6 +69,8 @@ describe('Walkthrough', () => {
     expect(screen.queryByText('Step one')).toBeNull();
     expect(window.localStorage.getItem('test.tour')).toBeNull();
     fireEvent(window, new Event('test:replay'));
+    // No targeted step exists on the page, so the replay falls back to
+    // step one — it still opens either way.
     expect(await screen.findByText('Step one')).toBeTruthy();
   });
 

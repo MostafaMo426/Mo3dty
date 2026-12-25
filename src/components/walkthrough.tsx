@@ -68,13 +68,28 @@ export function Walkthrough({
 
   const firstTarget = steps[0]?.target ?? null;
 
+  // The step a replay should land on: the first targeted step whose
+  // [data-tour] element exists on the current page, so Help on a
+  // listing detail skips the browse-grid step and lands on the booking
+  // step. Steps without a target are never landing candidates — they
+  // stay reachable through Next. When no targeted step exists the tour
+  // still opens at step one, so a replay works either way.
+  const firstPresentStep = useCallback(() => {
+    const index = steps.findIndex(
+      (step) =>
+        step.target !== undefined &&
+        document.querySelector(`[data-tour="${step.target}"]`) !== null,
+    );
+    return index === -1 ? 0 : index;
+  }, [steps]);
+
   // Open decisions run after mount inside requestAnimationFrame so the
   // first paint is never blocked and the lint rule against synchronous
   // setState in effects stays happy.
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       if (defaultOpen) {
-        setIndex(0);
+        setIndex(firstPresentStep());
         setOpen(true);
         return;
       }
@@ -96,17 +111,17 @@ export function Walkthrough({
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, [auto, defaultOpen, storageKey, firstTarget]);
+  }, [auto, defaultOpen, storageKey, firstTarget, firstPresentStep]);
 
   useEffect(() => {
     if (!replayEvent) return;
     const onReplay = () => {
-      setIndex(0);
+      setIndex(firstPresentStep());
       setOpen(true);
     };
     window.addEventListener(replayEvent, onReplay);
     return () => window.removeEventListener(replayEvent, onReplay);
-  }, [replayEvent]);
+  }, [replayEvent, firstPresentStep]);
 
   const target = open ? steps[index]?.target : undefined;
   useEffect(() => {
