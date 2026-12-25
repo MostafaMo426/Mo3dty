@@ -11,11 +11,11 @@ import type { CSSProperties } from 'react';
 import { BrandLockup } from '@/brand/brand-lockup';
 import { Button } from '@/components/button';
 import { APP_NAME } from '@/lib/app-name';
-import { Excavator } from './excavator';
+import { Excavator } from '../digger/excavator';
 import {
   EXCAVATOR_PALETTES,
   type ExcavatorPaletteName,
-} from './excavator-palettes';
+} from '../digger/excavator-palettes';
 import styles from './first-visit-intro.module.css';
 
 const SEEN_KEY = 'mo3dty.intro.seen';

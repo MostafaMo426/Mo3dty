@@ -29,7 +29,7 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
 
   return (
     <>
-      <section className={`${styles.hero} scroll-piece`}>
+      <section className={styles.hero}>
         <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
         <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
         <ul className={styles.explainer}>

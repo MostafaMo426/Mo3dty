@@ -1,0 +1,34 @@
+/* Scroll digger: a fixed, pointer-transparent excavator that lives in
+   the page margin beside the content column. It never participates in
+   layout — position fixed plus transform only — and it is hidden by
+   default until the scroll driver measures a gutter wide enough to
+   hold it, so it can never sit on a line of text. Under 768px there
+   is no margin to spare and it steps aside entirely. */
+
+.digger {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  width: 9rem;
+  z-index: 30;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+  /* Scale anchor: the top edge stays at the translateY the pose maths
+     computed, so the digger still lands its bottom on the footer. */
+  transform-origin: 50% 0;
+}
+
+.digger svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* No margin exists below the laptop breakpoint: the page shell spans
+   the full width, so the digger gets out of the way. */
+@media (width < 48em) {
+  .digger {
+    display: none;
+  }
+}
