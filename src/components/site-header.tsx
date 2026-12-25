@@ -51,6 +51,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               { href: `${prefix}/listings`, label: t("nav.browse") },
               { href: `${prefix}/owner`, label: t("nav.dashboard") },
               { href: `${prefix}/admin`, label: t("nav.admin") },
+              { href: `${prefix}/contact`, label: t("nav.contact") },
             ]}
             sheetExtra={
               <div className="sheet-preferences">

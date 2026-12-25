@@ -81,6 +81,12 @@ export default async function GlobalNotFound() {
         <footer className="site-footer">
           <BrandMark size={18} />
           <span>{APP_NAME}</span>
+          <Link
+            className="site-footer__link"
+            href={locale === "en" ? "/en/contact" : "/contact"}
+          >
+            {t("nav.contact")}
+          </Link>
           <span className="site-footer__rights">{t("footer.rights")}</span>
         </footer>
         <Analytics />
