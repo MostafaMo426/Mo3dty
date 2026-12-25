@@ -5,8 +5,9 @@
 // footer, driven by scroll position only: one rAF per scroll/resize
 // burst writes a translateY transform and --dig-* custom properties —
 // transform and opacity only, never layout, never a permanent loop.
-// It steps aside under 768px (CSS) and whenever the gutter beside the
-// text column is too narrow to hold it (measured, not assumed), and
+// It steps aside under 768px (CSS); at every wider viewport a measured
+// gutter check against .page-shell scales it down to fit the margin
+// beside the text column rather than letting it overlap the copy, and
 // prefers-reduced-motion freezes the dig while the travel continues.
 'use client';
 
@@ -19,10 +20,10 @@ import {
 import { diggerPose } from './scroll-digger-pose';
 import styles from './scroll-digger.module.css';
 
-/** Rendered width of the digger; the pose maths and the fit check share it. */
-const DIGGER_WIDTH = 144;
-/** Breathing room kept between the digger and the text column. */
-const GUTTER_GAP = 16;
+/** Fallback width only — the real rendered width is measured at runtime. */
+const DIGGER_WIDTH_FALLBACK = 144;
+/** Total breathing room kept between the digger and the text column. */
+const GUTTER_INSET = 4;
 
 export function ScrollDigger() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -60,6 +61,40 @@ export function ScrollDigger() {
       raf = 0;
       const doc = document.documentElement;
       const footer = document.querySelector<HTMLElement>('.site-footer');
+      const shell = document.querySelector<HTMLElement>('.page-shell');
+      if (!shell) {
+        host.style.visibility = 'hidden';
+        return;
+      }
+
+      // Fit check: the gutter is the space between the viewport edge
+      // and the page-shell text column (its padding is empty margin).
+      // The digger's real rendered width is measured — the root font
+      // size grows at the wide breakpoints, so a rem-based CSS width is
+      // not a constant. When the gutter cannot hold it, the digger
+      // scales down (transform only, aspect kept by the SVG) instead of
+      // stepping aside; it is hidden only under 768px, which the CSS
+      // media query already guarantees.
+      const rect = shell.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(shell).paddingLeft) || 0;
+      const gutter = Math.min(
+        rect.left + pad,
+        window.innerWidth - (rect.right - pad),
+      );
+      const naturalW = host.offsetWidth || DIGGER_WIDTH_FALLBACK;
+      const scale = Math.min(
+        1,
+        Math.max(0.02, (gutter - GUTTER_INSET) / naturalW),
+      );
+      host.style.visibility = 'visible';
+      // Centre the digger inside the gutter on the inline-start side;
+      // inset-inline-start maps to the correct side in RTL automatically.
+      // The value may be negative: when the gutter is narrower than the
+      // digger's layout box, the layout box hangs off the viewport edge
+      // and the scale transform keeps the *visual* centre on the gutter
+      // centre — that is what keeps the shrunken digger off the copy.
+      host.style.insetInlineStart = `${(gutter - naturalW) / 2}px`;
+
       const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
       const pose = diggerPose({
         scrollY: window.scrollY,
@@ -68,35 +103,15 @@ export function ScrollDigger() {
         footerDocTop: footer
           ? footer.getBoundingClientRect().top + window.scrollY
           : doc.scrollHeight,
-        diggerHeight: host.offsetHeight || 96,
+        diggerHeight: (host.offsetHeight || 96) * scale,
         reducedMotion: reducedQuery.matches,
       });
-      host.style.transform = `translateY(${pose.y}px)`;
+      host.style.transform = `translateY(${pose.y}px) scale(${scale})`;
       host.style.setProperty('--dig-boom', String(pose.boom));
       host.style.setProperty('--dig-stick', String(pose.stick));
       host.style.setProperty('--dig-bucket', String(pose.bucket));
       host.style.setProperty('--dig-dust', String(pose.dust));
       host.style.setProperty('--dig-track', String(pose.track));
-
-      // Fit check: the gutter is the space between the viewport edge
-      // and the page-shell text column (its padding is empty margin).
-      const shell = document.querySelector<HTMLElement>('.page-shell');
-      if (!shell) {
-        host.style.visibility = 'hidden';
-        host.style.insetInlineStart = '0px';
-        return;
-      }
-      const rect = shell.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(shell).paddingLeft) || 0;
-      const gutter = Math.min(
-        rect.left + pad,
-        window.innerWidth - (rect.right - pad),
-      );
-      const fits = gutter >= DIGGER_WIDTH + GUTTER_GAP;
-      host.style.visibility = fits ? 'visible' : 'hidden';
-      // Centre the digger inside the gutter on the inline-start side;
-      // inset-inline-start maps to the correct side in RTL automatically.
-      host.style.insetInlineStart = `${Math.max(0, (gutter - DIGGER_WIDTH) / 2)}px`;
     };
 
     const schedule = () => {

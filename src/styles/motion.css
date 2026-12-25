@@ -6,13 +6,12 @@
    one easing — nothing resizes, so there is never layout shift under
    the pointer. Elements opt in with the .lift-hover class.
 
-   Scroll pieces — .scroll-piece (content drifts up and fades as it
-   leaves the viewport) and .scroll-photo (a photo drifts slowly against
-   the scroll, a parallax tied to the equipment itself). transform and
+   Scroll pieces — .scroll-photo (a photo drifts slowly against the
+   scroll, a parallax tied to the equipment itself). transform and
    opacity only, driven by scroll-timeline where the browser has it;
    without support the element simply stays put and the page is
-   complete. Both are disabled under prefers-reduced-motion so the
-   pages stay fully visible and static. */
+   complete. It is disabled under prefers-reduced-motion so the pages
+   stay fully visible and static. */
 
 .lift-hover {
   transition:
@@ -51,17 +50,6 @@
 
 /* ---- Scroll-driven pieces ---- */
 
-@keyframes scroll-piece-out {
-  from {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(0, -2rem, 0);
-    opacity: 0.35;
-  }
-}
-
 @keyframes scroll-photo-drift {
   from {
     transform: translate3d(0, -1.5%, 0) scale(1.06);
@@ -73,14 +61,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .scroll-piece {
-      animation: scroll-piece-out linear both;
-      animation-timeline: view();
-      /* Only while leaving: progress is 0 while fully in view, so the
-         hero is never faded before the first scroll. */
-      animation-range: exit 0% exit 100%;
-    }
-
     .scroll-photo {
       animation: scroll-photo-drift linear both;
       animation-timeline: view();
