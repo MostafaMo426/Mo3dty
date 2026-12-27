@@ -7,7 +7,10 @@
 // returns to its first frame; mode 'scroll' (the landing digger) reads
 // scroll-scrubbed custom properties (--dig-*) and runs no animation.
 // Under prefers-reduced-motion every animation is switched off and the
-// machine holds one static pose.
+// machine holds one static pose. The viewBox is deliberately taller
+// than the drawing (480x368, a 1.30:1 frame like the approved mockup's
+// 120x92) so the machine renders at the mockup's proportions; the
+// artwork itself is unchanged and the extra room sits below it.
 import type { CSSProperties } from 'react';
 import type { ExcavatorPalette } from './excavator-palettes';
 import styles from './excavator.module.css';
@@ -38,7 +41,7 @@ export function Excavator({
 
   return (
     <svg
-      viewBox="0 0 480 320"
+      viewBox="0 0 480 368"
       className={scroll ? `${styles.excavator} ${styles.scrollMode}` : styles.excavator}
       style={vars}
       role="img"

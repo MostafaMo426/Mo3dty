@@ -28,9 +28,10 @@ const allowedEm = new Set(breakpointsPx.map((px) => px / 16));
 const MEDIA_WIDTH = /@media[^{]*\((?:min-|max-)?width\s*[:<>=]+\s*([\d.]+)(px|em)/g;
 
 describe('breakpoint tokens', () => {
-  it('defines all twelve canonical breakpoints', () => {
+  it('defines all thirteen canonical breakpoints', () => {
     expect(breakpointsPx.sort((a, b) => a - b)).toEqual([
-      320, 360, 390, 430, 768, 834, 1024, 1280, 1440, 1920, 2560, 3840,
+      320, 360, 390, 430, 768, 834, 1024, 1216, 1280, 1440, 1920, 2560,
+      3840,
     ]);
   });
 

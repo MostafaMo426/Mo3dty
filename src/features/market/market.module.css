@@ -8,6 +8,25 @@
   gap: var(--space-5);
   padding-block: var(--space-7) var(--space-6);
   max-width: 46rem;
+  /* Containing block for the in-content digger below 1216px. */
+  position: relative;
+}
+
+/* The hero copy sits above the digger (z-index 1) and, in the
+   in-content mode below 76em, keeps a clear inline-start lane so no
+   line of text ever sits under the machine. */
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  position: relative;
+  z-index: 1;
+}
+
+@media (width < 76em) {
+  .heroCopy {
+    padding-inline-start: calc(clamp(88px, 29%, 120px) + var(--space-5));
+  }
 }
 
 .heroTitle {
