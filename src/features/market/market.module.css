@@ -81,9 +81,13 @@
 }
 
 /* Below 1216px the hero digger overlaps this card's top edge; the
-   extra start padding keeps the card's own text clear of it. */
+   extra start padding keeps the card's own text clear of it, and the
+   block-start margin leaves room for the digger's scroll-driven travel
+   (up to ~56px past its resting half-overlap) so it never reaches the
+   text even at full travel. */
 @media (width < 76em) {
   .ownerStrip {
+    margin-block-start: var(--space-8);
     padding-block-start: calc(var(--space-5) + var(--space-6));
   }
 }

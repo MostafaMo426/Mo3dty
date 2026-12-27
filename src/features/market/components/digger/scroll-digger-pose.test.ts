@@ -3,7 +3,7 @@
 // footer at full scroll; the dig cycle repeats every 240px and freezes
 // entirely under reduced motion while the travel continues.
 import { describe, expect, it } from 'vitest';
-import { diggerPose } from './scroll-digger-pose';
+import { diggerPose, heroDiggerPose } from './scroll-digger-pose';
 
 const BASE = {
   maxScroll: 3000,
@@ -68,5 +68,54 @@ describe('diggerPose', () => {
     expect(pose.dust).toBe(0);
     expect(pose.track).toBe(0);
     expect(pose.y).toBeGreaterThan(800 * 0.34);
+  });
+});
+
+// Hero mode (below 1216px): the in-content digger travels a small
+// fixed distance as the hero scrolls out of view — hero top to hero
+// bottom in document coordinates — while the same dig cycle animates
+// the arm. Reduced motion means no travel at all.
+const HERO = {
+  heroDocTop: 0,
+  heroDocBottom: 640,
+  reducedMotion: false,
+};
+
+describe('heroDiggerPose', () => {
+  it('does not travel before the hero starts leaving', () => {
+    const pose = heroDiggerPose({ ...HERO, scrollY: 0 });
+    expect(pose.travel).toBe(0);
+  });
+
+  it('travels the full distance once the hero has scrolled out', () => {
+    const pose = heroDiggerPose({ ...HERO, scrollY: HERO.heroDocBottom });
+    expect(pose.travel).toBeGreaterThanOrEqual(40);
+    expect(pose.travel).toBeLessThanOrEqual(60);
+  });
+
+  it('clamps the travel past the hero bottom', () => {
+    const atEnd = heroDiggerPose({ ...HERO, scrollY: HERO.heroDocBottom });
+    const past = heroDiggerPose({ ...HERO, scrollY: 5000 });
+    expect(past.travel).toBe(atEnd.travel);
+  });
+
+  it('animates the dig cycle while travelling', () => {
+    const pose = heroDiggerPose({ ...HERO, scrollY: 120 });
+    expect(pose.boom).toBeLessThan(0);
+    expect(pose.dust).toBeGreaterThan(0);
+  });
+
+  it('has no travel and no dig under reduced motion', () => {
+    const pose = heroDiggerPose({
+      ...HERO,
+      scrollY: 300,
+      reducedMotion: true,
+    });
+    expect(pose.travel).toBe(0);
+    expect(pose.boom).toBe(0);
+    expect(pose.stick).toBe(0);
+    expect(pose.bucket).toBe(0);
+    expect(pose.dust).toBe(0);
+    expect(pose.track).toBe(0);
   });
 });
