@@ -8,6 +8,18 @@
   gap: var(--space-5);
   padding-block: var(--space-7) var(--space-6);
   max-width: 46rem;
+  /* Containing block for the in-content digger below 1216px. */
+  position: relative;
+}
+
+/* The hero copy sits above the digger (z-index 1); the digger itself
+   is positioned by its own module. */
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  position: relative;
+  z-index: 1;
 }
 
 .heroTitle {
@@ -66,6 +78,14 @@
   border: var(--border-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+}
+
+/* Below 1216px the hero digger overlaps this card's top edge; the
+   extra start padding keeps the card's own text clear of it. */
+@media (width < 76em) {
+  .ownerStrip {
+    padding-block-start: calc(var(--space-5) + var(--space-6));
+  }
 }
 
 .ownerStripTitle {

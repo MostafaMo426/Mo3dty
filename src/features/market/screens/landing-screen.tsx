@@ -13,6 +13,7 @@ import { Badge } from '@/components/badge';
 import { EmptyState } from '@/components/feedback';
 import { HelpButton } from '@/components/help-button';
 import { ListingCard } from '../listing-card';
+import { ScrollDigger } from '../components/digger/scroll-digger';
 import styles from '../market.module.css';
 
 export interface LandingScreenProps {
@@ -31,35 +32,40 @@ export function LandingScreen({ locale, featured, types, owners }: LandingScreen
   return (
     <>
       <section className={styles.hero}>
-        <div className={styles.sectionHead}>
-          <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
-          <HelpButton tour="first" label={t('help.firstVisit')} />
+        {/* heroCopy wraps the text so the digger — in-content art below
+            1216px, margin ornament above — always paints underneath it. */}
+        <div className={styles.heroCopy}>
+          <div className={styles.sectionHead}>
+            <h1 className={styles.heroTitle}>{t('landing.heroTitle')}</h1>
+            <HelpButton tour="first" label={t('help.firstVisit')} />
+          </div>
+          <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
+          <ul className={styles.explainer}>
+            <li>{t('landing.explainerWhat')}</li>
+            <li>{t('landing.explainerOwners')}</li>
+            <li>{t('landing.explainerRenters')}</li>
+          </ul>
+          {/* The tour's first step spotlights the actions — the whole hero
+              is taller than the free area above the tour card on phones. */}
+          <div className={styles.heroActions} data-tour="hero">
+            <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
+              {t('landing.browseCta')}
+            </Link>
+            <Link
+              className={`${styles.ctaLinkSecondary} lift-hover`}
+              href={`${ownerHref}/listings/new`}
+            >
+              {t('landing.ownerCta')}
+            </Link>
+            <Link
+              className={`${styles.ctaLinkSecondary} lift-hover`}
+              href={`${browseHref}?tour=client`}
+            >
+              {t('tour.replayClient')}
+            </Link>
+          </div>
         </div>
-        <p className={styles.heroSubtitle}>{t('landing.heroSubtitle')}</p>
-        <ul className={styles.explainer}>
-          <li>{t('landing.explainerWhat')}</li>
-          <li>{t('landing.explainerOwners')}</li>
-          <li>{t('landing.explainerRenters')}</li>
-        </ul>
-        {/* The tour's first step spotlights the actions — the whole hero
-            is taller than the free area above the tour card on phones. */}
-        <div className={styles.heroActions} data-tour="hero">
-          <Link className={`${styles.ctaLink} lift-hover`} href={browseHref}>
-            {t('landing.browseCta')}
-          </Link>
-          <Link
-            className={`${styles.ctaLinkSecondary} lift-hover`}
-            href={`${ownerHref}/listings/new`}
-          >
-            {t('landing.ownerCta')}
-          </Link>
-          <Link
-            className={`${styles.ctaLinkSecondary} lift-hover`}
-            href={`${browseHref}?tour=client`}
-          >
-            {t('tour.replayClient')}
-          </Link>
-        </div>
+        <ScrollDigger />
       </section>
 
       <section className={styles.ownerStrip} data-tour="owners" aria-label={t('ownerStrip.title')}>

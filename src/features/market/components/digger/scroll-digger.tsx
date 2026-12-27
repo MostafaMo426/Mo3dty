@@ -1,14 +1,18 @@
 // ScrollDigger: the landing page's scroll-driven excavator — the same
 // drawing and the same two palettes as the first-visit intro, so the
-// visitor meets one machine twice. It lives in the page margin beside
-// the content and crawls from the top of the page to a rest on the
-// footer, driven by scroll position only: one rAF per scroll/resize
-// burst writes a translateY transform and --dig-* custom properties —
-// transform and opacity only, never layout, never a permanent loop.
-// It steps aside under 768px (CSS); at every wider viewport a measured
-// gutter check against .page-shell scales it down to fit the margin
-// beside the text column rather than letting it overlap the copy, and
-// prefers-reduced-motion freezes the dig while the travel continues.
+// visitor meets one machine twice. Two placements share the element:
+// at 76em (1216px) and up it is the fixed page-length ornament in the
+// margin beside the content, crawling from the top of the page to a
+// rest on the footer; below that it is in-content art inside the hero,
+// placed by CSS alone. The margin mode is driven by scroll position
+// only: one rAF per scroll/resize burst writes a translateY transform
+// and --dig-* custom properties — transform and opacity only, never
+// layout, never a permanent loop. The driver is gated behind
+// matchMedia('(min-width: 1216px)') so it never writes placement styles
+// in the hero mode, and a measured gutter check against .page-shell
+// scales the margin digger down to fit beside the text column rather
+// than letting it overlap the copy. prefers-reduced-motion freezes the
+// dig while the travel continues.
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -55,10 +59,20 @@ export function ScrollDigger() {
     const host = hostRef.current;
     if (!host) return;
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Margin mode exists only at 1216px and up; below that the digger
+    // is hero art positioned entirely by CSS.
+    const wideQuery = window.matchMedia('(min-width: 1216px)');
     let raf = 0;
 
     const update = () => {
       raf = 0;
+      if (!wideQuery.matches) {
+        // Drop any margin-mode styles a wider layout left behind so the
+        // stylesheet's absolute placement owns the element here.
+        host.style.transform = '';
+        host.style.insetInlineStart = '';
+        return;
+      }
       const doc = document.documentElement;
       const footer = document.querySelector<HTMLElement>('.site-footer');
       const shell = document.querySelector<HTMLElement>('.page-shell');
@@ -72,9 +86,8 @@ export function ScrollDigger() {
       // The digger's real rendered width is measured — the root font
       // size grows at the wide breakpoints, so a rem-based CSS width is
       // not a constant. When the gutter cannot hold it, the digger
-      // scales down (transform only, aspect kept by the SVG) instead of
-      // stepping aside; it is hidden only under 768px, which the CSS
-      // media query already guarantees.
+      // scales down (transform only, aspect kept by the SVG) to fit
+      // the margin beside the copy.
       const rect = shell.getBoundingClientRect();
       const pad = parseFloat(getComputedStyle(shell).paddingLeft) || 0;
       const gutter = Math.min(
@@ -121,11 +134,13 @@ export function ScrollDigger() {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     reducedQuery.addEventListener('change', schedule);
+    wideQuery.addEventListener('change', schedule);
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       reducedQuery.removeEventListener('change', schedule);
+      wideQuery.removeEventListener('change', schedule);
     };
   }, []);
 

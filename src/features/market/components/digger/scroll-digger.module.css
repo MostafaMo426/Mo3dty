@@ -1,22 +1,27 @@
-/* Scroll digger: a fixed, pointer-transparent excavator that lives in
-   the page margin beside the content column. It never participates in
-   layout — position fixed plus transform only — and it is hidden by
-   default until the scroll driver measures a gutter wide enough to
-   hold it, so it can never sit on a line of text. Under 768px there
-   is no margin to spare and it steps aside entirely. */
+/* Scroll digger: one drawing, two placements.
+
+   Below 76em (1216px) it is in-content art inside the hero — absolute
+   at the inline-start bottom edge, a clamp() width of the content
+   column, pointer-transparent, painted under the hero copy (which
+   carries z-index 1), translated down so roughly half the machine
+   sits over the next section's top edge, the way the mockup shows it
+   over the card grid. This base rule applies at every narrow width:
+   the digger always has a non-zero box and never display:none.
+
+   At 76em and up it returns to being the fixed page-length margin
+   ornament beside the content column: hidden until the scroll driver
+   measures a gutter wide enough, then driven by scroll position only. */
 
 .digger {
-  position: fixed;
-  top: 0;
+  position: absolute;
   inset-inline-start: 0;
-  width: 9rem;
-  z-index: 30;
-  visibility: hidden;
+  inset-block-end: 0;
+  /* Half the machine hangs over the section below the hero. */
+  transform: translateY(50%);
+  width: clamp(88px, 29%, 120px);
+  z-index: 0;
+  visibility: visible;
   pointer-events: none;
-  will-change: transform;
-  /* Scale anchor: the top edge stays at the translateY the pose maths
-     computed, so the digger still lands its bottom on the footer. */
-  transform-origin: 50% 0;
 }
 
 .digger svg {
@@ -25,10 +30,21 @@
   height: auto;
 }
 
-/* No margin exists below the laptop breakpoint: the page shell spans
-   the full width, so the digger gets out of the way. */
-@media (width < 48em) {
+@media (width >= 76em) {
   .digger {
-    display: none;
+    position: fixed;
+    inset-block-start: 0;
+    inset-block-end: auto;
+    inset-inline-start: 0;
+    transform: none;
+    width: 9rem;
+    z-index: 30;
+    /* Hidden until the driver measures the gutter — it must never sit
+       on a line of text. */
+    visibility: hidden;
+    will-change: transform;
+    /* Scale anchor: the top edge stays at the translateY the pose maths
+       computed, so the digger still lands its bottom on the footer. */
+    transform-origin: 50% 0;
   }
 }
