@@ -12,21 +12,14 @@
   position: relative;
 }
 
-/* The hero copy sits above the digger (z-index 1) and, in the
-   in-content mode below 76em, keeps a clear inline-start lane so no
-   line of text ever sits under the machine. */
+/* The hero copy sits above the digger (z-index 1); the digger itself
+   is positioned by its own module. */
 .heroCopy {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   position: relative;
   z-index: 1;
-}
-
-@media (width < 76em) {
-  .heroCopy {
-    padding-inline-start: calc(clamp(88px, 29%, 120px) + var(--space-5));
-  }
 }
 
 .heroTitle {
@@ -85,6 +78,14 @@
   border: var(--border-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+}
+
+/* Below 1216px the hero digger overlaps this card's top edge; the
+   extra start padding keeps the card's own text clear of it. */
+@media (width < 76em) {
+  .ownerStrip {
+    padding-block-start: calc(var(--space-5) + var(--space-6));
+  }
 }
 
 .ownerStripTitle {

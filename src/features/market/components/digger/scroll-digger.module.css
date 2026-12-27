@@ -1,10 +1,11 @@
 /* Scroll digger: one drawing, two placements.
 
    Below 76em (1216px) it is in-content art inside the hero — absolute
-   at the inline-start edge, a clamp() width of the content column,
-   pointer-transparent, painted under the hero copy (which carries
-   z-index 1), hanging slightly below the hero so it overlaps the
-   sections that follow. This base rule applies at every narrow width:
+   at the inline-start bottom edge, a clamp() width of the content
+   column, pointer-transparent, painted under the hero copy (which
+   carries z-index 1), translated down so roughly half the machine
+   sits over the next section's top edge, the way the mockup shows it
+   over the card grid. This base rule applies at every narrow width:
    the digger always has a non-zero box and never display:none.
 
    At 76em and up it returns to being the fixed page-length margin
@@ -14,10 +15,9 @@
 .digger {
   position: absolute;
   inset-inline-start: 0;
-  /* Bottom edge hangs just below the hero so the machine overlaps the
-     next section's edge — kept inside its padding so it never covers
-     text. */
-  inset-block-end: calc(-1 * var(--space-4));
+  inset-block-end: 0;
+  /* Half the machine hangs over the section below the hero. */
+  transform: translateY(50%);
   width: clamp(88px, 29%, 120px);
   z-index: 0;
   visibility: visible;
@@ -36,6 +36,7 @@
     inset-block-start: 0;
     inset-block-end: auto;
     inset-inline-start: 0;
+    transform: none;
     width: 9rem;
     z-index: 30;
     /* Hidden until the driver measures the gutter — it must never sit
