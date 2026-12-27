@@ -21,13 +21,26 @@ import {
   EXCAVATOR_PALETTES,
   type ExcavatorPaletteName,
 } from './excavator-palettes';
-import { diggerPose } from './scroll-digger-pose';
+import { diggerPose, heroDiggerPose } from './scroll-digger-pose';
 import styles from './scroll-digger.module.css';
 
 /** Fallback width only — the real rendered width is measured at runtime. */
 const DIGGER_WIDTH_FALLBACK = 144;
 /** Total breathing room kept between the digger and the text column. */
 const GUTTER_INSET = 4;
+
+// Both placement modes drive the same arm: write the five pose vars
+// the Excavator's scroll mode reads.
+function writeDigVars(
+  host: HTMLElement,
+  pose: { boom: number; stick: number; bucket: number; dust: number; track: number },
+) {
+  host.style.setProperty('--dig-boom', String(pose.boom));
+  host.style.setProperty('--dig-stick', String(pose.stick));
+  host.style.setProperty('--dig-bucket', String(pose.bucket));
+  host.style.setProperty('--dig-dust', String(pose.dust));
+  host.style.setProperty('--dig-track', String(pose.track));
+}
 
 export function ScrollDigger() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -67,10 +80,30 @@ export function ScrollDigger() {
     const update = () => {
       raf = 0;
       if (!wideQuery.matches) {
-        // Drop any margin-mode styles a wider layout left behind so the
-        // stylesheet's absolute placement owns the element here.
-        host.style.transform = '';
+        // Hero mode: the digger is in-content art anchored to the hero's
+        // inline-start bottom by CSS. The driver only adds a small
+        // scroll-driven travel (hero top to hero bottom) and the same
+        // --dig-* pose the margin ornament uses — never placement,
+        // scale or a horizontal move. insetInlineStart is cleared so a
+        // resize down from margin mode cannot strand margin styles.
         host.style.insetInlineStart = '';
+        const hero = host.parentElement;
+        if (!hero) {
+          host.style.transform = '';
+          return;
+        }
+        const heroRect = hero.getBoundingClientRect();
+        const heroDocTop = heroRect.top + window.scrollY;
+        const heroPose = heroDiggerPose({
+          scrollY: window.scrollY,
+          heroDocTop,
+          heroDocBottom: heroDocTop + heroRect.height,
+          reducedMotion: reducedQuery.matches,
+        });
+        // The stylesheet's translateY(50%) hang is preserved inside the
+        // calc so the machine keeps its place and only gains travel.
+        host.style.transform = `translateY(calc(50% + ${heroPose.travel}px))`;
+        writeDigVars(host, heroPose);
         return;
       }
       const doc = document.documentElement;
@@ -120,11 +153,7 @@ export function ScrollDigger() {
         reducedMotion: reducedQuery.matches,
       });
       host.style.transform = `translateY(${pose.y}px) scale(${scale})`;
-      host.style.setProperty('--dig-boom', String(pose.boom));
-      host.style.setProperty('--dig-stick', String(pose.stick));
-      host.style.setProperty('--dig-bucket', String(pose.bucket));
-      host.style.setProperty('--dig-dust', String(pose.dust));
-      host.style.setProperty('--dig-track', String(pose.track));
+      writeDigVars(host, pose);
     };
 
     const schedule = () => {

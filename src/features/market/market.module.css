@@ -80,11 +80,15 @@
   background: var(--color-surface-raised);
 }
 
-/* Below 1216px the hero digger overlaps this card's top edge; the
-   extra start padding keeps the card's own text clear of it. */
+/* Below 1216px the hero digger straddles this card's top edge — half
+   over it at rest, travelling up to ~56px further down on scroll — so
+   the card's own top padding must hold both the overlap and the
+   travel: space-5 + space-6 restores the #32 clearance and space-8
+   adds the travel room, keeping the heading clear even at full
+   travel. The card itself stays at the hero's edge. */
 @media (width < 76em) {
   .ownerStrip {
-    padding-block-start: calc(var(--space-5) + var(--space-6));
+    padding-block-start: calc(var(--space-5) + var(--space-6) + var(--space-8) + var(--space-1));
   }
 }
 

@@ -36,8 +36,26 @@ export interface DiggerPose {
 
 const START_VIEWPORT_FRACTION = 0.34;
 const DIG_CYCLE_PX = 240;
+/** Extra downward travel the hero digger makes as the hero scrolls out. */
+const HERO_TRAVEL_PX = 56;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+// One dig per DIG_CYCLE_PX scrolled: the arm sweeps down and back, the
+// bucket tips at the bottom of the sweep, dust follows the dig. Shared
+// by the margin ornament and the hero art so both machines move alike.
+function digCyclePose(scrollY: number) {
+  const phase = (scrollY / DIG_CYCLE_PX) % 1;
+  const dig = Math.sin(phase * Math.PI);
+  const bucketDig = clamp01((dig - 0.55) / 0.45);
+  return {
+    boom: -26 * dig,
+    stick: 13 * dig,
+    bucket: 35 * bucketDig,
+    dust: 0.9 * dig * dig,
+    track: 2 * Math.sin(phase * Math.PI * 2),
+  };
+}
 
 export function diggerPose(input: DiggerPoseInput): DiggerPose {
   const progress = input.maxScroll > 0
@@ -56,17 +74,43 @@ export function diggerPose(input: DiggerPoseInput): DiggerPose {
     return { y, boom: 0, stick: 0, bucket: 0, dust: 0, track: 0 };
   }
 
-  // One dig per DIG_CYCLE_PX scrolled: the arm sweeps down and back,
-  // the bucket tips at the bottom of the sweep, dust follows the dig.
-  const phase = (input.scrollY / DIG_CYCLE_PX) % 1;
-  const dig = Math.sin(phase * Math.PI);
-  const bucketDig = clamp01((dig - 0.55) / 0.45);
+  return { y, ...digCyclePose(input.scrollY) };
+}
+
+export interface HeroDiggerPoseInput {
+  /** Current window.scrollY. */
+  scrollY: number;
+  /** Hero's top edge in document coordinates. */
+  heroDocTop: number;
+  /** Hero's bottom edge in document coordinates. */
+  heroDocBottom: number;
+  /** prefers-reduced-motion: no travel and no dig at all. */
+  reducedMotion: boolean;
+}
+
+export interface HeroDiggerPose {
+  /** Extra px added to the CSS 50% hang, 0 to HERO_TRAVEL_PX. */
+  travel: number;
+  boom: number;
+  stick: number;
+  bucket: number;
+  dust: number;
+  track: number;
+}
+
+// The hero digger's range is the hero itself: progress runs from the
+// hero's top edge to its bottom edge in document coordinates — the
+// scroll distance over which the hero leaves the viewport — and the
+// machine travels HERO_TRAVEL_PX downward over it, digging into the
+// section below. Reduced motion stills it completely.
+export function heroDiggerPose(input: HeroDiggerPoseInput): HeroDiggerPose {
+  if (input.reducedMotion) {
+    return { travel: 0, boom: 0, stick: 0, bucket: 0, dust: 0, track: 0 };
+  }
+  const span = Math.max(1, input.heroDocBottom - input.heroDocTop);
+  const progress = clamp01((input.scrollY - input.heroDocTop) / span);
   return {
-    y,
-    boom: -26 * dig,
-    stick: 13 * dig,
-    bucket: 35 * bucketDig,
-    dust: 0.9 * dig * dig,
-    track: 2 * Math.sin(phase * Math.PI * 2),
+    travel: HERO_TRAVEL_PX * progress,
+    ...digCyclePose(input.scrollY),
   };
 }

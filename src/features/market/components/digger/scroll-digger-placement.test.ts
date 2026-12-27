@@ -50,7 +50,12 @@ describe('scroll digger placement', () => {
   it('keeps the section below the hero clear of the machine below 76em', () => {
     expect(market).toContain('@media (width < 76em)');
     expect(market).toContain('.ownerStrip');
-    expect(market).toContain('padding-block-start');
+    // The card stays at the hero's edge (no margin) and its own top
+    // padding holds the half-overlap plus the 56px scroll travel.
+    const stripStart = market.indexOf('.ownerStrip {', market.indexOf('@media (width < 76em)'));
+    const stripRule = market.slice(stripStart, market.indexOf('}', stripStart));
+    expect(stripRule).toContain('padding-block-start: calc(var(--space-5) + var(--space-6) + var(--space-8) + var(--space-1))');
+    expect(stripRule).not.toContain('margin-block-start');
     // The hero copy runs full width — no indent lane for the machine.
     expect(market).not.toContain('padding-inline-start: calc(clamp(88px');
   });
