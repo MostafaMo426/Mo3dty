@@ -13,6 +13,12 @@ function client(): PrismaClient {
   return globalForPrisma.prisma;
 }
 
+/** The one shared client for every data-layer module — the singleton
+ *  survives dev hot reloads; callers never construct their own. */
+export function prisma(): PrismaClient {
+  return client();
+}
+
 /** Liveness probe bound: a wedged database must not hold a request. */
 const PING_TIMEOUT_MS = 2000;
 

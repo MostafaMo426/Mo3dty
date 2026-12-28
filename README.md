@@ -87,6 +87,29 @@ Two rules live in the database, not only in application code:
 - **One payout per half per booking** — `Payout` has
   `@@unique([bookingId, half])`.
 
+## API conventions
+
+Every route handler under `src/app/api/` is a thin shell over
+`apiRoute` (`src/features/api/api-route.ts`), which owns the
+cross-cutting concerns:
+
+- **Request context** — request id (inbound `x-request-id` honoured,
+  else generated; echoed on the response), locale (the
+  `mo3dty-locale` cookie, Arabic default), pathname and the
+  session/role resolved from the `mo3dty-session` cookie through the
+  data layer.
+- **Validation** — JSON bodies parse through `parseJsonBody`
+  (`src/features/api/validation.ts`, zod — the one schema library). A failure
+  returns `400 validation_failed` with the field and an issues list of
+  `{field, reason}`; a non-JSON body is `400 bad_request`.
+- **Errors** — every failure exits through `apiErrorResponse`:
+  `{error: {code, message, field?, issues?}}`, `message` an
+  `apiErrors.*` catalog key, never a stack trace.
+- **Logging** — exactly one JSON line per request on stdout
+  (`event: "api.request"`) with request id, method, route, locale,
+  role, outcome, status and duration. No personal data: no user id,
+  email, IP, user agent or query string.
+
 ## Environment variables
 
 `DATABASE_URL` is required for the API routes (`/api/health` fails

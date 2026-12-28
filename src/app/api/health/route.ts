@@ -1,18 +1,9 @@
-// GET /api/health — the deploy and uptime probe. Reports the app
-// version, commit and whether Postgres answers; every failure returns
-// the one API error shape via apiErrorResponse. Always dynamic: the
-// answer must reflect the live database, never a cached prerender.
-import { connection } from 'next/server';
+// GET /api/health — the deploy and uptime probe. The route is a thin
+// shell over the apiRoute wrapper: the wrapper owns the request
+// context, error shape and the single log line; the feature owns the
+// report. Always dynamic — the wrapper's connection() keeps every
+// probe hitting the live database, never a cached prerender.
 import { getHealthReport } from '@/features/health/health';
-import { apiErrorResponse } from '@/lib/api-error';
+import { apiRoute } from '@/features/api/api-route';
 
-export async function GET() {
-  // cacheComponents: connection() opts the handler out of prerendering
-  // so every probe hits the live database.
-  await connection();
-  try {
-    return Response.json(await getHealthReport());
-  } catch (error) {
-    return apiErrorResponse(error);
-  }
-}
+export const GET = apiRoute(async () => Response.json(await getHealthReport()));

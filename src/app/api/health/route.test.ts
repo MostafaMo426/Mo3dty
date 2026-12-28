@@ -24,7 +24,7 @@ describe('GET /api/health', () => {
       commit: 'abc123',
       database: 'up',
     });
-    const res = await GET();
+    const res = await GET(new Request('http://localhost/api/health'));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       status: 'ok',
@@ -38,20 +38,21 @@ describe('GET /api/health', () => {
     health.mockRejectedValue(
       new ApiError('service_unavailable', 503, 'apiErrors.serviceUnavailable'),
     );
-    const res = await GET();
+    const res = await GET(new Request('http://localhost/api/health'));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({
       error: {
         code: 'service_unavailable',
         message: 'apiErrors.serviceUnavailable',
         field: undefined,
+        issues: undefined,
       },
     });
   });
 
   it('returns internal_error for an unexpected failure', async () => {
     health.mockRejectedValue(new Error('boom'));
-    const res = await GET();
+    const res = await GET(new Request('http://localhost/api/health'));
     expect(res.status).toBe(500);
     expect((await res.json()).error.code).toBe('internal_error');
   });

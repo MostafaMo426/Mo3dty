@@ -639,6 +639,9 @@
   "tour.admin.s3.body": "Every change is appended with who, what, when and before/after — there is no edit or delete control anywhere.",
   "tour.admin.s4.title": "Money and settings are read-only",
   "tour.admin.s4.body": "Totals, commission and the payout delay are computed on the server; this phase only reads them.",
+  "apiErrors.badRequest": "The request is invalid. Check the data and try again.",
+  "apiErrors.validationFailed": "Some fields are invalid. Review the form and try again.",
+  "apiErrors.notFound": "The requested item was not found.",
   "apiErrors.serviceUnavailable": "The service is unavailable right now. Please try again shortly.",
   "apiErrors.internalError": "Something went wrong on our side. Please try again."
 }
