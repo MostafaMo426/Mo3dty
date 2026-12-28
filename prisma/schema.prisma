@@ -1,0 +1,12 @@
+// Prisma schema for Mo3dty. Task 2.1 lands the connection only — the
+// models and the first migration arrive in task 2.2. The health check
+// pings the database with SELECT 1, which needs no tables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

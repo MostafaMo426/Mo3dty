@@ -638,5 +638,7 @@
   "tour.admin.s3.title": "The audit log never edits",
   "tour.admin.s3.body": "Every change is appended with who, what, when and before/after — there is no edit or delete control anywhere.",
   "tour.admin.s4.title": "Money and settings are read-only",
-  "tour.admin.s4.body": "Totals, commission and the payout delay are computed on the server; this phase only reads them."
+  "tour.admin.s4.body": "Totals, commission and the payout delay are computed on the server; this phase only reads them.",
+  "apiErrors.serviceUnavailable": "The service is unavailable right now. Please try again shortly.",
+  "apiErrors.internalError": "Something went wrong on our side. Please try again."
 }
