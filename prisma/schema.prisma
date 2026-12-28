@@ -203,6 +203,9 @@ model Listing {
   city        String
   latitude    Float?
   longitude   Float?
+  /// Values keyed by EquipmentType.specFields[].key — never null;
+  /// a listing with no spec values stores '{}'.
+  specs       Json      @default("{}")
   /// Price per rental day in piastres; the server is the only calculator.
   pricePerDayMinor Int
   status      ListingStatus @default(draft)

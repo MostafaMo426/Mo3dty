@@ -56,9 +56,9 @@ Seventeen tables in `prisma/schema.prisma`, grouped:
 - **Catalog** — `Category`, `EquipmentType` (bilingual names,
   `specFields` JSON, approval status), `TypeRequest` (owner-proposed
   types awaiting admin review).
-- **Listings** — `Listing` (`pricePerDayMinor`, status, city/geo),
-  `ListingPhoto` (ordered, max six), `BlockedDate` (owner-blocked
-  windows).
+- **Listings** — `Listing` (`specs` JSON values keyed by the type's
+  `specFields`, `pricePerDayMinor`, status, city/geo), `ListingPhoto`
+  (ordered, max six), `BlockedDate` (owner-blocked windows).
 - **Bookings and money** — `Booking` (inclusive date window, status,
   frozen `subtotalMinor`/`commissionPercent`/`commissionMinor`/
   `ownerShareMinor`, cancellation snapshot), `Payment` (Paymob ids,
