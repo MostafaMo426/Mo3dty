@@ -143,6 +143,7 @@ CREATE TABLE "Listing" (
     "city" TEXT NOT NULL,
     "latitude" DOUBLE PRECISION,
     "longitude" DOUBLE PRECISION,
+    "specs" JSONB NOT NULL DEFAULT '{}',
     "pricePerDayMinor" INTEGER NOT NULL,
     "status" "ListingStatus" NOT NULL DEFAULT 'draft',
     "rejectionReason" TEXT,
