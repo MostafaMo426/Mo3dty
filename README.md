@@ -14,8 +14,8 @@ phase) · Vitest.
 Requires Node.js 20.9+.
 
 ```bash
-npm install
-cp .env.example .env.local   # no variables are required yet — see the file
+npm install                  # also runs `prisma generate` via postinstall
+cp .env.example .env.local   # set DATABASE_URL — see below
 npm run dev                  # http://localhost:3000 — Arabic at /, English at /en
 npm run typecheck            # next typegen && tsc --noEmit
 npm run lint                 # eslint
@@ -24,15 +24,28 @@ npm run build                # production build
 npm start                    # serve the production build
 ```
 
-There is no database command yet: Prisma and Postgres arrive with the
-backend phase. Until then the app starts empty by design — every screen
-has a real empty state and no records exist.
+## Database
+
+The API needs Postgres. Any Postgres 16+ works — for example:
+
+```bash
+docker run -d --name mo3dty-pg -e POSTGRES_USER=mo3dty \
+  -e POSTGRES_PASSWORD=mo3dty -e POSTGRES_DB=mo3dty \
+  -p 5432:5432 postgres:16-alpine
+```
+
+then set `DATABASE_URL="postgresql://mo3dty:mo3dty@localhost:5432/mo3dty"`
+in `.env.local`. `GET /api/health` reports the app version and whether
+the database answers — it returns 503 in the standard error shape when
+`DATABASE_URL` is missing or Postgres is unreachable. The schema and
+migrations arrive in phase 2; until then the health check needs no
+tables.
 
 ## Environment variables
 
-None are required to run the front end today. `.env.example` lists every
-variable the project uses or will use, each with its purpose; copy it to
-`.env.local` when the backend phase adds the first real one.
+`DATABASE_URL` is required for the API routes (`/api/health` fails
+loudly without it). `.env.example` lists every variable the project
+uses or will use, each with its purpose; copy it to `.env.local`.
 
 ## Folder map
 
@@ -46,6 +59,8 @@ variable the project uses or will use, each with its purpose; copy it to
 - `src/styles/` — the one token file (`tokens.css`).
 - `src/brand/` — brand components (mark, lockup, wordmark, scroll piece).
 - `src/proxy.ts` — locale routing: unprefixed paths render Arabic, `/en` renders English.
+- `src/app/api/` — route handlers; each validates input, calls a feature, and returns the one error shape from `src/lib/api-error.ts`.
+- `prisma/` — the Prisma schema; `prisma generate` runs on install, migrations land with the schema.
 - `public/brand/` — standalone brand SVG assets.
 - `assets/` — the Plex font files the brand uses.
 - `eslint-rules/` — the `layer-boundaries` rule that enforces the import direction.
@@ -61,8 +76,8 @@ contract every task obeys is `AGENTS.md`; the brand rules are in
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end: the whole design | in progress | #1–#31 |
-| 2 | The backend foundation | not started | — |
+| 1 | The front end: the whole design | in progress | #1–#34 |
+| 2 | The backend foundation | in progress | #35 |
 | 3 | Accounts, roles and the four admins | not started | — |
 | 4 | Bilingual content, end to end | not started | — |
 | 5 | The catalog, type requests and demand analysis | not started | — |
