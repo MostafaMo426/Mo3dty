@@ -35,7 +35,15 @@ export function readCookie(request: Request, name: string): string | null {
     const eq = part.indexOf('=');
     if (eq === -1) continue;
     if (part.slice(0, eq).trim() === name) {
-      return decodeURIComponent(part.slice(eq + 1).trim());
+      const raw = part.slice(eq + 1).trim();
+      // A cookie is attacker-controlled input: never let bad
+      // percent-encoding throw out of the request path — fall back to
+      // the raw value; a lookup simply will not match it.
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return raw;
+      }
     }
   }
   return null;

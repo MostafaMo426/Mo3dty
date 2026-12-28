@@ -42,6 +42,11 @@ describe('readCookie', () => {
     expect(readCookie(req('http://x/', { cookie: 'a=1' }), 'mo3dty-locale')).toBeNull();
     expect(readCookie(req(), SESSION_COOKIE)).toBeNull();
   });
+
+  it('falls back to the raw value on bad percent-encoding', () => {
+    const r = req('http://x/', { cookie: `${SESSION_COOKIE}=%E0%A4%A` });
+    expect(readCookie(r, SESSION_COOKIE)).toBe('%E0%A4%A');
+  });
 });
 
 describe('resolveRequestLocale', () => {

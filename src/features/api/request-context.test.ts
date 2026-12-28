@@ -58,4 +58,16 @@ describe('resolveRequestContext', () => {
     expect(ctx.role).toBeNull();
     sessions.findSessionByToken.mockReset();
   });
+
+  it('does not throw on a malformed percent-encoded session cookie', async () => {
+    sessions.findSessionByToken.mockResolvedValue(null);
+    const ctx = await resolveRequestContext(
+      req({ cookie: `${SESSION_COOKIE}=%E0%A4%A` }),
+    );
+    // The raw value is passed through; it simply matches no session.
+    expect(sessions.findSessionByToken).toHaveBeenCalledWith('%E0%A4%A');
+    expect(ctx.session).toBeNull();
+    expect(ctx.role).toBeNull();
+    sessions.findSessionByToken.mockReset();
+  });
 });

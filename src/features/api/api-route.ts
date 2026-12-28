@@ -10,7 +10,11 @@ import { connection } from 'next/server';
 import type { z } from 'zod';
 import { apiErrorResponse } from '@/lib/api-error';
 import { parseJsonBody } from './validation';
-import { REQUEST_ID_HEADER } from '@/lib/request-context';
+import {
+  REQUEST_ID_HEADER,
+  requestPath,
+  resolveRequestId,
+} from '@/lib/request-context';
 import { resolveRequestContext, type RequestContext } from './request-context';
 import { apiLogEntry, logApiRequest } from './api-log';
 
@@ -38,17 +42,27 @@ async function run(
   // so every request is answered live.
   await connection();
   const started = performance.now();
-  const context = await resolveRequestContext(request);
+  // Pure and DB-free, so a failing context still gets an id to log.
+  const requestId = resolveRequestId(request);
+  let context: RequestContext | null = null;
   let response: Response;
   try {
+    context = await resolveRequestContext(request);
     response = await handler(request, context);
   } catch (error) {
     response = apiErrorResponse(error);
   }
   logApiRequest(
-    apiLogEntry(context, request.method, response.status, performance.now() - started),
+    apiLogEntry(
+      context,
+      requestId,
+      request.method,
+      response.status,
+      performance.now() - started,
+      requestPath(request),
+    ),
   );
-  return withRequestId(response, context.requestId);
+  return withRequestId(response, requestId);
 }
 
 /** Wrap a handler that takes no validated body. */

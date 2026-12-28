@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { apiRoute } from './api-route';
+import { resolveRequestContext } from './request-context';
 import { ApiError } from '@/lib/api-error';
 import { REQUEST_ID_HEADER } from '@/lib/request-context';
 
@@ -12,6 +13,16 @@ vi.mock('next/server', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/server')>()),
   connection: vi.fn(async () => {}),
 }));
+
+// Delegates to the real resolver by default; individual tests can
+// reject it to prove a failed context still logs and answers cleanly.
+vi.mock('./request-context', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./request-context')>();
+  return {
+    ...actual,
+    resolveRequestContext: vi.fn(actual.resolveRequestContext),
+  };
+});
 
 const sessions = vi.hoisted(() => ({ findSessionByToken: vi.fn() }));
 vi.mock('@/data/sessions', () => sessions);
@@ -77,6 +88,33 @@ describe('apiRoute', () => {
     expect(res.status).toBe(404);
     expect((await res.json()).error.code).toBe('not_found');
     expect(loggedLines(log)[0]).toMatchObject({ outcome: 'client_error', status: 404 });
+  });
+
+  it('answers 500 with request id and one log line when context resolution fails', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.mocked(resolveRequestContext).mockRejectedValueOnce(
+      new Error('prisma client failed to initialize'),
+    );
+    const GET = apiRoute(async () => Response.json({}));
+    const res = await GET(
+      new Request('http://localhost/api/health', {
+        headers: { 'x-request-id': 'ctx-fail-1' },
+      }),
+    );
+    expect(res.status).toBe(500);
+    expect(res.headers.get(REQUEST_ID_HEADER)).toBe('ctx-fail-1');
+    expect((await res.json()).error.code).toBe('internal_error');
+    const lines = loggedLines(log);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      requestId: 'ctx-fail-1',
+      method: 'GET',
+      route: '/api/health',
+      locale: 'ar',
+      role: 'anonymous',
+      outcome: 'server_error',
+      status: 500,
+    });
   });
 
   it('turns an unexpected throw into internal_error, still one log line', async () => {

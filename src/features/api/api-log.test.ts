@@ -26,7 +26,7 @@ describe('outcomeForStatus', () => {
 
 describe('apiLogEntry + logApiRequest', () => {
   it('builds an entry with role but never the user id', () => {
-    const entry = apiLogEntry(ctx, 'POST', 201, 12.345);
+    const entry = apiLogEntry(ctx, 'req-1', 'POST', 201, 12.345, '/api/bookings');
     expect(entry).toEqual({
       requestId: 'req-1',
       method: 'POST',
@@ -42,12 +42,26 @@ describe('apiLogEntry + logApiRequest', () => {
 
   it('logs anonymous when there is no session', () => {
     const anon = { ...ctx, session: null, role: null };
-    expect(apiLogEntry(anon, 'GET', 200, 1).role).toBe('anonymous');
+    expect(apiLogEntry(anon, 'req-2', 'GET', 200, 1, '/api/x').role).toBe('anonymous');
+  });
+
+  it('still produces a complete line when the context never resolved', () => {
+    const entry = apiLogEntry(null, 'req-3', 'GET', 500, 4.5, '/api/health');
+    expect(entry).toEqual({
+      requestId: 'req-3',
+      method: 'GET',
+      route: '/api/health',
+      locale: 'ar',
+      role: 'anonymous',
+      outcome: 'server_error',
+      status: 500,
+      durationMs: 4.5,
+    });
   });
 
   it('emits exactly one parseable JSON line', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    logApiRequest(apiLogEntry(ctx, 'GET', 500, 3.21));
+    logApiRequest(apiLogEntry(ctx, 'req-1', 'GET', 500, 3.21, '/api/bookings'));
     expect(spy).toHaveBeenCalledTimes(1);
     const line = spy.mock.calls[0]?.[0] as string;
     const parsed = JSON.parse(line) as Record<string, unknown>;

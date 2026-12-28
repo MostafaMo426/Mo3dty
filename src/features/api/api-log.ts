@@ -38,19 +38,24 @@ export function logApiRequest(entry: ApiLogEntry): void {
   );
 }
 
-/** Build the entry from the context and the finished response. */
+/** Build the entry for a finished request. The context is nullable:
+ *  when resolution itself failed, the request id was already known
+ *  (pure) and the caller passes the pathname separately, so the line
+ *  is still complete — locale and role fall back to the defaults. */
 export function apiLogEntry(
-  context: RequestContext,
+  context: RequestContext | null,
+  requestId: string,
   method: string,
   status: number,
   durationMs: number,
+  route?: string,
 ): ApiLogEntry {
   return {
-    requestId: context.requestId,
+    requestId,
     method,
-    route: context.path,
-    locale: context.locale,
-    role: context.role ?? 'anonymous',
+    route: route ?? context?.path ?? '(unresolved)',
+    locale: context?.locale ?? 'ar',
+    role: context?.role ?? 'anonymous',
     outcome: outcomeForStatus(status),
     status,
     durationMs,
