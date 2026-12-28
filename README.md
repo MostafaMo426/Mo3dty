@@ -76,7 +76,7 @@ contract every task obeys is `AGENTS.md`; the brand rules are in
 
 | Phase | Name | State | Pull request |
 |---|---|---|---|
-| 1 | The front end: the whole design | in progress | #1–#34 |
+| 1 | The front end: the whole design | done | #1–#34 |
 | 2 | The backend foundation | in progress | #35 |
 | 3 | Accounts, roles and the four admins | not started | — |
 | 4 | Bilingual content, end to end | not started | — |
