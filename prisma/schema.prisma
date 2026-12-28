@@ -1,6 +1,15 @@
-// Prisma schema for Mo3dty. Task 2.1 lands the connection only — the
-// models and the first migration arrive in task 2.2. The health check
-// pings the database with SELECT 1, which needs no tables.
+// Prisma schema for Mo3dty — phase 2, task 2.2.
+//
+// Conventions: ids are cuid; mutable tables carry updatedAt, append-only
+// logs (AuditEvent, LedgerEntry) do not. Money is integer piastres —
+// fields end in Minor, Int; the site currency is EGP everywhere. Calendar
+// days (rental windows, licence expiry) are @db.Date; instants DateTime.
+// Status enums mirror the domain unions in src/domain/types/.
+//
+// Hand-maintained SQL (Prisma cannot express it): the booking overlap
+// exclusion constraint and btree_gist live in the init migration. Future
+// `migrate dev` diffs may try to drop them — re-add by hand; never let a
+// generated migration remove the overlap rule.
 
 generator client {
   provider = "prisma-client-js"
@@ -9,4 +18,480 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ---------- people ----------
+
+enum UserRole {
+  client
+  owner
+  admin
+}
+
+enum RenterKind {
+  individual
+  company
+}
+
+enum Locale {
+  ar
+  en
+}
+
+enum ThemePreference {
+  light
+  dark
+  system
+}
+
+enum VerificationState {
+  unverified
+  pending
+  verified
+  rejected
+}
+
+model User {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  role        UserRole
+  /// Only meaningful for clients; owners and admins do not rent.
+  renterKind  RenterKind?
+  locale      Locale    @default(ar)
+  theme       ThemePreference @default(system)
+  /// Account-level verification state; the data layer derives the
+  /// domain isVerified flag from it plus the document checks.
+  verificationState VerificationState @default(unverified)
+  /// Null until the first-run onboarding flow is finished.
+  onboardingCompletedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions      Session[]
+  listings      Listing[]
+  bookingsAsClient Booking[] @relation("BookingClient")
+  bookingsAsOwner  Booking[] @relation("BookingOwner")
+  payments      Payment[]
+  payouts       Payout[]
+  typeRequests  TypeRequest[]
+  reviewedTypeRequests TypeRequest[] @relation("TypeRequestReviewer")
+  proposedTypes EquipmentType[] @relation("TypeProposer")
+  auditEvents   AuditEvent[]
+}
+
+/// A logged-in session; the token itself is the id and never stored hashed
+/// in phase 2 (auth hardening is a later phase's concern).
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------- catalog ----------
+
+model Category {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  nameAr      String
+  nameEn      String
+  descriptionAr String?
+  descriptionEn String?
+  sortOrder   Int     @default(0)
+  createdAt   DateTime @default(now())
+
+  types EquipmentType[]
+}
+
+enum EquipmentTypeStatus {
+  draft
+  pending_approval
+  approved
+  hidden
+}
+
+model EquipmentType {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  nameAr      String
+  nameEn      String
+  descriptionAr String
+  descriptionEn String
+  photoUrl    String?
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  /// Who put the type forward: an admin directly or an owner request.
+  proposedByUserId String?
+  proposedByUser   User?    @relation("TypeProposer", fields: [proposedByUserId], references: [id], onDelete: SetNull)
+  status      EquipmentTypeStatus @default(draft)
+  rejectionReason String?
+  /// EquipmentSpecField[] — {key,label,unit,required} per spec sheet.
+  specFields  Json
+  lowDemandFlaggedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listings     Listing[]
+  typeRequests TypeRequest[]
+  demandSnapshots DemandSnapshot[]
+
+  @@index([status])
+  @@index([categoryId])
+}
+
+enum TypeRequestStatus {
+  pending
+  approved
+  rejected
+}
+
+/// An owner's proposal for a catalog type; approval creates the
+/// EquipmentType and links back through equipmentTypeId.
+model TypeRequest {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  slug        String?
+  nameAr      String
+  nameEn      String
+  descriptionAr String?
+  descriptionEn String?
+  /// Same EquipmentSpecField[] shape as EquipmentType.specFields.
+  specFields  Json?
+  note        String?
+  status      TypeRequestStatus @default(pending)
+  reviewedById String?
+  reviewedBy   User?    @relation("TypeRequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt  DateTime?
+  rejectionReason String?
+  equipmentTypeId String?
+  equipmentType   EquipmentType? @relation(fields: [equipmentTypeId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([ownerId])
+}
+
+// ---------- listings ----------
+
+enum ListingStatus {
+  draft
+  pending_approval
+  approved
+  rejected
+  suspended
+  hidden
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  typeId      String
+  type        EquipmentType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  title       String
+  description String
+  city        String
+  latitude    Float?
+  longitude   Float?
+  /// Price per rental day in piastres; the server is the only calculator.
+  pricePerDayMinor Int
+  status      ListingStatus @default(draft)
+  rejectionReason String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  photos      ListingPhoto[]
+  blockedDates BlockedDate[]
+  bookings    Booking[]
+
+  @@index([ownerId])
+  @@index([typeId])
+  @@index([status])
+  @@index([city])
+}
+
+model ListingPhoto {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  /// Gallery order; lower shows first. At most six per listing.
+  position  Int
+  createdAt DateTime @default(now())
+
+  @@unique([listingId, position])
+  @@index([listingId])
+}
+
+/// A date range the machine is unavailable; rental windows are
+/// inclusive on both ends, matching the domain's ISO-date rules.
+model BlockedDate {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+}
+
+// ---------- bookings and money ----------
+
+enum BookingStatus {
+  pending_payment
+  confirmed
+  in_progress
+  completed
+  cancelled
+  expired
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  listingId   String
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  clientId    String
+  client      User     @relation("BookingClient", fields: [clientId], references: [id], onDelete: Restrict)
+  ownerId     String
+  owner       User     @relation("BookingOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  /// Inclusive rental window, calendar dates.
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  status      BookingStatus @default(pending_payment)
+  /// Money frozen at creation, all piastres: subtotal (= client total),
+  /// the commission rate it was made under, the site's cut and the
+  /// owner's share across both payout halves.
+  subtotalMinor    Int
+  commissionPercent Float
+  commissionMinor  Int
+  ownerShareMinor  Int
+  /// CancellationRecord snapshot (cancelledBy, terms, split amounts).
+  cancellation Json?
+  /// The payment currently backing this booking, when one is chosen.
+  paymentId  String?
+  payment    Payment?  @relation("BookingPaymentRef", fields: [paymentId], references: [id], onDelete: SetNull)
+  contract   Contract? @relation("ContractForBooking")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  payments    Payment[]     @relation("PaymentForBooking")
+  payouts     Payout[]
+  refunds     Refund[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([listingId, startDate])
+  @@index([clientId])
+  @@index([ownerId])
+  @@index([status])
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+  partially_refunded
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  bookingId   String
+  booking     Booking  @relation("PaymentForBooking", fields: [bookingId], references: [id], onDelete: Restrict)
+  payerId     String
+  payer       User     @relation(fields: [payerId], references: [id], onDelete: Restrict)
+  amountMinor Int
+  status      PaymentStatus @default(pending)
+  paymobOrderId       String?
+  paymobTransactionId String?
+  checkoutUrl         String?
+  paidAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  refunds     Refund[]
+  /// Bookings whose paymentId points at this payment.
+  referencedByBookings Booking[] @relation("BookingPaymentRef")
+  ledgerEntries LedgerEntry[]
+
+  @@index([bookingId])
+  @@index([payerId])
+  @@index([status])
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  amountMinor Int
+  reason    String
+  paymobRefundId String?
+  createdAt DateTime @default(now())
+
+  @@index([paymentId])
+  @@index([bookingId])
+}
+
+enum PayoutParty {
+  owner
+}
+
+enum PayoutHalf {
+  first_half
+  second_half
+}
+
+enum PayoutStatus {
+  scheduled
+  sent
+  paid
+  failed
+  cancelled
+}
+
+model Payout {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  party     PayoutParty @default(owner)
+  half      PayoutHalf
+  amountMinor Int
+  status    PayoutStatus @default(scheduled)
+  /// Set when the second half is released at period end.
+  releasedAt DateTime?
+  createdAt DateTime @default(now())
+
+  ledgerEntries LedgerEntry[]
+
+  /// One payout per half per booking.
+  @@unique([bookingId, half])
+  @@index([ownerId])
+  @@index([status])
+}
+
+enum LedgerKind {
+  /// Client payment collected for a booking.
+  booking_charge
+  /// Site commission kept from a booking.
+  commission
+  /// Owner share earned (both halves together).
+  owner_share
+  /// Money sent to the owner.
+  payout
+  /// Money returned to the client.
+  refund
+  /// Manual correction; always carries a note.
+  adjustment
+}
+
+/// Append-only money ledger: one row per movement, positive piastres,
+/// the kind says which way the money went. No update or delete path.
+model LedgerEntry {
+  id        String   @id @default(cuid())
+  kind      LedgerKind
+  amountMinor Int
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  paymentId String?
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  payoutId  String?
+  payout    Payout?  @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+  @@index([kind])
+  @@index([createdAt])
+}
+
+// ---------- contracts ----------
+
+enum ContractStatus {
+  draft
+  signed
+  void
+}
+
+enum SignatureKind {
+  drawn
+  typed
+}
+
+model Contract {
+  id          String   @id @default(cuid())
+  bookingId   String   @unique
+  booking     Booking  @relation("ContractForBooking", fields: [bookingId], references: [id], onDelete: Restrict)
+  /// Versioned template id plus the version that produced this text.
+  templateId      String
+  templateVersion Int
+  /// ContractParty snapshots: {userId, legalName, documentNumbers[]}.
+  renter      Json
+  owner       Json
+  /// Rental window and total copied from the booking — self-contained.
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  totalMinor  Int
+  /// Hash of the exact text the client saw and signed.
+  contentHash String
+  status      ContractStatus @default(draft)
+  signatureKind SignatureKind?
+  signatureData String?
+  signedAt    DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// ---------- demand ----------
+
+/// One row per type per analysis period (YYYY-MM); the monthly demand
+/// analysis rewrites its own period's row, history stays.
+model DemandSnapshot {
+  id           String   @id @default(cuid())
+  typeId       String
+  type         EquipmentType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  /// Analysis month, e.g. "2026-02".
+  period       String
+  bookingCount Int
+  revenueMinor Int
+  isLowDemand  Boolean
+  analyzedAt   DateTime
+  createdAt    DateTime @default(now())
+
+  @@unique([typeId, period])
+  @@index([period])
+}
+
+// ---------- audit ----------
+
+/// Append-only audit log: who did what to which record, with the
+/// before/after state. There is deliberately no updatedAt and no
+/// update or delete path anywhere in the codebase.
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  /// Dot-namespaced action, e.g. 'booking.status_changed'.
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
 }

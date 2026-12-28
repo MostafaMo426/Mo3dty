@@ -37,9 +37,55 @@ docker run -d --name mo3dty-pg -e POSTGRES_USER=mo3dty \
 then set `DATABASE_URL="postgresql://mo3dty:mo3dty@localhost:5432/mo3dty"`
 in `.env.local`. `GET /api/health` reports the app version and whether
 the database answers — it returns 503 in the standard error shape when
-`DATABASE_URL` is missing or Postgres is unreachable. The schema and
-migrations arrive in phase 2; until then the health check needs no
-tables.
+`DATABASE_URL` is missing or Postgres is unreachable.
+
+Migrations live in `prisma/migrations/`:
+
+```bash
+npx prisma migrate dev --name <change>   # create + apply a migration while developing
+npx prisma migrate deploy                # apply pending migrations (deploys, fresh clones)
+npx prisma migrate status                # what is applied vs pending
+```
+
+### Schema
+
+Seventeen tables in `prisma/schema.prisma`, grouped:
+
+- **People** — `User` (role `client`/`owner`/`admin`, `renterKind`,
+  locale/theme prefs, onboarding + verification state), `Session`.
+- **Catalog** — `Category`, `EquipmentType` (bilingual names,
+  `specFields` JSON, approval status), `TypeRequest` (owner-proposed
+  types awaiting admin review).
+- **Listings** — `Listing` (`pricePerDayMinor`, status, city/geo),
+  `ListingPhoto` (ordered, max six), `BlockedDate` (owner-blocked
+  windows).
+- **Bookings and money** — `Booking` (inclusive date window, status,
+  frozen `subtotalMinor`/`commissionPercent`/`commissionMinor`/
+  `ownerShareMinor`, cancellation snapshot), `Payment` (Paymob ids,
+  checkout url), `Refund`, `Payout` (two halves per booking),
+  `LedgerEntry` (append-only money movements).
+- **Contracts** — `Contract` (versioned template, party snapshots,
+  content hash, signature).
+- **Demand** — `DemandSnapshot` (one row per type per month).
+- **Audit** — `AuditEvent` (append-only: actor, action, entity,
+  before/after).
+
+Conventions: ids are cuid; mutable tables carry `updatedAt`, the two
+logs do not. **Money is integer piastres** — fields end in `Minor`.
+Rental windows are `@db.Date` calendar days, inclusive on both ends.
+Status enums mirror the unions in `src/domain/types/`.
+
+Two rules live in the database, not only in application code:
+
+- **No overlapping bookings** — `Booking_no_date_overlap` is a GiST
+  exclusion constraint on `(listingId, daterange(startDate, endDate,
+  '[]'))` covering `pending_payment`/`confirmed`/`in_progress` rows.
+  Cancelled, completed and expired bookings release their dates.
+  It is hand-maintained raw SQL inside the init migration (Prisma
+  cannot express exclusion constraints) — keep it if migrations are
+  ever regenerated.
+- **One payout per half per booking** — `Payout` has
+  `@@unique([bookingId, half])`.
 
 ## Environment variables
 
@@ -77,7 +123,7 @@ contract every task obeys is `AGENTS.md`; the brand rules are in
 | Phase | Name | State | Pull request |
 |---|---|---|---|
 | 1 | The front end: the whole design | done | #1–#34 |
-| 2 | The backend foundation | in progress | #35 |
+| 2 | The backend foundation | in progress | #35–#37 |
 | 3 | Accounts, roles and the four admins | not started | — |
 | 4 | Bilingual content, end to end | not started | — |
 | 5 | The catalog, type requests and demand analysis | not started | — |
