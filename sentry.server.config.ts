@@ -11,6 +11,8 @@ if (dsn) {
     dsn,
     environment: process.env.VERCEL_ENV ?? 'development',
     tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1,
-    sendDefaultPii: false,
+    // SDK v11 replaced sendDefaultPii with dataCollection; userInfo
+    // is the switch that populated user.* fields (ip, id) by default.
+    dataCollection: { userInfo: false },
   });
 }

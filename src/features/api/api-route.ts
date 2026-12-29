@@ -7,6 +7,7 @@
 // log line per request — success or failure — with method, route,
 // outcome, status and duration.
 import { connection } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 import type { z } from 'zod';
 import { apiErrorResponse } from '@/lib/api-error';
 import { parseJsonBody } from './validation';
@@ -51,6 +52,12 @@ async function run(
     response = await handler(request, context);
   } catch (error) {
     response = apiErrorResponse(error);
+    // Only server-side failures go to Sentry: a 4xx is the caller's
+    // mistake, already answered in the standard shape, and would flood
+    // the issue stream. 5xx means something on our side broke.
+    if (response.status >= 500) {
+      Sentry.captureException(error);
+    }
   }
   logApiRequest(
     apiLogEntry(
