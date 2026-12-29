@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -11,4 +12,16 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry build integration: org/project identify the Sentry project,
+// authToken enables source-map upload (only attempted when the token is
+// present — local builds skip it), silent keeps CI as the only noisy
+// environment.
+export default withSentryConfig(nextConfig, {
+  org: "mo3dty",
+  project: "mo3dty",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+  },
+});
