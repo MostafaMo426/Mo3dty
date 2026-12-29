@@ -143,41 +143,61 @@ cross-cutting concerns:
 loudly without it). `.env.example` lists every variable the project
 uses or will use, each with its purpose; copy it to `.env.local`.
 
-## Deploy (Railway)
+## Deploy (Vercel app + Railway Postgres)
 
-The app deploys to Railway from `railway.toml`: Nixpacks builds the
-Next.js app, `npm start` serves it, and `npx prisma migrate deploy`
-runs as the pre-deploy step so pending migrations land before traffic
-switches. Two environments — **staging** and **production** — each get
-their own app service and their own Postgres service; secrets are set
-per environment in the dashboard, never in the repo.
+The app deploys to **Vercel**; only the databases live on **Railway**.
+Railway hosts two Postgres services — one for staging, one for
+production — each with its own credentials. Nothing about Railway
+builds or runs this repo: there is no `railway.toml`, so no second copy
+of the app can be deployed from it.
+
+Migrations run inside the Vercel build. `npm run build` invokes
+`scripts/vercel-build.mjs`, which runs `npx prisma migrate deploy`
+**only when `VERCEL_ENV=production`**, then `next build`. Preview
+deployments (every pull request) skip the migration entirely — they
+must never alter a database. The exact command the production build
+runs is:
+
+```
+npx prisma migrate deploy && npx next build
+```
+
+The alternative — a CI release step running the same command against
+the production `DATABASE_URL` before promoting a deployment — was not
+chosen: it adds a second place that must hold the production secret
+and can drift from the build; the guarded build step keeps one
+deploy path.
 
 What to run:
 
-1. Create the staging environment: a Postgres service plus the app
-   service (GitHub repo, branch `main`). Set `DATABASE_URL` from the
-   Postgres service's variables and `NODE_ENV=production`.
-2. Push a commit or redeploy: Railway builds, runs `migrate deploy`,
-   starts the app, and probes `GET /api/health`.
-3. Verify staging: `curl https://<staging-domain>/api/health` returns
-   `200` with `"status":"ok"`, `"database":"up"` and `"schemaVersion"`
-   equal to the latest folder under `prisma/migrations/` (for example
-   `20261228021629_init`).
-4. Repeat for production with its own Postgres and secrets. Keep
-   `DATABASE_URL` and any keys different between the two — never share
-   a database or a secret across environments.
+1. In Railway, create **two** Postgres services (staging and
+   production). Each gets its own generated credentials; never share
+   a database or a secret between them.
+2. In the Vercel project settings, set `DATABASE_URL` per environment:
+   the **Production** scope gets the production Railway URL, the
+   **Preview** scope gets the staging Railway URL. Nothing goes in the
+   repo; `.env.example` documents the variable only.
+3. Deploy: merge to `main` (production) or open a pull request
+   (preview). The production build log shows the
+   `vercel-build: VERCEL_ENV=production` line followed by the
+   `prisma migrate deploy` output; preview logs show the skip line.
 
-What to check on every deploy: the health endpoint over HTTPS, the
-`schemaVersion` field against the migrations folder, and the deploy
-logs for the pre-deploy migration output.
+What to check on every production deploy:
 
-How to roll back: in the Railway dashboard open the service's
-**Deployments** tab, pick the previous successful deployment and
-choose **Redeploy**. The app code rolls back immediately; the database
-is not rolled back, so only roll back across commits whose migrations
-are backward compatible (or roll the migration forward with a new
-migration that restores the old shape). To verify the rollback, hit
-`/api/health` again and confirm `commit` matches the older SHA.
+- `curl https://<production-domain>/api/health` returns `200` with
+  `"status":"ok"`, `"database":"up"`, `"commit"` equal to the deployed
+  SHA, and `"schemaVersion"` equal to the latest folder under
+  `prisma/migrations/` (for example `20261228021629_init`).
+- The build log shows the migration output — a failed migration fails
+  the build before any traffic switches.
+
+How to roll back: Vercel **Instant Rollback** (or promote a previous
+deployment) returns the app to the older build immediately. The
+database is **not** rolled back, so only roll back across commits whose
+migrations are backward compatible — or ship a new migration that
+restores the old shape. Verify with `/api/health`: `commit` must match
+the older SHA and `schemaVersion` must still be a migration the rolled
+-back code understands.
 
 ## Folder map
 
