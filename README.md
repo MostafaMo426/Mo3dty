@@ -173,10 +173,16 @@ What to run:
 1. In Railway, create **two** Postgres services (staging and
    production). Each gets its own generated credentials; never share
    a database or a secret between them.
-2. In the Vercel project settings, set `DATABASE_URL` per environment:
-   the **Production** scope gets the production Railway URL, the
-   **Preview** scope gets the staging Railway URL. Nothing goes in the
-   repo; `.env.example` documents the variable only.
+2. In Vercel, create **two projects** from this repo — one for staging,
+   one for production. In each project's settings set `DATABASE_URL`
+   on the **Production** environment scope to that environment's
+   Railway URL: the staging project's Production scope gets the staging
+   Railway URL, the production project's Production scope gets the
+   production Railway URL. Staging is its own project (not the Preview
+   scope of the production project) precisely so its deploys run with
+   `VERCEL_ENV=production` and migrate the staging database — while
+   Preview deployments in both projects stay migration-free. Nothing
+   goes in the repo; `.env.example` documents the variable only.
 3. Deploy: merge to `main` (production) or open a pull request
    (preview). The production build log shows the
    `vercel-build: VERCEL_ENV=production` line followed by the
@@ -190,6 +196,10 @@ What to check on every production deploy:
   `prisma/migrations/` (for example `20261228021629_init`).
 - The build log shows the migration output — a failed migration fails
   the build before any traffic switches.
+- On a **staging** deployment, `curl https://<staging-domain>/api/health`
+  must show `"schemaVersion"` equal to the latest folder under
+  `prisma/migrations/` — that is the check that proves staging
+  migrations actually run.
 
 How to roll back: Vercel **Instant Rollback** (or promote a previous
 deployment) returns the app to the older build immediately. The

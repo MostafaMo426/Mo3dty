@@ -3,11 +3,14 @@
 // here as the first step of the production build.
 //
 // The guard matters: only VERCEL_ENV=production migrates. Preview
-// deployments (every pull request) must never alter the database —
-// they share the staging database's URL via the Preview environment
-// scope, and a migration from an unmerged branch would break it.
-// Without the guard a preview build would run `migrate deploy` against
-// whatever DATABASE_URL the Preview scope holds.
+// deployments (every pull request) must never alter a database —
+// they would otherwise run `migrate deploy` against whatever
+// DATABASE_URL their scope holds.
+//
+// Staging is its own Vercel project whose Production scope points at
+// the staging Railway database, so staging deploys run with
+// VERCEL_ENV=production and do migrate — against staging only. Preview
+// deployments in either project stay migration-free.
 //
 // A missing DATABASE_URL on production fails the build loudly: the
 // deploy stops before any broken version takes traffic.
