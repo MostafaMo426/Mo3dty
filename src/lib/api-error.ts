@@ -19,24 +19,46 @@ export type ApiErrorCode =
   | 'service_unavailable'
   | 'internal_error';
 
+/** One validation problem: the dotted input field and a stable machine
+ *  reason (the schema library's issue code) the UI can translate. */
+export interface ApiErrorIssue {
+  field: string;
+  reason: string;
+}
+
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly status: number;
   readonly field?: string;
+  readonly issues?: ApiErrorIssue[];
 
-  constructor(code: ApiErrorCode, status: number, messageKey: string, field?: string) {
+  constructor(
+    code: ApiErrorCode,
+    status: number,
+    messageKey: string,
+    field?: string,
+    issues?: ApiErrorIssue[],
+  ) {
     super(messageKey);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
     this.field = field;
+    this.issues = issues;
   }
 }
 
 export function apiErrorResponse(error: unknown): Response {
   if (error instanceof ApiError) {
     return Response.json(
-      { error: { code: error.code, message: error.message, field: error.field } },
+      {
+        error: {
+          code: error.code,
+          message: error.message,
+          field: error.field,
+          issues: error.issues,
+        },
+      },
       { status: error.status },
     );
   }
