@@ -11,17 +11,21 @@ export interface HealthReport {
   /** Deploy commit when the platform provides one. */
   commit: string | null;
   database: DatabaseState;
+  /** Latest applied migration name; null when unmigrated or unknown. */
+  schemaVersion: string | null;
 }
 
 export function buildHealthReport(input: {
   version: string;
   commit: string | null;
   databaseUp: boolean;
+  schemaVersion: string | null;
 }): HealthReport {
   return {
     status: input.databaseUp ? 'ok' : 'unhealthy',
     version: input.version,
     commit: input.commit,
     database: input.databaseUp ? 'up' : 'down',
+    schemaVersion: input.schemaVersion,
   };
 }

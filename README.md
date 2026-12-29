@@ -143,6 +143,42 @@ cross-cutting concerns:
 loudly without it). `.env.example` lists every variable the project
 uses or will use, each with its purpose; copy it to `.env.local`.
 
+## Deploy (Railway)
+
+The app deploys to Railway from `railway.toml`: Nixpacks builds the
+Next.js app, `npm start` serves it, and `npx prisma migrate deploy`
+runs as the pre-deploy step so pending migrations land before traffic
+switches. Two environments — **staging** and **production** — each get
+their own app service and their own Postgres service; secrets are set
+per environment in the dashboard, never in the repo.
+
+What to run:
+
+1. Create the staging environment: a Postgres service plus the app
+   service (GitHub repo, branch `main`). Set `DATABASE_URL` from the
+   Postgres service's variables and `NODE_ENV=production`.
+2. Push a commit or redeploy: Railway builds, runs `migrate deploy`,
+   starts the app, and probes `GET /api/health`.
+3. Verify staging: `curl https://<staging-domain>/api/health` returns
+   `200` with `"status":"ok"`, `"database":"up"` and `"schemaVersion"`
+   equal to the latest folder under `prisma/migrations/` (for example
+   `20261228021629_init`).
+4. Repeat for production with its own Postgres and secrets. Keep
+   `DATABASE_URL` and any keys different between the two — never share
+   a database or a secret across environments.
+
+What to check on every deploy: the health endpoint over HTTPS, the
+`schemaVersion` field against the migrations folder, and the deploy
+logs for the pre-deploy migration output.
+
+How to roll back: in the Railway dashboard open the service's
+**Deployments** tab, pick the previous successful deployment and
+choose **Redeploy**. The app code rolls back immediately; the database
+is not rolled back, so only roll back across commits whose migrations
+are backward compatible (or roll the migration forward with a new
+migration that restores the old shape). To verify the rollback, hit
+`/api/health` again and confirm `commit` matches the older SHA.
+
 ## Folder map
 
 - `src/app/` — routes and screens only (App Router); locale routes live under `[locale]`.

@@ -45,6 +45,7 @@ describe('GET /api/health (integration)', () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body.status).toBe('ok');
     expect(body.database).toBe('up');
+    expect(body.schemaVersion).toBe('20261228021629_init');
     expect(typeof body.version).toBe('string');
 
     const lines = log.mock.calls

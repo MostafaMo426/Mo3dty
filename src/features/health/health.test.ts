@@ -28,11 +28,14 @@ afterEach(() => {
 
 describe('getHealthReport', () => {
   it('returns the report when the database answers', async () => {
-    state.queryRaw.mockResolvedValue([{ '?column?': 1 }]);
+    state.queryRaw
+      .mockResolvedValueOnce([{ '?column?': 1 }])
+      .mockResolvedValueOnce([{ migration_name: '20261228021629_init' }]);
     const report = await getHealthReport();
     expect(report.status).toBe('ok');
     expect(report.database).toBe('up');
     expect(report.version).toBeTruthy();
+    expect(report.schemaVersion).toBe('20261228021629_init');
   });
 
   it('throws service_unavailable when the ping is refused', async () => {
