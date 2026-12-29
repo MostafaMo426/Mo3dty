@@ -4,9 +4,9 @@
 // an empty object — never null. `npm test` starts the test database
 // (scripts/test-with-db.mjs) and sets DATABASE_URL, so this file always
 // runs against the migrated schema — it fails loudly rather than
-// skipping when the variable is absent. Fixtures are created and
-// deleted inside the test — nothing is left behind.
-import { afterAll, describe, expect, it } from 'vitest';
+// skipping when the variable is absent. Fixtures are created in
+// beforeAll and deleted in afterAll — nothing is left behind.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 
 if (!process.env.DATABASE_URL) {
@@ -31,11 +31,35 @@ const typeId = `specs-type-${suffix}`;
 const filledId = `specs-listing-filled-${suffix}`;
 const emptyId = `specs-listing-empty-${suffix}`;
 
+// A fresh container's first queries pay the whole connect cost and can
+// exceed the default 5s test timeout on a loaded machine.
+const DB_TEST_TIMEOUT = 30_000;
+
 async function cleanup() {
   await prisma.listing.deleteMany({ where: { id: { in: [filledId, emptyId] } } });
   await prisma.equipmentType.deleteMany({ where: { id: typeId } });
   await prisma.user.deleteMany({ where: { id: ownerId } });
 }
+
+beforeAll(async () => {
+  await cleanup();
+  // Warm the connection pool before the timed tests start.
+  await prisma.$queryRaw`SELECT 1`;
+  await prisma.user.create({
+    data: { id: ownerId, name: 'Specs Owner', email: `specs-${suffix}@test.local`, role: 'owner' },
+  });
+  await prisma.equipmentType.create({
+    data: {
+      id: typeId,
+      slug: `specs-type-${suffix}`,
+      nameAr: 'حفار',
+      nameEn: 'Excavator',
+      descriptionAr: '',
+      descriptionEn: '',
+      specFields: [{ key: 'bucket', label: 'Bucket', unit: 'm3', required: true }],
+    },
+  });
+}, DB_TEST_TIMEOUT);
 
 afterAll(async () => {
   await cleanup().catch(() => {});
@@ -43,22 +67,7 @@ afterAll(async () => {
 });
 
 describe('Listing.specs storage', () => {
-  it('round-trips a non-empty specs object intact', async () => {
-    await cleanup();
-    await prisma.user.create({
-      data: { id: ownerId, name: 'Specs Owner', email: `specs-${suffix}@test.local`, role: 'owner' },
-    });
-    await prisma.equipmentType.create({
-      data: {
-        id: typeId,
-        slug: `specs-type-${suffix}`,
-        nameAr: 'حفار',
-        nameEn: 'Excavator',
-        descriptionAr: '',
-        descriptionEn: '',
-        specFields: [{ key: 'bucket', label: 'Bucket', unit: 'm3', required: true }],
-      },
-    });
+  it('round-trips a non-empty specs object intact', { timeout: DB_TEST_TIMEOUT }, async () => {
     const specs = { bucket: '1.2', operatingWeight: '22 t' };
     await prisma.listing.create({
       data: {
@@ -79,7 +88,7 @@ describe('Listing.specs storage', () => {
     expect(row.specs).not.toBeNull();
   });
 
-  it('defaults specs to an empty object, never null', async () => {
+  it('defaults specs to an empty object, never null', { timeout: DB_TEST_TIMEOUT }, async () => {
     await prisma.listing.create({
       data: {
         id: emptyId,
