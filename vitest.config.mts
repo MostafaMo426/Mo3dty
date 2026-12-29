@@ -1,6 +1,9 @@
-// Vitest configuration: runs the pure domain and lib tests with no database and no React.
+// Vitest configuration: runs the pure domain, lib, feature and data
+// unit tests with no database and no React. *.integration.test.ts
+// files are excluded — they run under vitest.integration.config.mts
+// against a real Postgres via `npm run test:integration`.
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -10,6 +13,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'eslint-rules/**/*.test.mjs'],
+    exclude: [...configDefaults.exclude, 'src/**/*.integration.test.ts'],
     environment: 'node',
     setupFiles: ['src/test-setup.ts'],
     // Pin the test clock to UTC so locale-format's Africa/Cairo assertions

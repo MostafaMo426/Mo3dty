@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:integration": "node scripts/test-integration.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate"
   },

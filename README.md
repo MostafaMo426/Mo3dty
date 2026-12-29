@@ -110,6 +110,27 @@ cross-cutting concerns:
   role, outcome, status and duration. No personal data: no user id,
   email, IP, user agent or query string.
 
+## Testing
+
+- **Unit tests** (`npm test`, vitest) — domain rules, lib helpers,
+  features with their data seams mocked, and data-layer functions with
+  Prisma stubbed at its boundary. No database needed; files match
+  `src/**/*.test.ts(x)`.
+- **Integration tests** (`npm run test:integration`) — the
+  `*.integration.test.ts` files run routes and data functions against
+  a real Postgres. The script starts a throwaway `postgres:16-alpine`
+  container, runs `prisma migrate deploy`, executes the tests and
+  always removes the container — nothing is left behind. On machines
+  without Docker, set `MO3DTY_TEST_DATABASE_URL` to any Postgres
+  instead; with neither, the run skips with a notice.
+- **One test** — `npx vitest run src/path/to/file.test.ts` (add
+  `-t "name"` to run a single case). Integration files need the
+  integration config: `npx vitest run --config vitest.integration.config.mts src/path/file.integration.test.ts`.
+- **CI** — `.github/workflows/ci.yml` runs typecheck, lint, unit
+  tests, integration tests and the production build on every pull
+  request; a red check must block the merge (mark the checks required
+  in the repository settings).
+
 ## Environment variables
 
 `DATABASE_URL` is required for the API routes (`/api/health` fails
