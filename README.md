@@ -143,6 +143,72 @@ cross-cutting concerns:
 loudly without it). `.env.example` lists every variable the project
 uses or will use, each with its purpose; copy it to `.env.local`.
 
+## Deploy (Vercel app + Railway Postgres)
+
+The app deploys to **Vercel**; only the databases live on **Railway**.
+Railway hosts two Postgres services — one for staging, one for
+production — each with its own credentials. Nothing about Railway
+builds or runs this repo: there is no `railway.toml`, so no second copy
+of the app can be deployed from it.
+
+Migrations run inside the Vercel build. `npm run build` invokes
+`scripts/vercel-build.mjs`, which runs `npx prisma migrate deploy`
+**only when `VERCEL_ENV=production`**, then `next build`. Preview
+deployments (every pull request) skip the migration entirely — they
+must never alter a database. The exact command the production build
+runs is:
+
+```
+npx prisma migrate deploy && npx next build
+```
+
+The alternative — a CI release step running the same command against
+the production `DATABASE_URL` before promoting a deployment — was not
+chosen: it adds a second place that must hold the production secret
+and can drift from the build; the guarded build step keeps one
+deploy path.
+
+What to run:
+
+1. In Railway, create **two** Postgres services (staging and
+   production). Each gets its own generated credentials; never share
+   a database or a secret between them.
+2. In Vercel, create **two projects** from this repo — one for staging,
+   one for production. In each project's settings set `DATABASE_URL`
+   on the **Production** environment scope to that environment's
+   Railway URL: the staging project's Production scope gets the staging
+   Railway URL, the production project's Production scope gets the
+   production Railway URL. Staging is its own project (not the Preview
+   scope of the production project) precisely so its deploys run with
+   `VERCEL_ENV=production` and migrate the staging database — while
+   Preview deployments in both projects stay migration-free. Nothing
+   goes in the repo; `.env.example` documents the variable only.
+3. Deploy: merge to `main` (production) or open a pull request
+   (preview). The production build log shows the
+   `vercel-build: VERCEL_ENV=production` line followed by the
+   `prisma migrate deploy` output; preview logs show the skip line.
+
+What to check on every production deploy:
+
+- `curl https://<production-domain>/api/health` returns `200` with
+  `"status":"ok"`, `"database":"up"`, `"commit"` equal to the deployed
+  SHA, and `"schemaVersion"` equal to the latest folder under
+  `prisma/migrations/` (for example `20261228021629_init`).
+- The build log shows the migration output — a failed migration fails
+  the build before any traffic switches.
+- On a **staging** deployment, `curl https://<staging-domain>/api/health`
+  must show `"schemaVersion"` equal to the latest folder under
+  `prisma/migrations/` — that is the check that proves staging
+  migrations actually run.
+
+How to roll back: Vercel **Instant Rollback** (or promote a previous
+deployment) returns the app to the older build immediately. The
+database is **not** rolled back, so only roll back across commits whose
+migrations are backward compatible — or ship a new migration that
+restores the old shape. Verify with `/api/health`: `commit` must match
+the older SHA and `schemaVersion` must still be a migration the rolled
+-back code understands.
+
 ## Folder map
 
 - `src/app/` — routes and screens only (App Router); locale routes live under `[locale]`.

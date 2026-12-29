@@ -86,6 +86,15 @@ imports of each layer.
 - No new dependency without a line in the pull request saying why it is
   needed and what it costs.
 
+## Shared development machine
+
+The development machine is shared: other projects keep their Docker
+containers, volumes and images on it. Never run `docker compose down
+-v`, `docker volume prune`, `docker system prune` or `docker system
+prune -a`; never delete a container, volume or image you did not create.
+Clean up with `docker compose down` on this project's compose file
+only.
+
 ## Branch and commit rule
 
 - Work only on the task's own branch, named `devin/phase-<n>-task-<x>-<y>`,

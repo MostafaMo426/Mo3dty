@@ -23,6 +23,7 @@ describe('GET /api/health', () => {
       version: '0.1.0',
       commit: 'abc123',
       database: 'up',
+      schemaVersion: '20261228021629_init',
     });
     const res = await GET(new Request('http://localhost/api/health'));
     expect(res.status).toBe(200);
@@ -31,6 +32,7 @@ describe('GET /api/health', () => {
       version: '0.1.0',
       commit: 'abc123',
       database: 'up',
+      schemaVersion: '20261228021629_init',
     });
   });
 
