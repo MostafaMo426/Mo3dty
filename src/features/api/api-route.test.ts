@@ -27,6 +27,11 @@ vi.mock('./request-context', async (importOriginal) => {
 const sessions = vi.hoisted(() => ({ findSessionByToken: vi.fn() }));
 vi.mock('@/data/sessions', () => sessions);
 
+// Sentry is replaced wholesale: no network, and each test can count
+// captureException calls exactly.
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock('@sentry/nextjs', () => sentry);
+
 function post(body: unknown, headers: Record<string, string> = {}) {
   return new Request('http://localhost/api/things?x=1', {
     method: 'POST',
@@ -46,6 +51,7 @@ function loggedLines(
 afterEach(() => {
   vi.restoreAllMocks();
   sessions.findSessionByToken.mockReset();
+  sentry.captureException.mockClear();
 });
 
 describe('apiRoute', () => {
@@ -127,6 +133,39 @@ describe('apiRoute', () => {
     expect((await res.json()).error.code).toBe('internal_error');
     expect(loggedLines(log)).toHaveLength(1);
     expect(loggedLines(log)[0]).toMatchObject({ outcome: 'server_error', status: 500 });
+  });
+
+  it('reports a thrown error to Sentry exactly once', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const failure = new Error('boom');
+    const GET = apiRoute(async () => {
+      throw failure;
+    });
+    const res = await GET(new Request('http://localhost/api/x'));
+    expect(res.status).toBe(500);
+    expect(sentry.captureException).toHaveBeenCalledTimes(1);
+    expect(sentry.captureException).toHaveBeenCalledWith(failure);
+  });
+
+  it('does not report a caller-caused 400 to Sentry', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const POST = apiRoute(
+      async () => Response.json({}),
+      { body: z.object({ nights: z.number().int() }) },
+    );
+    const res = await POST(post({ nights: 'x' }));
+    expect(res.status).toBe(400);
+    expect(sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('does not report a caller-caused ApiError to Sentry', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const GET = apiRoute(async () => {
+      throw new ApiError('not_found', 404, 'apiErrors.notFound');
+    });
+    const res = await GET(new Request('http://localhost/api/missing'));
+    expect(res.status).toBe(404);
+    expect(sentry.captureException).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid body with field and issues before the handler runs', async () => {
