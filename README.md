@@ -112,17 +112,23 @@ cross-cutting concerns:
 
 ## Testing
 
-- **Unit tests** (`npm test`, vitest) — domain rules, lib helpers,
-  features with their data seams mocked, and data-layer functions with
-  Prisma stubbed at its boundary. No database needed; files match
-  `src/**/*.test.ts(x)`.
+- **Unit tests** (`npm test`) — domain rules, lib helpers, features
+  with their data seams mocked, and data-layer functions with Prisma
+  stubbed at its boundary. `npm test` starts a real Postgres first
+  (see below), so database-backed tests like the `Listing.specs`
+  round-trip run against the migrated schema instead of skipping;
+  files match `src/**/*.test.ts(x)`.
 - **Integration tests** (`npm run test:integration`) — the
   `*.integration.test.ts` files run routes and data functions against
-  a real Postgres. The script starts a throwaway `postgres:16-alpine`
-  container, runs `prisma migrate deploy`, executes the tests and
-  always removes the container — nothing is left behind. On machines
-  without Docker, set `MO3DTY_TEST_DATABASE_URL` to any Postgres
-  instead; with neither, the run skips with a notice.
+  the same kind of database. Both commands share one runner,
+  `scripts/test-with-db.mjs`: it starts a throwaway
+  `postgres:16-alpine` container, runs `prisma migrate deploy` (the
+  real migration chain, exactly like a deploy), executes vitest and
+  always removes the container — on success, on test failure, on
+  setup failure and on SIGINT/SIGTERM. Nothing is left behind. On
+  machines without Docker, set `MO3DTY_TEST_DATABASE_URL` to a
+  disposable Postgres instead (migrations are applied to it); with
+  neither, the run fails loudly.
 - **One test** — `npx vitest run src/path/to/file.test.ts` (add
   `-t "name"` to run a single case). Integration files need the
   integration config: `npx vitest run --config vitest.integration.config.mts src/path/file.integration.test.ts`.

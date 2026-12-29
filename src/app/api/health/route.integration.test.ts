@@ -4,8 +4,10 @@
 // stubbed; it is the prerender opt-out that has no meaning outside a
 // real Next.js request scope. Runs only under
 // vitest.integration.config.mts with DATABASE_URL set.
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { setTimeout as delay } from 'node:timers/promises';
 import { GET } from './route';
+import { getHealthReport } from '@/features/health/health';
 import { REQUEST_ID_HEADER } from '@/lib/request-context';
 
 vi.mock('next/server', async (importOriginal) => ({
@@ -14,6 +16,21 @@ vi.mock('next/server', async (importOriginal) => ({
 }));
 
 afterEach(() => vi.restoreAllMocks());
+
+beforeAll(async () => {
+  // Warm the connection pool through the real feature path: the ping's
+  // 2s bound measures a live query, and a cold Prisma connect to a
+  // fresh container can exceed it — that would flake the test, not
+  // the product. Retry until the pool is warm (bounded).
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    try {
+      await getHealthReport();
+      return;
+    } catch {
+      await delay(500);
+    }
+  }
+});
 
 describe('GET /api/health (integration)', () => {
   it('answers 200 with the report, request id and one log line', async () => {

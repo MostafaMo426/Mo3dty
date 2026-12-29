@@ -1,8 +1,8 @@
 // Vitest configuration for integration tests: the *.integration.test.ts
 // files that run against a real Postgres (a throwaway container started
-// by scripts/test-integration.mjs, or MO3DTY_TEST_DATABASE_URL for
-// machines without Docker). Separate from the unit config so `npm test`
-// never needs a database.
+// by scripts/test-with-db.mjs, or MO3DTY_TEST_DATABASE_URL for
+// machines without Docker). Separate from the unit config; `npm test`
+// runs the unit config against the same kind of database.
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 

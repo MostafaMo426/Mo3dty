@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
-    "test:integration": "node scripts/test-integration.mjs",
+    "test": "node scripts/test-with-db.mjs",
+    "test:integration": "node scripts/test-with-db.mjs --config vitest.integration.config.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "postinstall": "prisma generate"
   },

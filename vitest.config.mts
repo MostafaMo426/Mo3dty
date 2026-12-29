@@ -1,7 +1,9 @@
-// Vitest configuration: runs the pure domain, lib, feature and data
-// unit tests with no database and no React. *.integration.test.ts
-// files are excluded — they run under vitest.integration.config.mts
-// against a real Postgres via `npm run test:integration`.
+// Vitest configuration: the unit suite — domain rules, lib helpers,
+// features with mocked seams, data functions with Prisma stubbed, plus
+// the database-backed tests that `npm test` runs against the container
+// DATABASE_URL that scripts/test-with-db.mjs provides. *.integration.
+// test.ts files are excluded — they run under
+// vitest.integration.config.mts.
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
 
