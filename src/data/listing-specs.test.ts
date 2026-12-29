@@ -1,21 +1,29 @@
 // Round-trip test for Listing.specs against a real Postgres: the column
 // is Json NOT NULL DEFAULT '{}', so a listing must store and return its
 // spec values intact and a listing created without specs must read back
-// an empty object — never null. Runs only when DATABASE_URL is set
-// (.env.local is loaded when present); task 2.4 moves DB-backed tests
-// onto their own containerized database. Fixtures are created and
+// an empty object — never null. `npm test` starts the test database
+// (scripts/test-with-db.mjs) and sets DATABASE_URL, so this file always
+// runs against the migrated schema — it fails loudly rather than
+// skipping when the variable is absent. Fixtures are created and
 // deleted inside the test — nothing is left behind.
 import { afterAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 
-try {
-  process.loadEnvFile('.env.local');
-} catch {
-  // No .env.local — DATABASE_URL may still come from the environment.
+if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile('.env.local');
+  } catch {
+    // No .env.local — the check below reports the missing variable.
+  }
+}
+if (!process.env.DATABASE_URL) {
+  throw new Error(
+    'DATABASE_URL is not set — run `npm test` (it starts the test ' +
+      'database) or point MO3DTY_TEST_DATABASE_URL at a Postgres.',
+  );
 }
 
 const prisma = new PrismaClient();
-const hasDatabase = Boolean(process.env.DATABASE_URL);
 
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const ownerId = `specs-owner-${suffix}`;
@@ -30,11 +38,11 @@ async function cleanup() {
 }
 
 afterAll(async () => {
-  if (hasDatabase) await cleanup().catch(() => {});
+  await cleanup().catch(() => {});
   await prisma.$disconnect();
 });
 
-describe.skipIf(!hasDatabase)('Listing.specs storage', () => {
+describe('Listing.specs storage', () => {
   it('round-trips a non-empty specs object intact', async () => {
     await cleanup();
     await prisma.user.create({

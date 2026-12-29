@@ -1,0 +1,39 @@
+# CI: every pull request must pass typecheck, lint, unit tests,
+# integration tests (real Postgres container) and the production
+# build. A red check blocks the merge — mark this workflow's checks
+# as required on main in the repository settings.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Integration tests (Postgres container)
+        run: npm run test:integration
+
+      - name: Production build
+        run: npm run build

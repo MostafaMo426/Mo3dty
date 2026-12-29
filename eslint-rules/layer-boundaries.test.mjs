@@ -14,7 +14,9 @@ const ruleTester = new RuleTester({
 });
 
 describe('layer-boundaries rule', () => {
-  it('accepts allowed imports and rejects every forbidden direction', () => {
+  // RuleTester spins up ESLint per case — CPU-heavy, so it gets a
+  // wider timeout than the 5s default to stay reliable under load.
+  it('accepts allowed imports and rejects every forbidden direction', { timeout: 20000 }, () => {
     ruleTester.run('boundaries', rule, {
       valid: [
         // domain may import domain and node: builtins only

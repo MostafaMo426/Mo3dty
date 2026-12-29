@@ -1,6 +1,11 @@
-// Vitest configuration: runs the pure domain and lib tests with no database and no React.
+// Vitest configuration: the unit suite — domain rules, lib helpers,
+// features with mocked seams, data functions with Prisma stubbed, plus
+// the database-backed tests that `npm test` runs against the container
+// DATABASE_URL that scripts/test-with-db.mjs provides. *.integration.
+// test.ts files are excluded — they run under
+// vitest.integration.config.mts.
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -10,6 +15,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'eslint-rules/**/*.test.mjs'],
+    exclude: [...configDefaults.exclude, 'src/**/*.integration.test.ts'],
     environment: 'node',
     setupFiles: ['src/test-setup.ts'],
     // Pin the test clock to UTC so locale-format's Africa/Cairo assertions
