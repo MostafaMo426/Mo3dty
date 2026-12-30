@@ -45,7 +45,18 @@ describe('GET /api/health (integration)', () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body.status).toBe('ok');
     expect(body.database).toBe('up');
-    expect(body.schemaVersion).toBe('20261228021629_init');
+    // The latest applied migration equals the newest folder under
+    // prisma/migrations — the deploy check the README documents.
+    const { readdirSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const latest = readdirSync(join(__dirname, '../../../../prisma/migrations'), {
+      withFileTypes: true,
+    })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort()
+      .at(-1);
+    expect(body.schemaVersion).toBe(latest);
     expect(typeof body.version).toBe('string');
 
     const lines = log.mock.calls

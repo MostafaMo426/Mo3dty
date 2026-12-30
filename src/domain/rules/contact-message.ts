@@ -16,7 +16,16 @@ export interface ContactMessageInput {
 /** Stable field keys the UI maps to catalog messages. */
 export type ContactFieldKey = 'name' | 'email' | 'subject' | 'message';
 
-export type ContactIssueCode = 'required' | 'invalidEmail';
+export type ContactIssueCode = 'required' | 'invalidEmail' | 'tooLong';
+
+/** Maximum length of each field, in characters — mirrored by maxLength
+ *  on the inputs so the browser stops oversized text before it is sent. */
+export const CONTACT_FIELD_LIMITS = {
+  name: 120,
+  email: 254,
+  subject: 200,
+  message: 5000,
+} as const;
 
 export interface ContactIssue {
   field: ContactFieldKey;
@@ -37,17 +46,29 @@ export function validateContactMessage(
   input: ContactMessageInput,
 ): ContactIssue[] {
   const issues: ContactIssue[] = [];
-  if (!isFilled(input.name)) issues.push({ field: 'name', code: 'required' });
+  const over = (field: ContactFieldKey) =>
+    input[field].trim().length > CONTACT_FIELD_LIMITS[field];
+  if (!isFilled(input.name)) {
+    issues.push({ field: 'name', code: 'required' });
+  } else if (over('name')) {
+    issues.push({ field: 'name', code: 'tooLong' });
+  }
   if (!isFilled(input.email)) {
     issues.push({ field: 'email', code: 'required' });
   } else if (!EMAIL_PATTERN.test(input.email.trim())) {
     issues.push({ field: 'email', code: 'invalidEmail' });
+  } else if (over('email')) {
+    issues.push({ field: 'email', code: 'tooLong' });
   }
   if (!isFilled(input.subject)) {
     issues.push({ field: 'subject', code: 'required' });
+  } else if (over('subject')) {
+    issues.push({ field: 'subject', code: 'tooLong' });
   }
   if (!isFilled(input.message)) {
     issues.push({ field: 'message', code: 'required' });
+  } else if (over('message')) {
+    issues.push({ field: 'message', code: 'tooLong' });
   }
   return issues;
 }

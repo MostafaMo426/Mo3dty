@@ -91,6 +91,24 @@ describe('validateListingDraft', () => {
     expect(issues.map((issue) => issue.field)).toContain('type');
     expect(issues.some((issue) => issue.field.startsWith('spec.'))).toBe(false);
   });
+
+  it('rejects fields over their length cap', () => {
+    const issues = validateListingDraft(
+      draft({
+        title: 'x'.repeat(161),
+        description: 'x'.repeat(5001),
+        city: 'x'.repeat(121),
+        specs: { depth: 'x'.repeat(121) },
+      }),
+      TYPE,
+    );
+    expect(issues).toEqual([
+      { field: 'title', code: 'tooLong' },
+      { field: 'description', code: 'tooLong' },
+      { field: 'city', code: 'tooLong' },
+      { field: 'spec.depth', specLabel: 'Dig depth', code: 'tooLong' },
+    ]);
+  });
 });
 
 describe('canAddPhoto', () => {

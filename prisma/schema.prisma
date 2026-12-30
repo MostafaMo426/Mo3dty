@@ -55,6 +55,11 @@ model User {
   id          String   @id @default(cuid())
   name        String
   email       String   @unique
+  /// Slow-algorithm password hash (scrypt); never the password itself.
+  passwordHash String
+  /// Null until the emailed confirmation link is used; login refuses
+  /// unconfirmed accounts.
+  emailVerifiedAt DateTime?
   phone       String?
   role        UserRole
   /// Only meaningful for clients; owners and admins do not rent.
@@ -70,6 +75,7 @@ model User {
   updatedAt   DateTime @updatedAt
 
   sessions      Session[]
+  authTokens    AuthToken[]
   listings      Listing[]
   bookingsAsClient Booking[] @relation("BookingClient")
   bookingsAsOwner  Booking[] @relation("BookingOwner")
@@ -94,6 +100,38 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+enum AuthTokenPurpose {
+  email_confirm
+  password_reset
+}
+
+/// Single-use emailed tokens (email confirmation now, password reset in
+/// the next task). Only the sha256 of the token is stored — the raw
+/// value exists solely in the email link. usedAt marks consumption so a
+/// link works exactly once; expiresAt bounds its lifetime.
+model AuthToken {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+  ipAddress String?
+
+  @@index([userId, purpose])
+}
+
+/// Fixed-window rate-limit counters shared by signup resend, sign-in
+/// and password reset. The key names the bucket ('confirm-resend:email:…',
+/// 'login:ip:…'); count resets when resetAt passes.
+model RateLimitBucket {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
 }
 
 // ---------- catalog ----------
@@ -492,6 +530,9 @@ model AuditEvent {
   entityId   String
   before     Json?
   after      Json?
+  /// The x-request-id of the request that caused the change, when it
+  /// came through the API; null for system actions.
+  requestId  String?
   createdAt  DateTime @default(now())
 
   @@index([entityType, entityId])

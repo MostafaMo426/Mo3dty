@@ -42,6 +42,22 @@ describe('validateContactMessage', () => {
       validateContactMessage({ ...valid, email: ' a@b.co ' }),
     ).toEqual([]);
   });
+
+  it('rejects fields over their length cap', () => {
+    const issues = validateContactMessage({
+      ...valid,
+      name: 'x'.repeat(121),
+      email: `${'a'.repeat(250)}@b.co`,
+      subject: 'x'.repeat(201),
+      message: 'x'.repeat(5001),
+    });
+    expect(issues).toEqual([
+      { field: 'name', code: 'tooLong' },
+      { field: 'email', code: 'tooLong' },
+      { field: 'subject', code: 'tooLong' },
+      { field: 'message', code: 'tooLong' },
+    ]);
+  });
 });
 
 describe('isHoneypotFilled', () => {

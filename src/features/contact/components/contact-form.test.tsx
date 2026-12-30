@@ -22,6 +22,7 @@ const labels: ContactFormLabels = {
   unavailable: 'The form is not available right now — please email us at:',
   required: 'This field is required',
   invalidEmail: 'Enter a valid email address',
+  tooLong: 'This field is too long',
   honeypot: 'Leave this field empty',
 };
 

@@ -49,10 +49,14 @@ npx prisma migrate status                # what is applied vs pending
 
 ### Schema
 
-Seventeen tables in `prisma/schema.prisma`, grouped:
+Nineteen tables in `prisma/schema.prisma`, grouped:
 
 - **People** — `User` (role `client`/`owner`/`admin`, `renterKind`,
-  locale/theme prefs, onboarding + verification state), `Session`.
+  scrypt `passwordHash`, `emailVerifiedAt`, locale/theme prefs,
+  onboarding + verification state), `Session`, `AuthToken`
+  (single-use emailed links — only the sha256 is stored),
+  `RateLimitBucket` (fixed-window counters shared by resend,
+  sign-in and reset).
 - **Catalog** — `Category`, `EquipmentType` (bilingual names,
   `specFields` JSON, approval status), `TypeRequest` (owner-proposed
   types awaiting admin review).
@@ -68,7 +72,7 @@ Seventeen tables in `prisma/schema.prisma`, grouped:
   content hash, signature).
 - **Demand** — `DemandSnapshot` (one row per type per month).
 - **Audit** — `AuditEvent` (append-only: actor, action, entity,
-  before/after).
+  before/after, request id).
 
 Conventions: ids are cuid; mutable tables carry `updatedAt`, the two
 logs do not. **Money is integer piastres** — fields end in `Minor`.
@@ -239,8 +243,8 @@ contract every task obeys is `AGENTS.md`; the brand rules are in
 | Phase | Name | State | Pull request |
 |---|---|---|---|
 | 1 | The front end: the whole design | done | #1–#34 |
-| 2 | The backend foundation | in progress | #35–#40 |
-| 3 | Accounts, roles and the four admins | not started | — |
+| 2 | The backend foundation | in progress | #35–#42 |
+| 3 | Accounts, roles and the four admins | in progress | #43 |
 | 4 | Bilingual content, end to end | not started | — |
 | 5 | The catalog, type requests and demand analysis | not started | — |
 | 6 | Listings and photos | not started | — |

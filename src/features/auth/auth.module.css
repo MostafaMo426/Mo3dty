@@ -1,0 +1,54 @@
+/* Auth screens: signup, check-your-inbox and the confirm result.
+   All colours, spacing, radii and type sizes come from tokens.css;
+   the layout is a single centred column so nothing scrolls sideways
+   at 320px. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  max-width: 30rem;
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  margin: 0;
+}
+
+.intro {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.notice {
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+}
+
+.noticeError {
+  composes: notice;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
