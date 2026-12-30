@@ -9,6 +9,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/button';
 import { Input } from '@/components/fields';
+import { AUTH_FIELD_LIMITS } from '../auth-field-limits';
 import styles from '../auth.module.css';
 
 export interface ResendFormLabels {
@@ -74,6 +75,7 @@ export function ResendForm({ initialEmail, labels }: ResendFormProps) {
         name="email"
         type="email"
         autoComplete="email"
+        maxLength={AUTH_FIELD_LIMITS.email}
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}

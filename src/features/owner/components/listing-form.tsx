@@ -10,6 +10,7 @@ import type { EquipmentType } from '@/domain/types/equipment-type';
 import type { BlockedDates } from '@/domain/types/listing';
 import type { Locale } from '@/lib/i18n';
 import {
+  LISTING_DRAFT_LIMITS,
   validateListingDraft,
   type DraftIssue,
   type ListingDraftInput,
@@ -52,6 +53,7 @@ export interface ListingFormLabels {
   blockedOrderError: string;
   issuesTitle: string;
   requiredSuffix: string;
+  tooLongSuffix: string;
   saveDraft: string;
   submitForApproval: string;
   saving: string;
@@ -108,10 +110,13 @@ export function ListingForm({
     return locale === 'ar' ? type.nameAr : type.nameEn;
   }
 
+  function issueSuffix(issue: DraftIssue): string {
+    return issue.code === 'tooLong' ? labels.tooLongSuffix : labels.requiredSuffix;
+  }
+
   function issueFor(field: string): string | undefined {
-    return issues?.some((issue) => issue.field === field)
-      ? labels.requiredSuffix
-      : undefined;
+    const issue = issues?.find((candidate) => candidate.field === field);
+    return issue ? issueSuffix(issue) : undefined;
   }
 
   function issueLabel(issue: DraftIssue): string {
@@ -120,6 +125,8 @@ export function ListingForm({
         return labels.typeLabel;
       case 'title':
         return labels.titleLabel;
+      case 'description':
+        return labels.description;
       case 'city':
         return labels.cityLabel;
       case 'photo':
@@ -177,7 +184,7 @@ export function ListingForm({
           <ul className={styles.issuesList}>
             {issues.map((issue) => (
               <li key={issue.field}>
-                {issueLabel(issue)}: {labels.requiredSuffix}
+                {issueLabel(issue)}: {issueSuffix(issue)}
               </li>
             ))}
           </ul>
@@ -226,6 +233,7 @@ export function ListingForm({
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           error={issueFor('title')}
+          maxLength={LISTING_DRAFT_LIMITS.title}
           required
         />
         <TextArea
@@ -233,6 +241,7 @@ export function ListingForm({
           placeholder={labels.descriptionPlaceholder}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
+          maxLength={LISTING_DRAFT_LIMITS.description}
           rows={4}
         />
         <Input
@@ -241,6 +250,7 @@ export function ListingForm({
           value={city}
           onChange={(event) => setCity(event.target.value)}
           error={issueFor('city')}
+          maxLength={LISTING_DRAFT_LIMITS.city}
           required
         />
       </Card>
@@ -257,6 +267,7 @@ export function ListingForm({
                   setSpecs((current) => ({ ...current, [spec.key]: event.target.value }))
                 }
                 error={issueFor(`spec.${spec.key}`)}
+                maxLength={LISTING_DRAFT_LIMITS.specValue}
                 required={spec.required}
               />
             ))}
@@ -271,6 +282,7 @@ export function ListingForm({
             label={labels.pricePerDay}
             placeholder={labels.pricePerDayPlaceholder}
             inputMode="decimal"
+            maxLength={15}
             value={pricePerDay}
             onChange={(event) => setPricePerDay(event.target.value)}
           />

@@ -45,6 +45,7 @@ export function ListingFormScreen({
     blockedOrderError: t('owner.form.blockedOrderError'),
     issuesTitle: t('owner.form.issuesTitle'),
     requiredSuffix: t('owner.form.required'),
+    tooLongSuffix: t('owner.form.tooLong'),
     saveDraft: t('owner.form.saveDraft'),
     submitForApproval: t('owner.form.submit'),
     saving: t('owner.form.saving'),

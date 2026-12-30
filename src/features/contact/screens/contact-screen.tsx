@@ -86,6 +86,7 @@ export function ContactScreen({ locale, endpoint }: ContactScreenProps) {
             unavailable: t('contact.unavailable'),
             required: t('contact.required'),
             invalidEmail: t('contact.invalidEmail'),
+            tooLong: t('contact.tooLong'),
             honeypot: t('contact.honeypot'),
           }}
         />

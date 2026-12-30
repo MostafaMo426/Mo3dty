@@ -13,6 +13,7 @@ import { Button } from '@/components/button';
 import { Input, TextArea } from '@/components/fields';
 import {
   buildContactPayload,
+  CONTACT_FIELD_LIMITS,
   isHoneypotFilled,
   validateContactMessage,
   type ContactFieldKey,
@@ -32,6 +33,7 @@ export interface ContactFormLabels {
   unavailable: string;
   required: string;
   invalidEmail: string;
+  tooLong: string;
   honeypot: string;
 }
 
@@ -48,7 +50,9 @@ type Status = 'idle' | 'sending' | 'success' | 'error';
 const EMPTY = { name: '', email: '', subject: '', message: '', honeypot: '' };
 
 function issueText(issue: ContactIssue, labels: ContactFormLabels): string {
-  return issue.code === 'invalidEmail' ? labels.invalidEmail : labels.required;
+  if (issue.code === 'invalidEmail') return labels.invalidEmail;
+  if (issue.code === 'tooLong') return labels.tooLong;
+  return labels.required;
 }
 
 export function ContactForm({ endpoint, email, labels }: ContactFormProps) {
@@ -124,6 +128,7 @@ export function ContactForm({ endpoint, email, labels }: ContactFormProps) {
         onChange={(e) => set('name')(e.target.value)}
         error={errors.name}
         autoComplete="name"
+        maxLength={CONTACT_FIELD_LIMITS.name}
         required
       />
       <Input
@@ -134,6 +139,7 @@ export function ContactForm({ endpoint, email, labels }: ContactFormProps) {
         onChange={(e) => set('email')(e.target.value)}
         error={errors.email}
         autoComplete="email"
+        maxLength={CONTACT_FIELD_LIMITS.email}
         required
       />
       <Input
@@ -142,6 +148,7 @@ export function ContactForm({ endpoint, email, labels }: ContactFormProps) {
         value={fields.subject}
         onChange={(e) => set('subject')(e.target.value)}
         error={errors.subject}
+        maxLength={CONTACT_FIELD_LIMITS.subject}
         required
       />
       <TextArea
@@ -150,6 +157,7 @@ export function ContactForm({ endpoint, email, labels }: ContactFormProps) {
         value={fields.message}
         onChange={(e) => set('message')(e.target.value)}
         error={errors.message}
+        maxLength={CONTACT_FIELD_LIMITS.message}
         rows={5}
         required
       />

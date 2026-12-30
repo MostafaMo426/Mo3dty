@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/button';
 import { Input } from '@/components/fields';
 import type { Locale } from '@/lib/i18n';
+import { AUTH_FIELD_LIMITS } from '../auth-field-limits';
 import styles from '../auth.module.css';
 
 export interface SignupFormLabels {
@@ -105,6 +106,7 @@ export function SignupForm({ locale, labels }: SignupFormProps) {
         id="signup-name"
         name="name"
         autoComplete="name"
+        maxLength={AUTH_FIELD_LIMITS.name}
         required
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -115,6 +117,7 @@ export function SignupForm({ locale, labels }: SignupFormProps) {
         name="email"
         type="email"
         autoComplete="email"
+        maxLength={AUTH_FIELD_LIMITS.email}
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -125,6 +128,7 @@ export function SignupForm({ locale, labels }: SignupFormProps) {
         name="password"
         type="password"
         autoComplete="new-password"
+        maxLength={AUTH_FIELD_LIMITS.password}
         required
         hint={labels.passwordHint}
         value={password}
@@ -136,6 +140,7 @@ export function SignupForm({ locale, labels }: SignupFormProps) {
         name="confirm-password"
         type="password"
         autoComplete="new-password"
+        maxLength={AUTH_FIELD_LIMITS.password}
         required
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
