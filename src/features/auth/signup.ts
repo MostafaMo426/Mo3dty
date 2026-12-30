@@ -1,5 +1,7 @@
-// Account signup: rate limit first (the same counter resend, sign-in
-// and reset use), then the password policy, then create-or-resend.
+// Account signup: the password policy runs first so rejected attempts
+// never consume the rate-limit budget, then the rate limit (the same
+// counter resend, sign-in and reset use), then create-or-resend — the
+// limit still sits ahead of every write and every send.
 // Every outcome returns the same 201 {ok, email} — verified, unverified
 // and unknown addresses are indistinguishable, so the endpoint never
 // enumerates accounts: a verified duplicate gets a short "you already
@@ -39,14 +41,6 @@ export async function signupAccount(input: SignupInput): Promise<SignupResult> {
   const locale: Locale = input.locale ?? 'ar';
   const ip = input.ipAddress ?? 'unknown';
 
-  // Abuse stop before any write or send: same counter family as resend.
-  for (const rule of signupRules(email, ip)) {
-    const result = await hitRateLimit(rule.key, rule.limit, rule.windowMs);
-    if (!result.allowed) {
-      throw new ApiError('rate_limited', 429, 'apiErrors.rateLimited');
-    }
-  }
-
   const issues: ApiErrorIssue[] = passwordIssues(input.password).map(
     (reason) => ({ field: 'password', reason }),
   );
@@ -58,6 +52,14 @@ export async function signupAccount(input: SignupInput): Promise<SignupResult> {
       'password',
       issues,
     );
+  }
+
+  // Abuse stop before any write or send: same counter family as resend.
+  for (const rule of signupRules(email, ip)) {
+    const result = await hitRateLimit(rule.key, rule.limit, rule.windowMs);
+    if (!result.allowed) {
+      throw new ApiError('rate_limited', 429, 'apiErrors.rateLimited');
+    }
   }
 
   const existing = await findUserAccountByEmail(email);

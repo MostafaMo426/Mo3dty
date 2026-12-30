@@ -1,7 +1,8 @@
-// Signup feature: rate limit before anything, password policy,
-// create-or-resend with identical 201 for every duplicate kind,
-// account-exists mail for verified duplicates, and audit on mail
-// failure. Data layer and mail are mocked — no database, no network.
+// Signup feature: password policy before the rate limit so rejected
+// attempts never burn the budget, then create-or-resend with identical
+// 201 for every duplicate kind, account-exists mail for verified
+// duplicates, and audit on mail failure. Data layer and mail are
+// mocked — no database, no network.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import { signupAccount } from './signup';
@@ -102,8 +103,21 @@ describe('signupAccount', () => {
       code: 'validation_failed',
       field: 'password',
     });
+    expect(rateLimit.hitRateLimit).not.toHaveBeenCalled();
     expect(users.createUserAccount).not.toHaveBeenCalled();
     expect(mail.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('does not let policy failures consume the signup budget', async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await expect(
+        signupAccount({ ...VALID, password: 'weak' }),
+      ).rejects.toMatchObject({ status: 400 });
+    }
+    expect(rateLimit.hitRateLimit).not.toHaveBeenCalled();
+    const result = await signupAccount(VALID);
+    expect(result).toEqual({ ok: true, email: 'new@example.com' });
+    expect(rateLimit.hitRateLimit).toHaveBeenCalledTimes(2);
   });
 
   it('reports issues for every broken password rule', async () => {
