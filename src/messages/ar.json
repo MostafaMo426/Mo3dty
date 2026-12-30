@@ -687,5 +687,12 @@
   "auth.email.confirmGreeting": "مرحباً {name}،",
   "auth.email.confirmBody": "أهلاً بك في {app}. أكّد بريدك الإلكتروني بفتح هذا الرابط:",
   "auth.email.confirmExpiry": "يعمل الرابط مرة واحدة وتنتهي صلاحيته خلال ٢٤ ساعة.",
-  "auth.email.confirmIgnore": "إذا لم تنشئ هذا الحساب، تجاهل هذا البريد."
+  "auth.email.confirmIgnore": "إذا لم تنشئ هذا الحساب، تجاهل هذا البريد.",
+  "auth.confirm.pendingTitle": "أكّد بريدك الإلكتروني",
+  "auth.confirm.pendingBody": "اضغط الزر لتفعيل حسابك. يعمل الرابط مرة واحدة.",
+  "auth.confirm.submit": "أكّد بريدي الإلكتروني",
+  "auth.email.existsSubject": "لديك حساب في {app} بالفعل",
+  "auth.email.existsGreeting": "مرحباً {name}،",
+  "auth.email.existsBody": "سجّل شخص ما في {app} بهذا البريد الإلكتروني. إذا كنت أنت، سجّل الدخول — أو أعد تعيين كلمة المرور إذا نسيتها.",
+  "auth.email.existsIgnore": "إذا لم تكن أنت، تجاهل هذا البريد."
 }

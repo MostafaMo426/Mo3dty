@@ -21,22 +21,38 @@ export async function hitRateLimit(
 ): Promise<RateLimitResult> {
   const now = new Date();
   const windowEnd = new Date(now.getTime() + windowMs);
-  const bucket = await prisma().rateLimitBucket.upsert({
+  // New buckets start at 0 and every attempt — including the first —
+  // goes through the increment below, so `limit` means `limit` attempts.
+  await prisma().rateLimitBucket.upsert({
     where: { key },
-    create: { key, count: 1, resetAt: windowEnd },
+    create: { key, count: 0, resetAt: windowEnd },
     update: {},
+  });
+  const bucket = await prisma().rateLimitBucket.findUniqueOrThrow({
+    where: { key },
   });
   let count: number;
   let resetAt: Date;
   if (bucket.resetAt <= now) {
-    // Window elapsed: restart the count atomically enough for a fixed
-    // window — a racing hit may overshoot by one, which is acceptable.
-    const fresh = await prisma().rateLimitBucket.update({
-      where: { key },
+    // Window elapsed: restart the count. updateMany guards the reset so
+    // a racing hit cannot double-count the boundary.
+    const restarted = await prisma().rateLimitBucket.updateMany({
+      where: { key, resetAt: bucket.resetAt },
       data: { count: 1, resetAt: windowEnd },
     });
-    count = fresh.count;
-    resetAt = fresh.resetAt;
+    if (restarted.count === 0) {
+      // Another request already restarted the window — count this hit
+      // inside the new window instead.
+      const bumped = await prisma().rateLimitBucket.update({
+        where: { key },
+        data: { count: { increment: 1 } },
+      });
+      count = bumped.count;
+      resetAt = bumped.resetAt;
+    } else {
+      count = 1;
+      resetAt = windowEnd;
+    }
   } else {
     const bumped = await prisma().rateLimitBucket.update({
       where: { key },

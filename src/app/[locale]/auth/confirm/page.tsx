@@ -17,12 +17,13 @@ export default async function ConfirmPage({
   searchParams,
 }: PageProps<'/[locale]/auth/confirm'>) {
   const { locale } = await params;
-  const { token } = await searchParams;
+  const { token, done } = await searchParams;
   await connection();
   return (
     <ConfirmScreen
       locale={isLocale(locale) ? locale : 'ar'}
       token={typeof token === 'string' ? token : ''}
+      done={typeof done === 'string' ? done : undefined}
     />
   );
 }

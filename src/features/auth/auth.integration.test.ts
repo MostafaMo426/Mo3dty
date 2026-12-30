@@ -50,6 +50,9 @@ describe('signup → confirm → resend (real database)', () => {
       email,
       password: PASSWORD,
       locale: 'en',
+      // Unique IP keeps the signup:ip bucket from accumulating across
+      // repeated local runs against the same database.
+      ipAddress: `it-${suffix}`,
     });
     expect(signup.ok).toBe(true);
 

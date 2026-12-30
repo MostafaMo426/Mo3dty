@@ -13,6 +13,23 @@ function t(locale: Locale, key: MessageKey): string {
   return translate(locale, key);
 }
 
+export function buildAccountExistsEmail(input: {
+  locale: Locale;
+  name: string;
+}): AuthEmail {
+  const { locale, name } = input;
+  return {
+    subject: t(locale, 'auth.email.existsSubject').replace('{app}', APP_NAME),
+    text: [
+      t(locale, 'auth.email.existsGreeting').replace('{name}', name),
+      '',
+      t(locale, 'auth.email.existsBody').replace('{app}', APP_NAME),
+      '',
+      t(locale, 'auth.email.existsIgnore'),
+    ].join('\n'),
+  };
+}
+
 export function buildConfirmationEmail(input: {
   locale: Locale;
   name: string;

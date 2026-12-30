@@ -9,7 +9,14 @@ CREATE TYPE "AuthTokenPurpose" AS ENUM ('email_confirm', 'password_reset');
 
 -- AlterTable
 ALTER TABLE "User" ADD COLUMN     "emailVerifiedAt" TIMESTAMP(3),
-ADD COLUMN     "passwordHash" TEXT NOT NULL;
+ADD COLUMN     "passwordHash" TEXT;
+
+-- passwordHash is required in the schema, but adding it NOT NULL in one
+-- step fails on any database that already has User rows. Add nullable,
+-- give existing rows a sentinel that can never verify (they must reset
+-- or be re-created), then tighten.
+UPDATE "User" SET "passwordHash" = '' WHERE "passwordHash" IS NULL;
+ALTER TABLE "User" ALTER COLUMN "passwordHash" SET NOT NULL;
 
 -- CreateTable
 CREATE TABLE "AuthToken" (

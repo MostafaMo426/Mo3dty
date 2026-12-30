@@ -687,5 +687,12 @@
   "auth.email.confirmGreeting": "Hello {name},",
   "auth.email.confirmBody": "Welcome to {app}. Confirm your email address by opening this link:",
   "auth.email.confirmExpiry": "The link works once and expires in 24 hours.",
-  "auth.email.confirmIgnore": "If you did not create this account, ignore this email."
+  "auth.email.confirmIgnore": "If you did not create this account, ignore this email.",
+  "auth.confirm.pendingTitle": "Confirm your email",
+  "auth.confirm.pendingBody": "Press the button to activate your account. The link works once.",
+  "auth.confirm.submit": "Confirm my email",
+  "auth.email.existsSubject": "You already have a {app} account",
+  "auth.email.existsGreeting": "Hello {name},",
+  "auth.email.existsBody": "Someone signed up to {app} with this email address. If that was you, sign in — or reset your password if you forgot it.",
+  "auth.email.existsIgnore": "If this was not you, ignore this email."
 }

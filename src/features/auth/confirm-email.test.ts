@@ -8,7 +8,7 @@ import { hashAuthToken } from '@/lib/auth-token';
 const tokens = vi.hoisted(() => ({
   findUsableAuthToken: vi.fn(),
   authTokenFailure: vi.fn(),
-  markAuthTokenUsed: vi.fn(),
+  consumeAuthToken: vi.fn(),
 }));
 const users = vi.hoisted(() => ({
   markEmailVerified: vi.fn(),
@@ -25,6 +25,7 @@ const HASH = hashAuthToken(RAW);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  tokens.consumeAuthToken.mockResolvedValue(true);
   users.findUserAccountById.mockResolvedValue({ email: 'a@b.c' });
 });
 
@@ -38,7 +39,7 @@ describe('confirmEmail', () => {
     const result = await confirmEmail(RAW, 'req-1');
     expect(result).toEqual({ status: 'confirmed', email: 'a@b.c' });
     expect(tokens.findUsableAuthToken).toHaveBeenCalledWith(HASH);
-    expect(tokens.markAuthTokenUsed).toHaveBeenCalledWith('tok-1');
+    expect(tokens.consumeAuthToken).toHaveBeenCalledWith('tok-1');
     expect(users.markEmailVerified).toHaveBeenCalledWith('u-1');
     expect(audit.recordAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -62,6 +63,17 @@ describe('confirmEmail', () => {
     expect(await confirmEmail(RAW)).toEqual({ status: 'expired' });
   });
 
+  it('reports used when a concurrent request consumed the token first', async () => {
+    tokens.findUsableAuthToken.mockResolvedValue({
+      id: 'tok-1',
+      userId: 'u-1',
+      purpose: 'email_confirm',
+    });
+    tokens.consumeAuthToken.mockResolvedValue(false);
+    expect(await confirmEmail(RAW)).toEqual({ status: 'used' });
+    expect(users.markEmailVerified).not.toHaveBeenCalled();
+  });
+
   it('reports invalid for an unknown token or wrong purpose', async () => {
     tokens.findUsableAuthToken.mockResolvedValue(null);
     tokens.authTokenFailure.mockResolvedValue('unknown');
@@ -73,6 +85,6 @@ describe('confirmEmail', () => {
       purpose: 'password_reset',
     });
     expect(await confirmEmail(RAW)).toEqual({ status: 'invalid' });
-    expect(tokens.markAuthTokenUsed).not.toHaveBeenCalled();
+    expect(tokens.consumeAuthToken).not.toHaveBeenCalled();
   });
 });

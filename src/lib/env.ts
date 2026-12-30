@@ -33,6 +33,23 @@ export function serverEnv(): ServerEnv {
   if (!POSTGRES_URL.test(databaseUrl)) {
     throw new EnvError('DATABASE_URL', 'is not a postgres:// URL');
   }
+  const isProduction = process.env.NODE_ENV === 'production';
+  // In production every emailed link must go somewhere real: without
+  // these, mail.ts would log confirmation links to the server console
+  // and APP_URL would point at localhost — silent breakage, so fail
+  // loudly at boot instead. Development and tests keep the log
+  // transport and the localhost default.
+  const optional = (name: string): string | null => {
+    const value = process.env[name];
+    if (isProduction && !value) {
+      throw new EnvError(name, 'is required in production');
+    }
+    return value ?? null;
+  };
+  const resendApiKey = optional('RESEND_API_KEY');
+  const mailFrom = optional('MAIL_FROM');
+  const appUrl = process.env.APP_URL ?? (isProduction ? null : 'http://localhost:3000');
+  if (!appUrl) throw new EnvError('APP_URL', 'is required in production');
   return {
     databaseUrl,
     appVersion: packageJson.version,
@@ -41,8 +58,8 @@ export function serverEnv(): ServerEnv {
       process.env.VERCEL_GIT_COMMIT_SHA ??
       process.env.GIT_COMMIT_SHA ??
       null,
-    appUrl: process.env.APP_URL ?? 'http://localhost:3000',
-    resendApiKey: process.env.RESEND_API_KEY ?? null,
-    mailFrom: process.env.MAIL_FROM ?? null,
+    appUrl,
+    resendApiKey,
+    mailFrom,
   };
 }

@@ -5,8 +5,8 @@
 import { hashAuthToken } from '@/lib/auth-token';
 import {
   authTokenFailure,
+  consumeAuthToken,
   findUsableAuthToken,
-  markAuthTokenUsed,
 } from '@/data/auth-tokens';
 import { markEmailVerified, findUserAccountById } from '@/data/users';
 import { recordAuditEvent } from '@/data/audit';
@@ -30,10 +30,13 @@ export async function confirmEmail(
   if (token.purpose !== 'email_confirm') {
     return { status: 'invalid' };
   }
-  // Consume first, then verify: a crash between the two leaves the
-  // account unverified but the link dead — the user can resend, which
-  // is the safe direction.
-  await markAuthTokenUsed(token.id);
+  // Consume atomically before verifying: the update only lands while
+  // usedAt is null, so a mail scanner, prefetcher or a second click
+  // racing the first cannot both confirm — the loser reports 'used'.
+  const consumed = await consumeAuthToken(token.id);
+  if (!consumed) {
+    return { status: 'used' };
+  }
   await markEmailVerified(token.userId);
   await recordAuditEvent({
     actorId: token.userId,

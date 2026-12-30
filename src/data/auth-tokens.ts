@@ -65,6 +65,13 @@ export async function authTokenFailure(
   return 'expired';
 }
 
-export async function markAuthTokenUsed(id: string): Promise<void> {
-  await prisma().authToken.update({ where: { id }, data: { usedAt: new Date() } });
+/** Atomically consume a token: the update only lands while usedAt is
+ *  still null, so two concurrent confirms cannot both succeed — the
+ *  loser sees count 0 and reports 'used'. */
+export async function consumeAuthToken(id: string): Promise<boolean> {
+  const result = await prisma().authToken.updateMany({
+    where: { id, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+  return result.count === 1;
 }
