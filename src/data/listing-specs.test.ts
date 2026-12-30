@@ -46,7 +46,7 @@ beforeAll(async () => {
   // Warm the connection pool before the timed tests start.
   await prisma.$queryRaw`SELECT 1`;
   await prisma.user.create({
-    data: { id: ownerId, name: 'Specs Owner', email: `specs-${suffix}@test.local`, role: 'owner' },
+    data: { id: ownerId, name: 'Specs Owner', email: `specs-${suffix}@test.local`, role: 'owner', passwordHash: 'test-only' },
   });
   await prisma.equipmentType.create({
     data: {

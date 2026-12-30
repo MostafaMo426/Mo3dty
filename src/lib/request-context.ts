@@ -56,6 +56,18 @@ export function resolveRequestLocale(request: Request): Locale {
   return value && isLocale(value) ? value : 'ar';
 }
 
+/** Best-effort client IP for rate limiting: the first x-forwarded-for
+ *  hop (set by the platform proxy), then x-real-ip, else 'unknown'.
+ *  Never trusted for identity — only for bucketing. */
+export function clientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+}
+
 /** Pathname only — the query string can carry user input and never
  *  belongs in a log line. */
 export function requestPath(request: Request): string {

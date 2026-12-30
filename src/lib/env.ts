@@ -17,6 +17,12 @@ export interface ServerEnv {
   databaseUrl: string;
   appVersion: string;
   commitSha: string | null;
+  /** Absolute base URL emailed links are built on; localhost in dev. */
+  appUrl: string;
+  /** Resend API key; unset means mail.ts logs instead of sending. */
+  resendApiKey: string | null;
+  /** From header for outbound mail; defaults in mail.ts. */
+  mailFrom: string | null;
 }
 
 const POSTGRES_URL = /^postgres(ql)?:\/\//;
@@ -35,5 +41,8 @@ export function serverEnv(): ServerEnv {
       process.env.VERCEL_GIT_COMMIT_SHA ??
       process.env.GIT_COMMIT_SHA ??
       null,
+    appUrl: process.env.APP_URL ?? 'http://localhost:3000',
+    resendApiKey: process.env.RESEND_API_KEY ?? null,
+    mailFrom: process.env.MAIL_FROM ?? null,
   };
 }

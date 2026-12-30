@@ -12,13 +12,23 @@ async function query<T extends Row>(sql: string): Promise<T[]> {
 }
 
 describe('migrated schema (integration)', () => {
-  it('records the init migration as applied', async () => {
+  it('records every committed migration as applied', async () => {
     const rows = await query<{ migration_name: string; finished_at: Date | null }>(
-      'SELECT migration_name, finished_at FROM "_prisma_migrations"',
+      'SELECT migration_name, finished_at FROM "_prisma_migrations" ORDER BY migration_name',
     );
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.migration_name).toBe('20261228021629_init');
-    expect(rows[0]?.finished_at).not.toBeNull();
+    // Every folder under prisma/migrations must appear exactly once,
+    // finished — the chain reproduces the schema completely.
+    const { readdirSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const expected = readdirSync(join(__dirname, '../../prisma/migrations'), {
+      withFileTypes: true,
+    })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+    expect(rows.map((r) => r.migration_name)).toEqual(expected);
+    expect(rows.every((r) => r.finished_at !== null)).toBe(true);
+    expect(expected).toContain('20261228021629_init');
   });
 
   it('has the booking overlap exclusion constraint in the database', async () => {

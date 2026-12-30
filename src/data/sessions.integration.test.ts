@@ -23,7 +23,7 @@ afterAll(async () => {
 describe('findSessionByToken (integration)', () => {
   it('resolves a live session and rejects expired or unknown tokens', async () => {
     await prisma().user.create({
-      data: { id: userId, name: 'IT Owner', email: `it-${suffix}@test.local`, role: 'owner' },
+      data: { id: userId, name: 'IT Owner', email: `it-${suffix}@test.local`, role: 'owner', passwordHash: 'test-only' },
     });
     await prisma().session.createMany({
       data: [
